@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  FlaskConical,
+  Settings,
+  Mountain,
+} from "lucide-react";
+import {
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+
+export function SidebarNav() {
+  const pathname = usePathname();
+
+  const menuItems = [
+    { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/analysis", label: "Analysis", icon: FlaskConical },
+    { href: "/settings", label: "Settings", icon: Settings },
+  ];
+
+  return (
+    <>
+      <SidebarHeader className="p-4">
+        <Link href="/" className="flex items-center gap-2">
+          <Mountain className="h-8 w-8 text-primary" />
+          <span className="text-xl font-semibold font-headline">VolcanoWatch</span>
+        </Link>
+      </SidebarHeader>
+      <Separator />
+      <SidebarContent>
+        <SidebarMenu>
+          {menuItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={{ children: item.label }}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+      <Separator />
+      <SidebarFooter className="p-4">
+        <ThemeToggle />
+      </SidebarFooter>
+    </>
+  );
+}
