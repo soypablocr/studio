@@ -30,7 +30,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint }: CameraFeedProps) 
             <Image
                 src={imageUrl}
                 alt={`Cámara en vivo de ${name}`}
-                layout="fill"
+                fill
                 className="object-cover"
                 data-ai-hint={aiHint}
             />
