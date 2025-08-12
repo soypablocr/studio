@@ -17,8 +17,8 @@ export function SummaryCard() {
         const result = await summarizeDashboard({});
         setSummary(result.summary);
       } catch (error) {
-        console.error("Failed to generate summary:", error);
-        setSummary("Could not load summary. Please try again.");
+        console.error("No se pudo generar el resumen:", error);
+        setSummary("No se pudo cargar el resumen. Por favor, inténtalo de nuevo.");
       }
     });
   };
@@ -31,12 +31,12 @@ export function SummaryCard() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-            <CardTitle>AI Summary</CardTitle>
-            <CardDescription>Generated overview of current volcanic status.</CardDescription>
+            <CardTitle>Resumen de IA</CardTitle>
+            <CardDescription>Resumen generado del estado volcánico actual.</CardDescription>
         </div>
         <Button size="icon" variant="outline" onClick={generateSummary} disabled={isPending}>
             <Wand2 className={isPending ? "animate-pulse" : ""} />
-            <span className="sr-only">Generate new summary</span>
+            <span className="sr-only">Generar nuevo resumen</span>
         </Button>
       </CardHeader>
       <CardContent>

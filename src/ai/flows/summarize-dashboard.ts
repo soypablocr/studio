@@ -19,7 +19,7 @@ export type SummarizeDashboardInput = z.infer<typeof SummarizeDashboardInputSche
 
 // Define output schema
 const SummarizeDashboardOutputSchema = z.object({
-  summary: z.string().describe('A summary of the current volcanic activity and alert status.'),
+  summary: z.string().describe('Un resumen de la actividad volcánica actual y el estado de alerta.'),
 });
 export type SummarizeDashboardOutput = z.infer<typeof SummarizeDashboardOutputSchema>;
 
@@ -32,21 +32,21 @@ const summarizeDashboardPrompt = ai.definePrompt({
   name: 'summarizeDashboardPrompt',
   input: {schema: SummarizeDashboardInputSchema},
   output: {schema: SummarizeDashboardOutputSchema},
-  prompt: `You are an AI assistant specializing in volcanology and hazard monitoring.
+  prompt: `Eres un asistente de IA especializado en vulcanología y monitoreo de peligros.
 
-  Based on available data, summarize the current volcanic activity and alert status for the real-time monitoring dashboard.
+  Basado en los datos disponibles, resume la actividad volcánica actual y el estado de alerta para el panel de monitoreo en tiempo real.
 
-  The summary should be concise, informative, and easy to understand for a general audience.
-  The data may include:
-    - Detected ash plumes, steam, lava, and other volcanic activity indicators.
-    - The current volcanic state (normal, precursor, anomalous activity, eruption).
-    - Active alerts and their severity.
-    - Any recent changes in activity levels.
+  El resumen debe ser conciso, informativo y fácil de entender para una audiencia general.
+  Los datos pueden incluir:
+    - Plumas de ceniza, vapor, lava y otros indicadores de actividad volcánica detectados.
+    - El estado volcánico actual (normal, precursor, actividad anómala, erupción).
+    - Alertas activas y su gravedad.
+    - Cualquier cambio reciente en los niveles de actividad.
 
-  Provide a brief overview of the situation, highlighting any potential risks or areas of concern.
-  If no anomalous activity is detected, explicitly state that the volcano is currently stable and within normal parameters.
+  Proporciona una breve descripción de la situación, destacando cualquier riesgo potencial o área de preocupación.
+  Si no se detecta actividad anómala, indica explícitamente que el volcán está actualmente estable y dentro de los parámetros normales.
 
-  Summary:`, // No Handlebars vars since there are no inputs
+  Resumen:`, // No Handlebars vars since there are no inputs
 });
 
 const summarizeDashboardFlow = ai.defineFlow(

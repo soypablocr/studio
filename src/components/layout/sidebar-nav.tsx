@@ -23,9 +23,9 @@ export function SidebarNav() {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/analysis", label: "Analysis", icon: FlaskConical },
-    { href: "/settings", label: "Settings", icon: Settings },
+    { href: "/", label: "Panel", icon: LayoutDashboard },
+    { href: "/analysis", label: "Análisis", icon: FlaskConical },
+    { href: "/settings", label: "Configuración", icon: Settings },
   ];
 
   return (

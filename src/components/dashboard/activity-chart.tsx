@@ -23,11 +23,11 @@ const chartData = [
 
 const chartConfig = {
   tremors: {
-    label: "Seismic Tremors",
+    label: "Temblores Sísmicos",
     color: "hsl(var(--chart-1))",
   },
   so2: {
-    label: "SO₂ (t/day)",
+    label: "SO₂ (t/día)",
     color: "hsl(var(--chart-2))",
   },
 } satisfies ChartConfig;

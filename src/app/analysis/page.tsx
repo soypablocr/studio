@@ -40,36 +40,43 @@ export default function AnalysisPage() {
     try {
       const analysisResult = await detectVolcanicActivity({
         photoDataUri: previewUrl,
-        historicalContext: "Recent seismic activity has been low. The volcano is known for phreatic eruptions with little warning.",
+        historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
       });
       setResult(analysisResult);
     } catch (e) {
-      setError("An error occurred during analysis. Please try again.");
+      setError("Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
       console.error(e);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const volcanicStateTranslations: { [key: string]: string } = {
+    normal: 'Normal',
+    precursor: 'Precursor',
+    anomalous_activity: 'Actividad Anómala',
+    eruption: 'Erupción'
+  };
+
   return (
     <div className="container mx-auto p-4 md:p-8">
       <div className="mb-8 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Manual Analysis</h1>
-        <p className="text-muted-foreground">Upload an image to detect volcanic activity using the AI model.</p>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Análisis Manual</h1>
+        <p className="text-muted-foreground">Sube una imagen para detectar actividad volcánica usando el modelo de IA.</p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Image Upload</CardTitle>
-            <CardDescription>Select a JPG, PNG, or WEBP file to analyze.</CardDescription>
+            <CardTitle>Subir Imagen</CardTitle>
+            <CardDescription>Selecciona un archivo JPG, PNG, o WEBP para analizar.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-center overflow-hidden border-2 border-dashed rounded-lg aspect-video border-muted">
               {previewUrl ? (
-                <Image src={previewUrl} alt="Image preview" width={500} height={281} className="object-contain w-full h-full" />
+                <Image src={previewUrl} alt="Vista previa de la imagen" width={500} height={281} className="object-contain w-full h-full" />
               ) : (
-                <p className="text-muted-foreground">Image preview will appear here</p>
+                <p className="text-muted-foreground">La vista previa de la imagen aparecerá aquí</p>
               )}
             </div>
             <input
@@ -82,10 +89,10 @@ export default function AnalysisPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Analyzing...
+                  Analizando...
                 </>
               ) : (
-                "Run Analysis"
+                "Ejecutar Análisis"
               )}
             </Button>
           </CardContent>
@@ -93,8 +100,8 @@ export default function AnalysisPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Analysis Results</CardTitle>
-            <CardDescription>AI-powered detection and classification.</CardDescription>
+            <CardTitle>Resultados del Análisis</CardTitle>
+            <CardDescription>Detección y clasificación impulsada por IA.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {error && (
@@ -106,7 +113,7 @@ export default function AnalysisPage() {
             )}
             {!result && !isLoading && !error && (
               <div className="py-16 text-center text-muted-foreground">
-                <p>Results will be displayed here after analysis.</p>
+                <p>Los resultados se mostrarán aquí después del análisis.</p>
               </div>
             )}
             {isLoading && (
@@ -117,25 +124,25 @@ export default function AnalysisPage() {
             {result && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="mb-2 font-semibold">Detected Features</h3>
+                  <h3 className="mb-2 font-semibold">Características Detectadas</h3>
                   <div className="flex flex-wrap gap-2">
-                    {result.ashPlume && <Badge variant="destructive">Ash Plume</Badge>}
-                    {result.steamGas && <Badge>Steam/Gas</Badge>}
-                    {result.lavaGlow && <Badge variant="destructive">Lava Glow</Badge>}
-                    {result.ballisticFragment && <Badge variant="destructive">Ballistic Fragment</Badge>}
+                    {result.ashPlume && <Badge variant="destructive">Pluma de Ceniza</Badge>}
+                    {result.steamGas && <Badge>Vapor/Gas</Badge>}
+                    {result.lavaGlow && <Badge variant="destructive">Brillo de Lava</Badge>}
+                    {result.ballisticFragment && <Badge variant="destructive">Fragmento Balístico</Badge>}
                     {!result.ashPlume && !result.steamGas && !result.lavaGlow && !result.ballisticFragment && (
-                      <Badge variant="secondary">No significant features</Badge>
+                      <Badge variant="secondary">Sin características significativas</Badge>
                     )}
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-semibold">Volcanic State</h3>
+                  <h3 className="mb-2 font-semibold">Estado Volcánico</h3>
                   <Badge className="text-base capitalize" variant={result.volcanicState === 'normal' ? 'secondary' : 'destructive'}>
-                    {result.volcanicState.replace(/_/g, ' ')}
+                    {volcanicStateTranslations[result.volcanicState] || result.volcanicState}
                   </Badge>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-semibold">AI Explanation</h3>
+                  <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
                   <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{result.explanation}</p>
                 </div>
               </div>

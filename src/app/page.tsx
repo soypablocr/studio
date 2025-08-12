@@ -27,49 +27,49 @@ export default function DashboardPage() {
   const alerts = [
     {
       id: "1",
-      type: "Anomalous Activity",
-      details: "Elevated SO2 gas emissions detected.",
-      time: "2 minutes ago",
-      severity: "warning",
+      type: "Actividad Anómala",
+      details: "Emisiones elevadas de gas SO2 detectadas.",
+      time: "hace 2 minutos",
+      severity: "advertencia",
     },
     {
       id: "2",
       type: "Precursor",
-      details: "Minor seismic tremors registered near crater.",
-      time: "15 minutes ago",
+      details: "Temblores sísmicos menores registrados cerca del cráter.",
+      time: "hace 15 minutos",
       severity: "info",
     },
     {
       id: "3",
-      type: "System",
-      details: "Camera feed 'Crater Cam 1' restored.",
-      time: "1 hour ago",
+      type: "Sistema",
+      details: "Feed de cámara 'Cámara Cráter 1' restaurado.",
+      time: "hace 1 hora",
       severity: "default",
     },
   ];
 
   const cameraFeeds = [
     {
-      name: "Irazú - Main Crater",
-      status: "Online",
+      name: "Irazú - Cráter Principal",
+      status: "En línea",
       imageUrl: "https://placehold.co/600x400.png",
       aiHint: "volcano crater",
     },
     {
-      name: "Poás - North View",
-      status: "Online",
+      name: "Poás - Vista Norte",
+      status: "En línea",
       imageUrl: "https://placehold.co/600x400.png",
       aiHint: "volcano slope",
     },
     {
-      name: "Turrialba - Thermal Cam",
-      status: "Warning",
+      name: "Turrialba - Cámara Térmica",
+      status: "Advertencia",
       imageUrl: "https://placehold.co/600x400.png",
       aiHint: "thermal volcano",
     },
     {
-      name: "Poás - Drone Feed 1",
-      status: "Offline",
+      name: "Poás - Feed Dron 1",
+      status: "Fuera de línea",
       imageUrl: "https://placehold.co/600x400.png",
       aiHint: "volcano drone view",
     },
@@ -79,33 +79,33 @@ export default function DashboardPage() {
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Dashboard
+          Panel de Control
         </h1>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Alert Level"
-          value="Orange"
-          description="Increased Unrest"
+          title="Nivel de Alerta"
+          value="Naranja"
+          description="Agitación Creciente"
           icon={AlertTriangle}
           iconColorClass="text-accent"
         />
         <StatCard
-          title="Seismic Activity"
-          value="Moderate"
-          description="3.2 MMI avg."
+          title="Actividad Sísmica"
+          value="Moderada"
+          description="3.2 MMI prom."
           icon={Activity}
         />
         <StatCard
-          title="Gas Emissions (SO₂)"
-          value="1,200 t/day"
-          description="+15% since last hour"
+          title="Emisiones de Gas (SO₂)"
+          value="1,200 t/día"
+          description="+15% desde la última hora"
           icon={Wind}
         />
         <StatCard
-          title="Crater Temperature"
+          title="Temperatura del Cráter"
           value="350°C"
-          description="Thermal anomaly detected"
+          description="Anomalía térmica detectada"
           icon={Thermometer}
         />
       </div>
@@ -114,8 +114,8 @@ export default function DashboardPage() {
            <SummaryCard />
           <Card>
             <CardHeader>
-              <CardTitle>Volcanic Activity Trend</CardTitle>
-              <CardDescription>Last 24 hours</CardDescription>
+              <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
+              <CardDescription>Últimas 24 horas</CardDescription>
             </CardHeader>
             <CardContent>
               <ActivityChart />
@@ -124,9 +124,9 @@ export default function DashboardPage() {
         </div>
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Recent Alerts</CardTitle>
+            <CardTitle>Alertas Recientes</CardTitle>
             <CardDescription>
-              Latest system and activity notifications.
+              Últimas notificaciones del sistema y de actividad.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                     <TableCell className="text-right">
                       <Badge
                         variant={
-                          alert.severity === "warning"
+                          alert.severity === "advertencia"
                             ? "destructive"
                             : "secondary"
                         }
@@ -162,7 +162,7 @@ export default function DashboardPage() {
 
       <div>
         <h2 className="mb-4 text-2xl font-bold tracking-tight font-headline">
-          Live Camera Feeds
+          Cámaras en Vivo
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cameraFeeds.map((feed) => (

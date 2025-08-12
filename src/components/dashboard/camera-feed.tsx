@@ -4,16 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface CameraFeedProps {
   name: string;
-  status: "Online" | "Offline" | "Warning";
+  status: "En línea" | "Fuera de línea" | "Advertencia";
   imageUrl: string;
   aiHint: string;
 }
 
 export function CameraFeed({ name, status, imageUrl, aiHint }: CameraFeedProps) {
   const statusVariant = {
-    Online: "secondary",
-    Offline: "outline",
-    Warning: "destructive"
+    "En línea": "secondary",
+    "Fuera de línea": "outline",
+    "Advertencia": "destructive"
   } as const;
 
 
@@ -29,12 +29,12 @@ export function CameraFeed({ name, status, imageUrl, aiHint }: CameraFeedProps) 
         <div className="relative aspect-video">
             <Image
                 src={imageUrl}
-                alt={`Live feed from ${name}`}
+                alt={`Cámara en vivo de ${name}`}
                 layout="fill"
                 className="object-cover"
                 data-ai-hint={aiHint}
             />
-            {status !== 'Online' && (
+            {status !== 'En línea' && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                     <p className="text-lg font-semibold text-white">{status}</p>
                 </div>

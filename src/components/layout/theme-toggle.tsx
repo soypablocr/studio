@@ -31,9 +31,9 @@ export function ThemeToggle() {
     >
       {theme === "dark" ? <Sun /> : <Moon />}
       <span className="group-data-[collapsible=icon]:hidden">
-        {theme === "dark" ? "Light Mode" : "Dark Mode"}
+        {theme === "dark" ? "Modo Claro" : "Modo Oscuro"}
       </span>
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">Cambiar tema</span>
     </Button>
   );
 }

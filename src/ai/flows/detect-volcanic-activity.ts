@@ -15,19 +15,19 @@ const DetectVolcanicActivityInputSchema = z.object({
   photoDataUri: z
     .string()
     .describe(
-      "A photo of the volcano, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "Una foto del volcán, como un URI de datos que debe incluir un tipo MIME y usar codificación Base64. Formato esperado: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-  historicalContext: z.string().describe('Historical data of volcanic activity.')
+  historicalContext: z.string().describe('Datos históricos de la actividad volcánica.')
 });
 export type DetectVolcanicActivityInput = z.infer<typeof DetectVolcanicActivityInputSchema>;
 
 const DetectVolcanicActivityOutputSchema = z.object({
-  ashPlume: z.boolean().describe('Whether an ash plume is detected.'),
-  steamGas: z.boolean().describe('Whether steam or gas is detected.'),
-  lavaGlow: z.boolean().describe('Whether lava glow or incandescence is detected.'),
-  ballisticFragment: z.boolean().describe('Whether ballistic fragments are detected.'),
-  volcanicState: z.enum(['normal', 'precursor', 'anomalous_activity', 'eruption']).describe('The classified state of the volcano.'),
-  explanation: z.string().describe('Explanation of the detected volcanic activity.')
+  ashPlume: z.boolean().describe('Si se detecta una pluma de ceniza.'),
+  steamGas: z.boolean().describe('Si se detecta vapor o gas.'),
+  lavaGlow: z.boolean().describe('Si se detecta brillo de lava o incandescencia.'),
+  ballisticFragment: z.boolean().describe('Si se detectan fragmentos balísticos.'),
+  volcanicState: z.enum(['normal', 'precursor', 'anomalous_activity', 'eruption']).describe('El estado clasificado del volcán.'),
+  explanation: z.string().describe('Explicación de la actividad volcánica detectada.')
 });
 export type DetectVolcanicActivityOutput = z.infer<typeof DetectVolcanicActivityOutputSchema>;
 
@@ -39,24 +39,24 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
   name: 'detectVolcanicActivityPrompt',
   input: {schema: DetectVolcanicActivityInputSchema},
   output: {schema: DetectVolcanicActivityOutputSchema},
-  prompt: `You are an expert in volcanic activity detection. Analyze the image and historical context to detect volcanic activity.
+  prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica.
 
-    Image: {{media url=photoDataUri}}
-    Historical Context: {{{historicalContext}}}
+    Imagen: {{media url=photoDataUri}}
+    Contexto Histórico: {{{historicalContext}}}
 
-    Based on the image and historical context, determine if there is an ash plume, steam gas, lava glow, or ballistic fragments. Also classify the volcanic state as normal, precursor, anomalous_activity, or eruption.
-    Explain your reasoning.
+    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. También clasifica el estado volcánico como normal, precursor, actividad anómala o erupción.
+    Explica tu razonamiento.
 
-    Consider that the primary goal is to have high sensitivity to signals, even if it means occasional false alarms.
+    Considera que el objetivo principal es tener una alta sensibilidad a las señales, incluso si eso significa falsas alarmas ocasionales.
 
-    Output in JSON format:
+    Salida en formato JSON:
     {
       "ashPlume": true/false,
       "steamGas": true/false,
       "lavaGlow": true/false,
       "ballisticFragment": true/false,
       "volcanicState": "normal/precursor/anomalous_activity/eruption",
-      "explanation": "explanation of the detected volcanic activity"
+      "explanation": "explicación de la actividad volcánica detectada"
     }`,
 });
 

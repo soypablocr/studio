@@ -16,44 +16,44 @@ export default function SettingsPage() {
   const [confidence, setConfidence] = useState(85);
 
   const cameras = [
-    { id: "cam1", name: "Irazú - Main Crater", url: "rtsp://...", status: "Online" },
-    { id: "cam2", name: "Poás - North View", url: "rtsp://...", status: "Online" },
-    { id: "cam3", name: "Turrialba - Thermal Cam", url: "rtsp://...", status: "Offline" },
+    { id: "cam1", name: "Irazú - Cráter Principal", url: "rtsp://...", status: "En línea" },
+    { id: "cam2", name: "Poás - Vista Norte", url: "rtsp://...", status: "En línea" },
+    { id: "cam3", name: "Turrialba - Cámara Térmica", url: "rtsp://...", status: "Fuera de línea" },
   ];
 
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Settings</h1>
-        <p className="text-muted-foreground">Manage alert configurations and system preferences.</p>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Configuración</h1>
+        <p className="text-muted-foreground">Gestiona las configuraciones de alerta y las preferencias del sistema.</p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Notification Preferences</CardTitle>
-            <CardDescription>Set how you receive critical alerts.</CardDescription>
+            <CardTitle>Preferencias de Notificación</CardTitle>
+            <CardDescription>Establece cómo recibes las alertas críticas.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <Input id="email" type="email" placeholder="you@example.com" defaultValue="ops-team@volcanowatch.org" />
+              <Label htmlFor="email">Dirección de Correo Electrónico</Label>
+              <Input id="email" type="email" placeholder="tu@ejemplo.com" defaultValue="equipo-ops@volcanowatch.org" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sms">SMS Number</Label>
+              <Label htmlFor="sms">Número de SMS</Label>
               <Input id="sms" type="tel" placeholder="+15551234567" defaultValue="+15558675309" />
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="email-alerts" className="text-base">Email Alerts</Label>
-                <p className="text-sm text-muted-foreground">Receive alerts for 'Eruption' or 'Anomalous Activity' states.</p>
+                <Label htmlFor="email-alerts" className="text-base">Alertas por Correo Electrónico</Label>
+                <p className="text-sm text-muted-foreground">Recibe alertas para estados de 'Erupción' o 'Actividad Anómala'.</p>
               </div>
               <Switch id="email-alerts" defaultChecked />
             </div>
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="sms-alerts" className="text-base">SMS Alerts</Label>
-                <p className="text-sm text-muted-foreground">Only receive SMS for 'Eruption' state alerts.</p>
+                <Label htmlFor="sms-alerts" className="text-base">Alertas por SMS</Label>
+                <p className="text-sm text-muted-foreground">Solo recibe SMS para alertas de estado de 'Erupción'.</p>
               </div>
               <Switch id="sms-alerts" />
             </div>
@@ -62,21 +62,21 @@ export default function SettingsPage() {
         
         <Card>
           <CardHeader>
-            <CardTitle>Alert Thresholds</CardTitle>
-            <CardDescription>Adjust the sensitivity for triggering alerts.</CardDescription>
+            <CardTitle>Umbrales de Alerta</CardTitle>
+            <CardDescription>Ajusta la sensibilidad para activar las alertas.</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-8">
             <div>
-              <Label>Temporal Consensus</Label>
-              <p className="mb-4 text-sm text-muted-foreground">Number of consecutive frames an anomaly must be detected before an alert is triggered.</p>
+              <Label>Consenso Temporal</Label>
+              <p className="mb-4 text-sm text-muted-foreground">Número de fotogramas consecutivos en los que se debe detectar una anomalía antes de que se active una alerta.</p>
               <div className="flex items-center gap-4">
                 <Slider value={[consensus]} max={10} step={1} onValueChange={(v) => setConsensus(v[0])} />
                 <span className="text-lg font-bold">{consensus}</span>
               </div>
             </div>
             <div>
-              <Label>Confidence Threshold</Label>
-              <p className="mb-4 text-sm text-muted-foreground">Minimum AI confidence score to consider a detection valid.</p>
+              <Label>Umbral de Confianza</Label>
+              <p className="mb-4 text-sm text-muted-foreground">Puntuación de confianza mínima de la IA para considerar válida una detección.</p>
               <div className="flex items-center gap-4">
                 <Slider value={[confidence]} max={100} step={1} onValueChange={(v) => setConfidence(v[0])} />
                 <span className="text-lg font-bold">{confidence}%</span>
@@ -90,20 +90,20 @@ export default function SettingsPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-                <CardTitle>Camera Feed Management</CardTitle>
-                <CardDescription>Add, edit, or remove camera sources.</CardDescription>
+                <CardTitle>Gestión de Cámaras</CardTitle>
+                <CardDescription>Añade, edita o elimina fuentes de cámara.</CardDescription>
             </div>
-            <Button>Add Camera</Button>
+            <Button>Añadir Cámara</Button>
           </div>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Nombre</TableHead>
                 <TableHead>URL</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -112,14 +112,14 @@ export default function SettingsPage() {
                   <TableCell className="font-medium">{camera.name}</TableCell>
                   <TableCell className="font-mono text-sm text-muted-foreground">{camera.url}</TableCell>
                   <TableCell>
-                    <Badge variant={camera.status === 'Online' ? 'secondary' : 'outline'}>
+                    <Badge variant={camera.status === 'En línea' ? 'secondary' : 'outline'}>
                       {camera.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon">
                       <Trash2 className="w-4 h-4" />
-                      <span className="sr-only">Delete</span>
+                      <span className="sr-only">Eliminar</span>
                     </Button>
                   </TableCell>
                 </TableRow>
