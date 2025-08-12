@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Activity,
   AlertTriangle,
@@ -22,8 +25,10 @@ import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
+import { useCameras } from "@/context/cameras-context";
 
 export default function DashboardPage() {
+    const { cameras } = useCameras();
   const alerts = [
     {
       id: "1",
@@ -45,33 +50,6 @@ export default function DashboardPage() {
       details: "Feed de cámara 'Cámara Cráter 1' restaurado.",
       time: "hace 1 hora",
       severity: "default",
-    },
-  ];
-
-  const cameraFeeds = [
-    {
-      name: "Irazú - Cráter Principal",
-      status: "En línea",
-      imageUrl: "https://placehold.co/600x400.png",
-      aiHint: "volcano crater",
-    },
-    {
-      name: "Poás - Vista Norte",
-      status: "En línea",
-      imageUrl: "https://placehold.co/600x400.png",
-      aiHint: "volcano slope",
-    },
-    {
-      name: "Turrialba - Cámara Térmica",
-      status: "Advertencia",
-      imageUrl: "https://placehold.co/600x400.png",
-      aiHint: "thermal volcano",
-    },
-    {
-      name: "Poás - Feed Dron 1",
-      status: "Fuera de línea",
-      imageUrl: "https://placehold.co/600x400.png",
-      aiHint: "volcano drone view",
     },
   ];
 
@@ -165,8 +143,8 @@ export default function DashboardPage() {
           Cámaras en Vivo
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {cameraFeeds.map((feed) => (
-            <CameraFeed key={feed.name} {...feed} />
+          {cameras.map((feed) => (
+            <CameraFeed key={feed.id} {...feed} imageUrl={"https://placehold.co/600x400.png"} aiHint={"volcano"} />
           ))}
         </div>
       </div>

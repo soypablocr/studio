@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,22 +12,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
-
-type Camera = {
-  id: string;
-  name: string;
-  url: string;
-  status: string;
-};
+import { useCameras, type Camera } from "@/context/cameras-context";
 
 export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
-  const [cameras, setCameras] = useState<Camera[]>([
-    { id: "cam1", name: "Irazú - Cráter Principal", url: "https://www.ovsicori.una.ac.cr/index.php/vulcanologia/camara-volcanes-2/camara-2-v-turrialba", status: "En línea" },
-    { id: "cam2", name: "Poás - Vista Norte", url: "rtsp://...", status: "En línea" },
-    { id: "cam3", name: "Turrialba - Cámara Térmica", url: "rtsp://...", status: "Fuera de línea" },
-  ]);
+  const { cameras, setCameras } = useCameras();
   const [editingCamera, setEditingCamera] = useState<Camera | null>(null);
 
   const handleEditClick = (camera: Camera) => {
