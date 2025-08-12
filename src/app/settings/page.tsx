@@ -8,18 +8,37 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
+
+type Camera = {
+  id: string;
+  name: string;
+  url: string;
+  status: string;
+};
 
 export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
-
-  const cameras = [
+  const [cameras, setCameras] = useState<Camera[]>([
     { id: "cam1", name: "Irazú - Cráter Principal", url: "rtsp://...", status: "En línea" },
     { id: "cam2", name: "Poás - Vista Norte", url: "rtsp://...", status: "En línea" },
     { id: "cam3", name: "Turrialba - Cámara Térmica", url: "rtsp://...", status: "Fuera de línea" },
-  ];
+  ]);
+  const [editingCamera, setEditingCamera] = useState<Camera | null>(null);
+
+  const handleEditClick = (camera: Camera) => {
+    setEditingCamera({ ...camera });
+  };
+
+  const handleSaveEdit = () => {
+    if (editingCamera) {
+      setCameras(cameras.map(c => c.id === editingCamera.id ? editingCamera : c));
+      setEditingCamera(null);
+    }
+  };
 
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
@@ -59,7 +78,7 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader>
             <CardTitle>Umbrales de Alerta</CardTitle>
@@ -117,6 +136,14 @@ export default function SettingsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
+                    <Dialog>
+                       <DialogTrigger asChild>
+                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(camera)}>
+                           <Pencil className="w-4 h-4" />
+                           <span className="sr-only">Editar</span>
+                         </Button>
+                       </DialogTrigger>
+                    </Dialog>
                     <Button variant="ghost" size="icon">
                       <Trash2 className="w-4 h-4" />
                       <span className="sr-only">Eliminar</span>
@@ -128,6 +155,50 @@ export default function SettingsPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {editingCamera && (
+        <Dialog open={!!editingCamera} onOpenChange={(isOpen) => !isOpen && setEditingCamera(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Editar Cámara</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="camera-name" className="text-right">
+                  Nombre
+                </Label>
+                <Input
+                  id="camera-name"
+                  value={editingCamera.name}
+                  onChange={(e) => setEditingCamera({ ...editingCamera, name: e.target.value })}
+                  className="col-span-3"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="camera-url" className="text-right">
+                  URL
+                </Label>
+                <Input
+                  id="camera-url"
+                  value={editingCamera.url}
+                  onChange={(e) => setEditingCamera({ ...editingCamera, url: e.target.value })}
+                  className="col-span-3"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="secondary">
+                  Cancelar
+                </Button>
+              </DialogClose>
+              <DialogClose asChild>
+                <Button type="submit" onClick={handleSaveEdit}>Guardar Cambios</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
