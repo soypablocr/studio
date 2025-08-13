@@ -38,8 +38,19 @@ export default function DashboardPage() {
     const [summary, setSummary] = useState<string | null>(null);
     const [currentTab, setCurrentTab] = useState("image");
 
-    const handleImageAnalysis = async () => {
-        if (!imageUrl) return;
+    const getYoutubeVideoId = (url: string) => {
+        if (!url) return null;
+        let videoId;
+        if (url.includes('youtube.com/watch')) {
+            videoId = new URL(url).searchParams.get('v');
+        } else if (url.includes('youtu.be')) {
+            videoId = new URL(url).pathname.split('/')[1];
+        }
+        return videoId;
+    }
+
+    const handleAnalysis = async (analysisInput: string) => {
+        if (!analysisInput) return;
         
         setIsLoading(true);
         setError(null);
@@ -48,7 +59,7 @@ export default function DashboardPage() {
 
         try {
             const result = await detectVolcanicActivity({
-                photoDataUri: imageUrl,
+                photoDataUri: analysisInput,
                 historicalContext: "El contexto histórico general se proporciona aquí. Adapte según sea necesario.",
             });
             setAnalysisResult(result);
@@ -61,18 +72,17 @@ export default function DashboardPage() {
         }
     };
     
-    const getYoutubeEmbedUrl = (url: string) => {
-        if (!url) return null;
-        let videoId;
-        if (url.includes('youtube.com/watch')) {
-            videoId = new URL(url).searchParams.get('v');
-        } else if (url.includes('youtu.be')) {
-            videoId = new URL(url).pathname.split('/')[1];
-        }
-        return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-    }
+    const videoId = getYoutubeVideoId(videoUrl);
+    const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    const thumbnailUrl = videoId ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg` : null;
 
-    const embedUrl = getYoutubeEmbedUrl(videoUrl);
+    const handleVideoAnalysis = () => {
+        if (thumbnailUrl) {
+            handleAnalysis(thumbnailUrl);
+        } else {
+            setError("URL de YouTube no válida. No se puede encontrar la miniatura para el análisis.");
+        }
+    }
     
     const volcanicStateTranslations: { [key: string]: string } = {
         normal: 'Normal',
@@ -86,6 +96,8 @@ export default function DashboardPage() {
         setError(null);
         setAnalysisResult(null);
         setSummary(null);
+        setImageUrl('');
+        setVideoUrl('');
     };
 
   return (
@@ -122,15 +134,16 @@ export default function DashboardPage() {
                                 placeholder="Pega la URL de la imagen aquí..."
                                 value={imageUrl}
                                 onChange={(e) => setImageUrl(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleImageAnalysis()}
+                                onKeyDown={(e) => e.key === 'Enter' && handleAnalysis(imageUrl)}
+                                disabled={isLoading}
                             />
-                            <Button onClick={handleImageAnalysis} disabled={isLoading}>
+                            <Button onClick={() => handleAnalysis(imageUrl)} disabled={isLoading || !imageUrl}>
                                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                                 Analizar
                             </Button>
                         </div>
-                        {imageUrl && (
-                            <div className="mt-4 overflow-hidden border rounded-lg aspect-video">
+                        {imageUrl && !isLoading && (
+                            <div className="relative mt-4 overflow-hidden border rounded-lg aspect-video">
                                 <Image src={imageUrl} alt="Vista previa de análisis" layout="fill" objectFit="contain" />
                             </div>
                         )}
@@ -141,7 +154,7 @@ export default function DashboardPage() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Análisis de Video de Volcán</CardTitle>
-                        <CardDescription>Pega una URL de YouTube para ver el stream en vivo. El análisis de video no está implementado aún.</CardDescription>
+                        <CardDescription>Pega una URL de YouTube para analizar una miniatura del video.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="flex w-full items-center space-x-2">
@@ -150,7 +163,13 @@ export default function DashboardPage() {
                                 placeholder="Pega la URL del video de YouTube aquí..."
                                 value={videoUrl}
                                 onChange={(e) => setVideoUrl(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleVideoAnalysis()}
+                                disabled={isLoading}
                             />
+                             <Button onClick={handleVideoAnalysis} disabled={isLoading || !videoUrl}>
+                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                Analizar
+                            </Button>
                         </div>
                         {embedUrl ? (
                             <div className="mt-4 overflow-hidden border rounded-lg aspect-video">
@@ -163,7 +182,7 @@ export default function DashboardPage() {
                                     className="w-full h-full"
                                 ></iframe>
                             </div>
-                        ) : videoUrl && (
+                        ) : videoUrl && !isLoading && (
                              <Alert variant="destructive" className="mt-4">
                                 <AlertTriangle className="w-4 h-4" />
                                 <AlertTitle>URL no válida</AlertTitle>
@@ -183,8 +202,8 @@ export default function DashboardPage() {
             </Alert>
         )}
 
-      {currentTab === 'image' && (
-          <>
+      {(analysisResult || isLoading) && (
+          <div className="mt-4 space-y-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <StatCard
               title="Nivel de Alerta"
@@ -226,7 +245,7 @@ export default function DashboardPage() {
               </Card>
             </div>
           </div>
-          </>
+          </div>
       )}
     </div>
   );

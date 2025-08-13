@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.ovsicori.una.ac.cr',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
