@@ -19,6 +19,8 @@ export default function AnalysisPage() {
   const [result, setResult] = useState<DetectVolcanicActivityOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [analysisInput, setAnalysisInput] = useState<string>("");
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -29,31 +31,57 @@ export default function AnalysisPage() {
       setImageUrl(""); // Clear image url if a file is selected
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPreviewUrl(reader.result as string);
+        const dataUri = reader.result as string;
+        setPreviewUrl(dataUri);
+        setAnalysisInput(dataUri);
       };
       reader.readAsDataURL(selectedFile);
     }
   };
   
   const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setImageUrl(e.target.value);
+    const url = e.target.value;
+    setImageUrl(url);
     setFile(null); // Clear file if a url is being typed
-    setPreviewUrl(e.target.value);
+    setPreviewUrl(url);
+    setAnalysisInput(url);
     setResult(null);
     setError(null);
   }
 
   const handleAnalysis = async () => {
-    // Use previewUrl as the source of truth for what to analyze
-    if (!previewUrl) return;
+    if (!analysisInput) return;
 
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
+        let dataUri = analysisInput;
+        // If the input is a public URL, we first fetch it and convert to data URI
+        if (analysisInput.startsWith('http')) {
+             try {
+                const response = await fetch(analysisInput);
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch image from URL: ${response.statusText}`);
+                }
+                const blob = await response.blob();
+                dataUri = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result as string);
+                    reader.readAsDataURL(blob);
+                });
+
+             } catch(e) {
+                console.error("Error fetching or converting URL:", e);
+                setError("No se pudo obtener la imagen de la URL. Asegúrate de que sea públicamente accesible o intenta subir el archivo.");
+                setIsLoading(false);
+                return;
+             }
+        }
+      
       const analysisResult = await detectVolcanicActivity({
-        photoUrl: previewUrl,
+        photoDataUri: dataUri,
         historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
       });
       setResult(analysisResult);
@@ -109,7 +137,7 @@ export default function AnalysisPage() {
               )}
             </div>
 
-            <Button onClick={handleAnalysis} disabled={!previewUrl || isLoading} className="w-full">
+            <Button onClick={handleAnalysis} disabled={!analysisInput || isLoading} className="w-full">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
