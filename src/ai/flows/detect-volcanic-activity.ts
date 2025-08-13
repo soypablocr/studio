@@ -12,10 +12,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const DetectVolcanicActivityInputSchema = z.object({
-  photoDataUri: z
+  photoUrl: z
     .string()
     .describe(
-      "Una foto del volcán, como un URI de datos que debe incluir un tipo MIME y usar codificación Base64. Formato esperado: 'data:<mimetype>;base64,<encoded_data>'."
+      "URL de una foto del volcán. La URL debe ser de acceso público."
     ),
   historicalContext: z.string().describe('Datos históricos de la actividad volcánica.')
 });
@@ -41,7 +41,7 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
   output: {schema: DetectVolcanicActivityOutputSchema},
   prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
 
-    Imagen: {{media url=photoDataUri}}
+    Imagen: {{media url=photoUrl}}
     Contexto Histórico: {{{historicalContext}}}
 
     Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. También clasifica el estado volcánico como normal, precursor, actividad anómala o erupción.

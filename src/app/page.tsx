@@ -71,7 +71,7 @@ export default function DashboardPage() {
             }
             
             const result = await detectVolcanicActivity({
-                photoDataUri: analysisUrl,
+                photoUrl: analysisUrl,
                 historicalContext: volcano.historicalContext,
             });
             setAnalysisResult(result);

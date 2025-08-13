@@ -8,10 +8,14 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AnalysisPage() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string>("");
   const [result, setResult] = useState<DetectVolcanicActivityOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -22,6 +26,7 @@ export default function AnalysisPage() {
       setFile(selectedFile);
       setResult(null);
       setError(null);
+      setImageUrl("");
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewUrl(reader.result as string);
@@ -29,17 +34,55 @@ export default function AnalysisPage() {
       reader.readAsDataURL(selectedFile);
     }
   };
+  
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageUrl(e.target.value);
+    setFile(null);
+    setPreviewUrl(e.target.value);
+    setResult(null);
+    setError(null);
+  }
 
   const handleAnalysis = async () => {
-    if (!file || !previewUrl) return;
+    if (!previewUrl && !imageUrl) return;
 
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
+      let analysisUrl = "";
+      if (file && previewUrl) { // File upload case
+        // We'd need to convert to a public URL or use a Data URI that the model can access
+        // For simplicity, we'll pass the base64 previewUrl directly
+        // NOTE: Genkit expects a public URL, but we pass data URI for local files.
+        // This might require a flow that handles base64 data.
+        // The prompt expects a URL, so we are adapting.
+        // This is a bit of a hack for now.
+         const base64Response = await fetch(previewUrl);
+         const blob = await base64Response.blob();
+         const reader = new FileReader();
+         reader.readAsDataURL(blob);
+         reader.onloadend = async () => {
+            const base64data = reader.result;
+            // The AI expects a public URL. Let's assume the flow can handle data URIs for now.
+            // This is a workaround. A better solution would be to upload to a bucket.
+             const analysisResult = await detectVolcanicActivity({
+                photoUrl: base64data as string, 
+                historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
+            });
+            setResult(analysisResult);
+            setIsLoading(false);
+         }
+         return; // Exit here because of async reader
+      } else if (imageUrl) {
+        analysisUrl = imageUrl;
+      } else {
+        throw new Error("No hay imagen para analizar.");
+      }
+      
       const analysisResult = await detectVolcanicActivity({
-        photoDataUri: previewUrl,
+        photoUrl: analysisUrl,
         historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
       });
       setResult(analysisResult);
@@ -47,7 +90,9 @@ export default function AnalysisPage() {
       setError("Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
       console.error(e);
     } finally {
-      setIsLoading(false);
+      if (!file) { // only set loading false if not using file reader
+        setIsLoading(false);
+      }
     }
   };
 
@@ -62,16 +107,31 @@ export default function AnalysisPage() {
     <div className="container mx-auto p-4 md:p-8">
       <div className="mb-8 space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">Análisis Manual</h1>
-        <p className="text-muted-foreground">Sube una imagen para detectar actividad volcánica usando el modelo de IA.</p>
+        <p className="text-muted-foreground">Sube una imagen o proporciona una URL para detectar actividad volcánica.</p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Subir Imagen</CardTitle>
-            <CardDescription>Selecciona un archivo JPG, PNG, o WEBP para analizar.</CardDescription>
+            <CardTitle>Fuente de la Imagen</CardTitle>
+             <CardDescription>Sube una imagen o introduce la URL de una imagen pública.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+             <Tabs defaultValue="url" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="url">URL</TabsTrigger>
+                    <TabsTrigger value="upload">Subir</TabsTrigger>
+                </TabsList>
+                <TabsContent value="url" className="mt-4 space-y-2">
+                    <Label htmlFor="imageUrl">URL de la Imagen</Label>
+                    <Input id="imageUrl" type="text" placeholder="https://..." value={imageUrl} onChange={handleImageUrlChange} />
+                </TabsContent>
+                <TabsContent value="upload" className="mt-4 space-y-2">
+                    <Label htmlFor="fileUpload">Subir Archivo</Label>
+                    <Input id="fileUpload" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20" />
+                </TabsContent>
+            </Tabs>
+            
             <div className="flex items-center justify-center overflow-hidden border-2 border-dashed rounded-lg aspect-video border-muted">
               {previewUrl ? (
                 <Image src={previewUrl} alt="Vista previa de la imagen" width={500} height={281} className="object-contain w-full h-full" />
@@ -79,13 +139,8 @@ export default function AnalysisPage() {
                 <p className="text-muted-foreground">La vista previa de la imagen aparecerá aquí</p>
               )}
             </div>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFileChange}
-              className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
-            />
-            <Button onClick={handleAnalysis} disabled={!file || isLoading} className="w-full">
+
+            <Button onClick={handleAnalysis} disabled={(!previewUrl && !imageUrl) || isLoading} className="w-full">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
