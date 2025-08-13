@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -42,7 +43,7 @@ export default function AnalysisPage() {
   const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value;
     setImageUrl(url);
-    setPreviewUrl(url);
+    setPreviewUrl(url); // Show preview immediately
     setPhotoDataUri(null); // clear data uri
     setResult(null);
     setError(null);
@@ -54,21 +55,21 @@ export default function AnalysisPage() {
     setResult(null);
 
     try {
-      let dataUriToAnalyze: string | null = null;
-      if(analysisType === 'upload') {
-        dataUriToAnalyze = photoDataUri;
-      } else if (analysisType === 'url' && imageUrl) {
-        dataUriToAnalyze = await getImageDataUri(imageUrl);
-      }
+      let analysisResult;
       
-      if (!dataUriToAnalyze) {
+      if (analysisType === 'upload' && photoDataUri) {
+        analysisResult = await detectVolcanicActivity({
+            photoDataUri,
+            historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
+        });
+      } else if (analysisType === 'url' && imageUrl) {
+        analysisResult = await detectVolcanicActivity({
+          photoUrl: imageUrl,
+          historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
+        });
+      } else {
         throw new Error("No image provided for analysis.");
       }
-
-      const analysisResult = await detectVolcanicActivity({
-        photoDataUri: dataUriToAnalyze,
-        historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
-      });
 
       setResult(analysisResult);
     } catch (e: any) {
