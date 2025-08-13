@@ -18,12 +18,6 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'www.ovsicori.una.ac.cr',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'i.ytimg.com',
         port: '',
         pathname: '/**',
@@ -33,7 +27,13 @@ const nextConfig: NextConfig = {
         hostname: 'www.usgs.gov',
         port: '',
         pathname: '/**',
-      }
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.ovsicori.una.ac.cr',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
