@@ -26,7 +26,7 @@ export default function AnalysisPage() {
       setFile(selectedFile);
       setResult(null);
       setError(null);
-      setImageUrl("");
+      setImageUrl(""); // Clear image url if a file is selected
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewUrl(reader.result as string);
@@ -37,52 +37,23 @@ export default function AnalysisPage() {
   
   const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageUrl(e.target.value);
-    setFile(null);
+    setFile(null); // Clear file if a url is being typed
     setPreviewUrl(e.target.value);
     setResult(null);
     setError(null);
   }
 
   const handleAnalysis = async () => {
-    if (!previewUrl && !imageUrl) return;
+    // Use previewUrl as the source of truth for what to analyze
+    if (!previewUrl) return;
 
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      let analysisUrl = "";
-      if (file && previewUrl) { // File upload case
-        // We'd need to convert to a public URL or use a Data URI that the model can access
-        // For simplicity, we'll pass the base64 previewUrl directly
-        // NOTE: Genkit expects a public URL, but we pass data URI for local files.
-        // This might require a flow that handles base64 data.
-        // The prompt expects a URL, so we are adapting.
-        // This is a bit of a hack for now.
-         const base64Response = await fetch(previewUrl);
-         const blob = await base64Response.blob();
-         const reader = new FileReader();
-         reader.readAsDataURL(blob);
-         reader.onloadend = async () => {
-            const base64data = reader.result;
-            // The AI expects a public URL. Let's assume the flow can handle data URIs for now.
-            // This is a workaround. A better solution would be to upload to a bucket.
-             const analysisResult = await detectVolcanicActivity({
-                photoUrl: base64data as string, 
-                historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
-            });
-            setResult(analysisResult);
-            setIsLoading(false);
-         }
-         return; // Exit here because of async reader
-      } else if (imageUrl) {
-        analysisUrl = imageUrl;
-      } else {
-        throw new Error("No hay imagen para analizar.");
-      }
-      
       const analysisResult = await detectVolcanicActivity({
-        photoUrl: analysisUrl,
+        photoUrl: previewUrl,
         historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
       });
       setResult(analysisResult);
@@ -90,9 +61,7 @@ export default function AnalysisPage() {
       setError("Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
       console.error(e);
     } finally {
-      if (!file) { // only set loading false if not using file reader
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 
@@ -140,7 +109,7 @@ export default function AnalysisPage() {
               )}
             </div>
 
-            <Button onClick={handleAnalysis} disabled={(!previewUrl && !imageUrl) || isLoading} className="w-full">
+            <Button onClick={handleAnalysis} disabled={!previewUrl || isLoading} className="w-full">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
