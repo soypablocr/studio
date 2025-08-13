@@ -34,49 +34,37 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
 
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between p-4">
-        <CardTitle className="text-base font-medium leading-none">{name}</CardTitle>
-        <Badge variant={statusVariant[status]} className="capitalize">
-            {status}
-        </Badge>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="relative aspect-video">
-            {type === 'image' && (
-              <Image
-                  src={imageUrl}
-                  alt={`Cámara en vivo de ${name}`}
-                  layout="fill"
-                  className="object-cover"
-                  data-ai-hint={aiHint}
-              />
-            )}
-            {type === 'video' && embedUrl && (
-              <iframe
-                src={embedUrl}
-                title={name}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full"
-              ></iframe>
-            )}
-            {type === 'video' && !embedUrl && (
-                <div className="flex items-center justify-center w-full h-full bg-muted">
-                    <div className="text-center text-muted-foreground">
-                        <Video className="w-12 h-12 mx-auto mb-2" />
-                        <p>No es una URL de YouTube válida.</p>
-                    </div>
+    <div className="relative aspect-video bg-muted">
+        {type === 'image' ? (
+          <Image
+              src={imageUrl}
+              alt={`Cámara en vivo de ${name}`}
+              fill
+              className="object-cover"
+              data-ai-hint={aiHint}
+          />
+        ) : (embedUrl ? (
+          <iframe
+            src={embedUrl}
+            title={name}
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="w-full h-full"
+          ></iframe>
+        ) : (
+            <div className="flex items-center justify-center w-full h-full">
+                <div className="text-center text-muted-foreground">
+                    <Video className="w-12 h-12 mx-auto mb-2" />
+                    <p>No es una URL de YouTube válida.</p>
                 </div>
-            )}
-            {status !== 'En línea' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                    <p className="text-lg font-semibold text-white">{status}</p>
-                </div>
-            )}
-        </div>
-      </CardContent>
-    </Card>
+            </div>
+        ))}
+        {status !== 'En línea' && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                <p className="text-lg font-semibold text-white">{status}</p>
+            </div>
+        )}
+    </div>
   );
 }

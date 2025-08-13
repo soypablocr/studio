@@ -8,9 +8,6 @@ import {
   Thermometer,
   Wind,
   Loader2,
-  Send,
-  Youtube,
-  Image as ImageIcon,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -24,7 +21,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import Image from "next/image";
 import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
@@ -40,16 +36,28 @@ export default function DashboardPage() {
     const [selectedVolcano, setSelectedVolcano] = useState<Volcano | null>(null);
     const [analysisSummary, setAnalysisSummary] = useState<string | null>(null);
 
-    const handleAnalysis = async (volcano: Volcano, cameraUrl: string) => {
-        setIsLoading(volcano.id);
+    const getYoutubeThumbnailUrl = (url: string) => {
+        let videoId;
+        if (url.includes("youtube.com/watch")) {
+            videoId = new URL(url).searchParams.get("v");
+        } else if (url.includes("youtu.be")) {
+            videoId = new URL(url).pathname.split("/")[1];
+        }
+        return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : url;
+    };
+
+    const handleAnalysis = async (volcano: Volcano, camera: (typeof volcanoes[0]['cameras'][0])) => {
+        setIsLoading(camera.id);
         setError(null);
         setAnalysisResult(null);
         setAnalysisSummary(null);
         setSelectedVolcano(volcano);
 
         try {
+            const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
+            
             const result = await detectVolcanicActivity({
-                photoDataUri: cameraUrl,
+                photoDataUri: analysisUrl,
                 historicalContext: volcano.historicalContext,
             });
             setAnalysisResult(result);
@@ -91,14 +99,13 @@ export default function DashboardPage() {
           <Collapsible defaultOpen={true} className="mb-4">
               <Card>
                 <CollapsibleTrigger asChild>
-                    <CardHeader className="flex flex-row items-center justify-between cursor-pointer">
+                    <CardHeader className="flex flex-row items-center justify-between w-full cursor-pointer">
                         <div>
                             <CardTitle>Resultados del Análisis: {selectedVolcano.name}</CardTitle>
                             <CardDescription>Haz clic para expandir o contraer</CardDescription>
                         </div>
                         <Button variant="ghost" size="icon">
-                            <ChevronUp className="h-4 w-4 open:hidden" />
-                            <ChevronDown className="h-4 w-4 hidden open:block" />
+                            <ChevronUp className="w-4 h-4" />
                         </Button>
                     </CardHeader>
                 </CollapsibleTrigger>
@@ -162,7 +169,7 @@ export default function DashboardPage() {
                             <CardTitle className="text-lg">{volcano.name}</CardTitle>
                             <CardDescription>{camera.name}</CardDescription>
                         </CardHeader>
-                        <CardContent className="p-0">
+                        <CardContent className="p-0 space-y-4">
                            <CameraFeed
                                 name={camera.name}
                                 status={camera.status}
@@ -173,10 +180,10 @@ export default function DashboardPage() {
                            <div className="p-4">
                                 <Button 
                                     className="w-full"
-                                    onClick={() => handleAnalysis(volcano, camera.url)}
+                                    onClick={() => handleAnalysis(volcano, camera)}
                                     disabled={!!isLoading}
                                 >
-                                    {isLoading === volcano.id ? (
+                                    {isLoading === camera.id ? (
                                         <>
                                             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                                             Analizando...
