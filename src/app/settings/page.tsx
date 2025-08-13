@@ -19,6 +19,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 export default function SettingsPage() {
@@ -61,7 +62,7 @@ export default function SettingsPage() {
 
   // Camera handlers
   const handleAddCameraClick = (volcanoId: string) => {
-    setEditingCamera({ volcanoId, id: `cam_${Date.now()}`, name: "", url: "", status: "En línea" });
+    setEditingCamera({ volcanoId, id: `cam_${Date.now()}`, name: "", url: "", status: "En línea", type: "image" });
     setIsCameraDialogOpen(true);
   };
 
@@ -213,6 +214,7 @@ export default function SettingsPage() {
                                 <TableRow>
                                     <TableHead>Nombre</TableHead>
                                     <TableHead>URL</TableHead>
+                                    <TableHead>Tipo</TableHead>
                                     <TableHead>Estado</TableHead>
                                     <TableHead className="text-right">Acciones</TableHead>
                                 </TableRow>
@@ -221,7 +223,8 @@ export default function SettingsPage() {
                                 {volcano.cameras.map((camera) => (
                                     <TableRow key={camera.id}>
                                     <TableCell className="font-medium">{camera.name}</TableCell>
-                                    <TableCell className="font-mono text-sm text-muted-foreground">{camera.url}</TableCell>
+                                    <TableCell className="font-mono text-sm text-muted-foreground max-w-xs truncate">{camera.url}</TableCell>
+                                    <TableCell><Badge variant="outline" className="capitalize">{camera.type}</Badge></TableCell>
                                     <TableCell>
                                         <Badge variant={camera.status === 'En línea' ? 'secondary' : 'outline'}>
                                         {camera.status}
@@ -239,7 +242,7 @@ export default function SettingsPage() {
                                 ))}
                                 {volcano.cameras.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="text-center text-muted-foreground">No hay cámaras para este volcán.</TableCell>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No hay cámaras para este volcán.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
@@ -292,6 +295,21 @@ export default function SettingsPage() {
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="camera-url" className="text-right">URL</Label>
                         <Input id="camera-url" value={editingCamera?.url || ''} onChange={(e) => setEditingCamera(c => c ? {...c, url: e.target.value} : null)} className="col-span-3"/>
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="camera-type" className="text-right">Tipo</Label>
+                        <Select
+                            value={editingCamera?.type}
+                            onValueChange={(value: 'image' | 'video') => setEditingCamera(c => c ? {...c, type: value} : null)}
+                        >
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Seleccionar tipo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="image">Imagen</SelectItem>
+                                <SelectItem value="video">Video</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
                 <DialogFooter>

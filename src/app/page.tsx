@@ -8,6 +8,8 @@ import {
   ChevronDown,
   Thermometer,
   Wind,
+  Loader2,
+  Send
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -35,17 +37,81 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
 
 export default function DashboardPage() {
     const { volcanoes } = useVolcanoes();
     const [selectedVolcano, setSelectedVolcano] = useState(volcanoes[0]);
+    const [analysisResult, setAnalysisResult] = useState<DetectVolcanicActivityOutput | null>(null);
+    const [analysisInput, setAnalysisInput] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [summary, setSummary] = useState<string | null>(null);
 
     const handleVolcanoChange = (volcanoId: string) => {
         const volcano = volcanoes.find(v => v.id === volcanoId);
         if(volcano) {
             setSelectedVolcano(volcano);
+            setAnalysisResult(null);
+            setAnalysisInput('');
+            setSummary(null);
         }
     };
+
+    const handleAnalysis = async () => {
+        if (!analysisInput) return;
+        
+        setIsLoading(true);
+        setError(null);
+        setAnalysisResult(null);
+        setSummary(null);
+
+        try {
+            // Basic URL validation
+            const isUrl = analysisInput.startsWith('http');
+            let photoDataUri = analysisInput;
+
+            if (isUrl) {
+                // For simplicity, we'll ask the user to provide a data URI for non-cors friendly images for now.
+                // In a real app, you'd handle image fetching and conversion on a server.
+                const response = await fetch(analysisInput);
+                if (!response.ok) {
+                    throw new Error("No se pudo obtener la imagen de la URL.");
+                }
+                const blob = await response.blob();
+                photoDataUri = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result as string);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            }
+
+
+            const result = await detectVolcanicActivity({
+                photoDataUri: photoDataUri,
+                historicalContext: selectedVolcano.historicalContext,
+            });
+            setAnalysisResult(result);
+            setSummary(result.explanation);
+        } catch (e: any) {
+             setError(e.message || "Ocurrió un error durante el análisis. Inténtalo de nuevo.");
+             console.error(e);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+      const volcanicStateTranslations: { [key: string]: string } = {
+        normal: 'Normal',
+        precursor: 'Precursor',
+        anomalous_activity: 'Actividad Anómala',
+        eruption: 'Erupción'
+      };
+
 
   const alerts = [
     {
@@ -95,36 +161,66 @@ export default function DashboardPage() {
             </DropdownMenu>
         </div>
       </div>
+      
+        <Card>
+            <CardHeader>
+                <CardTitle>Análisis de Volcán</CardTitle>
+                <CardDescription>Pega una URL de imagen o video de YouTube para analizar la actividad del volcán.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex w-full items-center space-x-2">
+                    <Input 
+                        type="text" 
+                        placeholder="Pega la URL aquí..."
+                        value={analysisInput}
+                        onChange={(e) => setAnalysisInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleAnalysis()}
+                    />
+                    <Button onClick={handleAnalysis} disabled={isLoading}>
+                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                        Analizar
+                    </Button>
+                </div>
+                 {error && (
+                    <Alert variant="destructive" className="mt-4">
+                        <AlertTriangle className="w-4 h-4" />
+                        <AlertTitle>Error de Análisis</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+            </CardContent>
+        </Card>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Nivel de Alerta"
-          value="Naranja"
-          description="Agitación Creciente"
+          value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "N/A"}
+          description={analysisResult ? "Basado en el análisis" : "Esperando análisis"}
           icon={AlertTriangle}
           iconColorClass="text-accent"
         />
         <StatCard
-          title="Actividad Sísmica"
-          value="Moderada"
-          description="3.2 MMI prom."
+          title="Pluma de Ceniza"
+          value={analysisResult?.ashPlume ? "Detectada" : "No Detectada"}
+          description={analysisResult ? "" : "Esperando análisis"}
           icon={Activity}
         />
         <StatCard
-          title="Emisiones de Gas (SO₂)"
-          value="1,200 t/día"
-          description="+15% desde la última hora"
+          title="Vapor/Gas"
+          value={analysisResult?.steamGas ? "Detectado" : "No Detectado"}
+          description={analysisResult ? "" : "Esperando análisis"}
           icon={Wind}
         />
         <StatCard
-          title="Temperatura del Cráter"
-          value="350°C"
-          description="Anomalía térmica detectada"
+          title="Brillo de Lava"
+          value={analysisResult?.lavaGlow ? "Detectado" : "No Detectado"}
+          description={analysisResult ? "" : "Esperando análisis"}
           icon={Thermometer}
         />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
         <div className="space-y-4 lg:col-span-4">
-           <SummaryCard />
+           <SummaryCard summary={summary} isLoading={isLoading} />
           <Card>
             <CardHeader>
               <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
@@ -179,7 +275,7 @@ export default function DashboardPage() {
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {selectedVolcano.cameras.map((feed) => (
-            <CameraFeed key={feed.id} {...feed} imageUrl={"https://placehold.co/600x400.png"} aiHint={"volcano"} />
+            <CameraFeed key={feed.id} {...feed} imageUrl={feed.url} aiHint={"volcano"} />
           ))}
         </div>
       </div>
