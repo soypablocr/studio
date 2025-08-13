@@ -8,7 +8,9 @@ import {
   Thermometer,
   Wind,
   Loader2,
-  Send
+  Send,
+  Youtube,
+  Image as ImageIcon
 } from "lucide-react";
 import {
   Card,
@@ -17,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
@@ -24,17 +27,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
+import Image from "next/image";
 
 export default function DashboardPage() {
     const [analysisResult, setAnalysisResult] = useState<DetectVolcanicActivityOutput | null>(null);
-    const [analysisInput, setAnalysisInput] = useState('');
+    const [imageUrl, setImageUrl] = useState('');
+    const [videoUrl, setVideoUrl] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [summary, setSummary] = useState<string | null>(null);
+    const [currentTab, setCurrentTab] = useState("image");
 
-    const handleAnalysis = async () => {
-        if (!analysisInput) return;
+    const handleImageAnalysis = async () => {
+        if (!imageUrl) return;
         
         setIsLoading(true);
         setError(null);
@@ -42,13 +47,8 @@ export default function DashboardPage() {
         setSummary(null);
 
         try {
-            // The input is expected to be a publicly accessible URL.
-            // The AI service will fetch the image from this URL.
-            // No client-side fetch is performed to avoid CORS issues.
-            const photoDataUri = analysisInput;
-
             const result = await detectVolcanicActivity({
-                photoDataUri: photoDataUri,
+                photoDataUri: imageUrl,
                 historicalContext: "El contexto histórico general se proporciona aquí. Adapte según sea necesario.",
             });
             setAnalysisResult(result);
@@ -61,13 +61,32 @@ export default function DashboardPage() {
         }
     };
     
-      const volcanicStateTranslations: { [key: string]: string } = {
+    const getYoutubeEmbedUrl = (url: string) => {
+        if (!url) return null;
+        let videoId;
+        if (url.includes('youtube.com/watch')) {
+            videoId = new URL(url).searchParams.get('v');
+        } else if (url.includes('youtu.be')) {
+            videoId = new URL(url).pathname.split('/')[1];
+        }
+        return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    }
+
+    const embedUrl = getYoutubeEmbedUrl(videoUrl);
+    
+    const volcanicStateTranslations: { [key: string]: string } = {
         normal: 'Normal',
         precursor: 'Precursor',
         anomalous_activity: 'Actividad Anómala',
         eruption: 'Erupción'
-      };
+    };
 
+    const handleTabChange = (value: string) => {
+        setCurrentTab(value);
+        setError(null);
+        setAnalysisResult(null);
+        setSummary(null);
+    };
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -79,76 +98,136 @@ export default function DashboardPage() {
         </div>
       </div>
       
-        <Card>
-            <CardHeader>
-                <CardTitle>Análisis de Volcán</CardTitle>
-                <CardDescription>Pega una URL de imagen pública para analizar la actividad del volcán.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="flex w-full items-center space-x-2">
-                    <Input 
-                        type="text" 
-                        placeholder="Pega la URL de la imagen aquí..."
-                        value={analysisInput}
-                        onChange={(e) => setAnalysisInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleAnalysis()}
-                    />
-                    <Button onClick={handleAnalysis} disabled={isLoading}>
-                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                        Analizar
-                    </Button>
-                </div>
-                 {error && (
-                    <Alert variant="destructive" className="mt-4">
-                        <AlertTriangle className="w-4 h-4" />
-                        <AlertTitle>Error de Análisis</AlertTitle>
-                        <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                )}
-            </CardContent>
-        </Card>
+        <Tabs value={currentTab} onValueChange={handleTabChange}>
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="image">
+                    <ImageIcon className="mr-2" />
+                    Análisis de Imagen
+                </TabsTrigger>
+                <TabsTrigger value="video">
+                    <Youtube className="mr-2" />
+                    Análisis de Video
+                </TabsTrigger>
+            </TabsList>
+            <TabsContent value="image">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Análisis de Imagen de Volcán</CardTitle>
+                        <CardDescription>Pega una URL de imagen pública para analizar la actividad del volcán.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex w-full items-center space-x-2">
+                            <Input 
+                                type="text" 
+                                placeholder="Pega la URL de la imagen aquí..."
+                                value={imageUrl}
+                                onChange={(e) => setImageUrl(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleImageAnalysis()}
+                            />
+                            <Button onClick={handleImageAnalysis} disabled={isLoading}>
+                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                Analizar
+                            </Button>
+                        </div>
+                        {imageUrl && (
+                            <div className="mt-4 overflow-hidden border rounded-lg aspect-video">
+                                <Image src={imageUrl} alt="Vista previa de análisis" layout="fill" objectFit="contain" />
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+            <TabsContent value="video">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Análisis de Video de Volcán</CardTitle>
+                        <CardDescription>Pega una URL de YouTube para ver el stream en vivo. El análisis de video no está implementado aún.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex w-full items-center space-x-2">
+                            <Input 
+                                type="text" 
+                                placeholder="Pega la URL del video de YouTube aquí..."
+                                value={videoUrl}
+                                onChange={(e) => setVideoUrl(e.target.value)}
+                            />
+                        </div>
+                        {embedUrl ? (
+                            <div className="mt-4 overflow-hidden border rounded-lg aspect-video">
+                                <iframe
+                                    src={embedUrl}
+                                    title="Reproductor de video de YouTube"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    className="w-full h-full"
+                                ></iframe>
+                            </div>
+                        ) : videoUrl && (
+                             <Alert variant="destructive" className="mt-4">
+                                <AlertTriangle className="w-4 h-4" />
+                                <AlertTitle>URL no válida</AlertTitle>
+                                <AlertDescription>Por favor, introduce una URL válida de YouTube.</AlertDescription>
+                            </Alert>
+                        )}
+                    </CardContent>
+                </Card>
+            </TabsContent>
+        </Tabs>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Nivel de Alerta"
-          value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "N/A"}
-          description={analysisResult ? "Basado en el análisis" : "Esperando análisis"}
-          icon={AlertTriangle}
-          iconColorClass="text-accent"
-        />
-        <StatCard
-          title="Pluma de Ceniza"
-          value={analysisResult?.ashPlume ? "Detectada" : "No Detectada"}
-          description={analysisResult ? "" : "Esperando análisis"}
-          icon={Activity}
-        />
-        <StatCard
-          title="Vapor/Gas"
-          value={analysisResult?.steamGas ? "Detectado" : "No Detectado"}
-          description={analysisResult ? "" : "Esperando análisis"}
-          icon={Wind}
-        />
-        <StatCard
-          title="Brillo de Lava"
-          value={analysisResult?.lavaGlow ? "Detectado" : "No Detectado"}
-          description={analysisResult ? "" : "Esperando análisis"}
-          icon={Thermometer}
-        />
-      </div>
-      <div className="grid grid-cols-1 gap-4">
-        <div className="space-y-4">
-           <SummaryCard summary={summary} isLoading={isLoading} />
-          <Card>
-            <CardHeader>
-              <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-              <CardDescription>Últimas 24 horas</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ActivityChart />
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+        {error && (
+            <Alert variant="destructive" className="mt-4">
+                <AlertTriangle className="w-4 h-4" />
+                <AlertTitle>Error de Análisis</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+        )}
+
+      {currentTab === 'image' && (
+          <>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              title="Nivel de Alerta"
+              value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "N/A"}
+              description={analysisResult ? "Basado en el análisis" : "Esperando análisis"}
+              icon={AlertTriangle}
+              iconColorClass="text-accent"
+            />
+            <StatCard
+              title="Pluma de Ceniza"
+              value={analysisResult?.ashPlume ? "Detectada" : "No Detectada"}
+              description={analysisResult ? "" : "Esperando análisis"}
+              icon={Activity}
+            />
+            <StatCard
+              title="Vapor/Gas"
+              value={analysisResult?.steamGas ? "Detectado" : "No Detectado"}
+              description={analysisResult ? "" : "Esperando análisis"}
+              icon={Wind}
+            />
+            <StatCard
+              title="Brillo de Lava"
+              value={analysisResult?.lavaGlow ? "Detectado" : "No Detectado"}
+              description={analysisResult ? "" : "Esperando análisis"}
+              icon={Thermometer}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4">
+            <div className="space-y-4">
+               <SummaryCard summary={summary} isLoading={isLoading} />
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
+                  <CardDescription>Últimas 24 horas</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ActivityChart />
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+          </>
+      )}
     </div>
   );
 }
