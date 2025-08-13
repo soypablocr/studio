@@ -56,33 +56,11 @@ export default function AnalysisPage() {
     setResult(null);
 
     try {
-        let dataUri: string;
-
-        if (analysisType === 'url') {
-            // To prevent CORS issues, we'll proxy the image fetch through a server-side action or a dedicated API endpoint in a real app.
-            // For this prototype, we'll assume the AI can handle public URLs, or we can use a serverless function to fetch and convert.
-            // For now, let's just pass the URL and let the AI flow handle it, assuming it's a public URL.
-            
-            // We need to fetch the image and convert it to a data URI to avoid CORS issues with the AI service.
-            // A proxy server would be a better solution in a production environment.
-            const response = await fetch(imageUrl);
-            if (!response.ok) {
-                throw new Error(`Failed to fetch image: ${response.statusText}`);
-            }
-            const blob = await response.blob();
-            dataUri = await new Promise<string>((resolve) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.readAsDataURL(blob);
-            });
-        } else {
-            dataUri = photoDataUri!;
-        }
-
-      const analysisResult = await detectVolcanicActivity({ 
-          photoDataUri: dataUri, 
-          historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." 
-        });
+      const analysisResult = await detectVolcanicActivity({
+        ...(analysisType === 'url' && { photoUrl: imageUrl }),
+        ...(analysisType === 'upload' && { photoDataUri: photoDataUri! }),
+        historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
+      });
 
       setResult(analysisResult);
     } catch (e) {
