@@ -64,20 +64,9 @@ export default function DashboardPage() {
             if (!analysisUrl) {
                 throw new Error("Could not get thumbnail for the provided YouTube URL.");
             }
-
-            const response = await fetch(analysisUrl);
-            if (!response.ok) {
-                throw new Error(`Failed to fetch image: ${response.statusText}`);
-            }
-            const blob = await response.blob();
-            const dataUri = await new Promise<string>((resolve) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.readAsDataURL(blob);
-            });
             
             const result = await detectVolcanicActivity({
-                photoDataUri: dataUri,
+                photoUrl: analysisUrl,
                 historicalContext: volcano.historicalContext,
             });
 

@@ -19,6 +19,8 @@ export default function AnalysisPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
+  const [analysisType, setAnalysisType] = useState<'url' | 'upload'>('url');
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -36,46 +38,29 @@ export default function AnalysisPage() {
     }
   };
   
-  const handleImageUrlChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value;
     setImageUrl(url);
     setPreviewUrl(url);
     setPhotoDataUri(null); // clear data uri
     setResult(null);
     setError(null);
-
-    if (url) {
-        try {
-            const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error(`Failed to fetch image: ${response.statusText}`);
-            }
-            const blob = await response.blob();
-            const dataUri = await new Promise<string>((resolve) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.readAsDataURL(blob);
-            });
-            setPhotoDataUri(dataUri);
-        } catch (err: any) {
-            setError(`Error al cargar la imagen desde la URL: ${err.message}`);
-            setPhotoDataUri(null);
-        }
-    }
   }
 
   const handleAnalysis = async () => {
-    if (!photoDataUri) return;
+    if (analysisType === 'url' && !imageUrl) return;
+    if (analysisType === 'upload' && !photoDataUri) return;
 
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      const analysisResult = await detectVolcanicActivity({
-        photoDataUri: photoDataUri,
-        historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
-      });
+        const input = analysisType === 'url' 
+            ? { photoUrl: imageUrl, historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." }
+            : { photoDataUri: photoDataUri!, historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." };
+      
+      const analysisResult = await detectVolcanicActivity(input);
 
       setResult(analysisResult);
     } catch (e) {
@@ -107,7 +92,7 @@ export default function AnalysisPage() {
              <CardDescription>Sube una imagen o introduce la URL de una imagen pública.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             <Tabs defaultValue="url" className="w-full">
+             <Tabs defaultValue="url" className="w-full" onValueChange={(value) => setAnalysisType(value as 'url' | 'upload')}>
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="url">URL</TabsTrigger>
                     <TabsTrigger value="upload">Subir</TabsTrigger>
@@ -130,7 +115,7 @@ export default function AnalysisPage() {
               )}
             </div>
 
-            <Button onClick={handleAnalysis} disabled={!photoDataUri || isLoading} className="w-full">
+            <Button onClick={handleAnalysis} disabled={isLoading || (analysisType === 'url' && !imageUrl) || (analysisType === 'upload' && !photoDataUri)} className="w-full">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
