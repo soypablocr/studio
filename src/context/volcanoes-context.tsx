@@ -37,7 +37,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -90.8808,
       historicalContext: "Volcán muy activo conocido por sus frecuentes explosiones de tipo vulcaniano.",
       cameras: [
-        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.youtube.com/watch?v=1PyN-k3gA2U", status: "En línea", type: 'video' },
+        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.youtube.com/watch?v=Er5SwAnB5xo", status: "En línea", type: 'video' },
       ],
     },
     {
