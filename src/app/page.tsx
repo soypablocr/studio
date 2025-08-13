@@ -1,9 +1,11 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  ChevronDown,
   Thermometer,
   Wind,
 } from "lucide-react";
@@ -25,10 +27,26 @@ import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
-import { useCameras } from "@/context/cameras-context";
+import { useVolcanoes } from "@/context/volcanoes-context";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
-    const { cameras } = useCameras();
+    const { volcanoes } = useVolcanoes();
+    const [selectedVolcano, setSelectedVolcano] = useState(volcanoes[0]);
+
+    const handleVolcanoChange = (volcanoId: string) => {
+        const volcano = volcanoes.find(v => v.id === volcanoId);
+        if(volcano) {
+            setSelectedVolcano(volcano);
+        }
+    };
+
   const alerts = [
     {
       id: "1",
@@ -56,9 +74,26 @@ export default function DashboardPage() {
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Panel de Control
-        </h1>
+        <div className="flex items-center gap-4">
+            <h1 className="text-3xl font-bold tracking-tight font-headline">
+            Panel de Control
+            </h1>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="outline" className="text-xl">
+                        {selectedVolcano.name}
+                        <ChevronDown className="ml-2 h-5 w-5" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    {volcanoes.map(volcano => (
+                        <DropdownMenuItem key={volcano.id} onSelect={() => handleVolcanoChange(volcano.id)}>
+                            {volcano.name}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -143,7 +178,7 @@ export default function DashboardPage() {
           Cámaras en Vivo
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {cameras.map((feed) => (
+          {selectedVolcano.cameras.map((feed) => (
             <CameraFeed key={feed.id} {...feed} imageUrl={"https://placehold.co/600x400.png"} aiHint={"volcano"} />
           ))}
         </div>

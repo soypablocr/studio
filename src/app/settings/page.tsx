@@ -9,27 +9,98 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, PlusCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { useCameras, type Camera } from "@/context/cameras-context";
+import { useVolcanoes, type Volcano, type Camera } from "@/context/volcanoes-context";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
 
 export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
-  const { cameras, setCameras } = useCameras();
-  const [editingCamera, setEditingCamera] = useState<Camera | null>(null);
+  const { volcanoes, setVolcanoes } = useVolcanoes();
+  
+  const [isVolcanoDialogOpen, setIsVolcanoDialogOpen] = useState(false);
+  const [editingVolcano, setEditingVolcano] = useState<Volcano | null>(null);
 
-  const handleEditClick = (camera: Camera) => {
-    setEditingCamera({ ...camera });
+  const [isCameraDialogOpen, setIsCameraDialogOpen] = useState(false);
+  const [editingCamera, setEditingCamera] = useState<Partial<Camera> & { volcanoId: string } | null>(null);
+
+  // Volcano handlers
+  const handleAddVolcanoClick = () => {
+    setEditingVolcano({ id: `volcano_${Date.now()}`, name: "", location: "", historicalContext: "", cameras: [] });
+    setIsVolcanoDialogOpen(true);
   };
 
-  const handleSaveEdit = () => {
-    if (editingCamera) {
-      setCameras(cameras.map(c => c.id === editingCamera.id ? editingCamera : c));
-      setEditingCamera(null);
+  const handleEditVolcanoClick = (volcano: Volcano) => {
+    setEditingVolcano({ ...volcano });
+    setIsVolcanoDialogOpen(true);
+  };
+
+  const handleSaveVolcano = () => {
+    if (!editingVolcano) return;
+
+    if (volcanoes.some(v => v.id === editingVolcano.id)) {
+      setVolcanoes(volcanoes.map(v => v.id === editingVolcano.id ? editingVolcano : v));
+    } else {
+      setVolcanoes([...volcanoes, editingVolcano]);
     }
+    setEditingVolcano(null);
+    setIsVolcanoDialogOpen(false);
   };
+
+  const handleDeleteVolcano = (volcanoId: string) => {
+    setVolcanoes(volcanoes.filter(v => v.id !== volcanoId));
+  }
+
+  // Camera handlers
+  const handleAddCameraClick = (volcanoId: string) => {
+    setEditingCamera({ volcanoId, id: `cam_${Date.now()}`, name: "", url: "", status: "En línea" });
+    setIsCameraDialogOpen(true);
+  };
+
+  const handleEditCameraClick = (camera: Camera, volcanoId: string) => {
+    setEditingCamera({ ...camera, volcanoId });
+    setIsCameraDialogOpen(true);
+  };
+
+  const handleSaveCamera = () => {
+    if (!editingCamera || !editingCamera.volcanoId) return;
+
+    const { volcanoId, ...cameraToSave } = editingCamera;
+
+    setVolcanoes(volcanoes.map(v => {
+      if (v.id === volcanoId) {
+        const existingCamera = v.cameras.find(c => c.id === cameraToSave.id);
+        if (existingCamera) {
+          // Update existing camera
+          return { ...v, cameras: v.cameras.map(c => c.id === cameraToSave.id ? cameraToSave as Camera : c) };
+        } else {
+          // Add new camera
+          return { ...v, cameras: [...v.cameras, cameraToSave as Camera] };
+        }
+      }
+      return v;
+    }));
+
+    setEditingCamera(null);
+    setIsCameraDialogOpen(false);
+  };
+
+  const handleDeleteCamera = (cameraId: string, volcanoId: string) => {
+     setVolcanoes(volcanoes.map(v => {
+      if (v.id === volcanoId) {
+        return { ...v, cameras: v.cameras.filter(c => c.id !== cameraId) };
+      }
+      return v;
+    }));
+  }
 
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
@@ -100,96 +171,135 @@ export default function SettingsPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-                <CardTitle>Gestión de Cámaras</CardTitle>
-                <CardDescription>Añade, edita o elimina fuentes de cámara.</CardDescription>
+                <CardTitle>Gestión de Volcanes y Cámaras</CardTitle>
+                <CardDescription>Añade, edita o elimina volcanes y sus fuentes de cámara asociadas.</CardDescription>
             </div>
-            <Button>Añadir Cámara</Button>
+            <Button onClick={handleAddVolcanoClick}>
+              <PlusCircle className="mr-2"/>
+              Añadir Volcán
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead>URL</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {cameras.map((camera) => (
-                <TableRow key={camera.id}>
-                  <TableCell className="font-medium">{camera.name}</TableCell>
-                  <TableCell className="font-mono text-sm text-muted-foreground">{camera.url}</TableCell>
-                  <TableCell>
-                    <Badge variant={camera.status === 'En línea' ? 'secondary' : 'outline'}>
-                      {camera.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Dialog>
-                       <DialogTrigger asChild>
-                         <Button variant="ghost" size="icon" onClick={() => handleEditClick(camera)}>
-                           <Pencil className="w-4 h-4" />
-                           <span className="sr-only">Editar</span>
-                         </Button>
-                       </DialogTrigger>
-                    </Dialog>
-                    <Button variant="ghost" size="icon">
-                      <Trash2 className="w-4 h-4" />
-                      <span className="sr-only">Eliminar</span>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <Accordion type="single" collapsible className="w-full">
+            {volcanoes.map(volcano => (
+                <AccordionItem value={volcano.id} key={volcano.id}>
+                    <AccordionTrigger>
+                        <div className="flex items-center justify-between w-full pr-4">
+                            <div className="text-left">
+                                <p className="text-lg font-semibold">{volcano.name}</p>
+                                <p className="text-sm text-muted-foreground">{volcano.location}</p>
+                            </div>
+                            <div>
+                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleEditVolcanoClick(volcano); }}>
+                                    <Pencil className="w-4 h-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteVolcano(volcano.id)}}>
+                                    <Trash2 className="w-4 h-4" />
+                                </Button>
+                            </div>
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-2">
+                        <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-semibold">Cámaras</h4>
+                            <Button variant="outline" size="sm" onClick={() => handleAddCameraClick(volcano.id)}>
+                                <PlusCircle className="mr-2 h-4 w-4"/>
+                                Añadir Cámara
+                            </Button>
+                        </div>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Nombre</TableHead>
+                                    <TableHead>URL</TableHead>
+                                    <TableHead>Estado</TableHead>
+                                    <TableHead className="text-right">Acciones</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {volcano.cameras.map((camera) => (
+                                    <TableRow key={camera.id}>
+                                    <TableCell className="font-medium">{camera.name}</TableCell>
+                                    <TableCell className="font-mono text-sm text-muted-foreground">{camera.url}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={camera.status === 'En línea' ? 'secondary' : 'outline'}>
+                                        {camera.status}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon" onClick={() => handleEditCameraClick(camera, volcano.id)}>
+                                            <Pencil className="w-4 h-4" />
+                                        </Button>
+                                        <Button variant="ghost" size="icon" onClick={() => handleDeleteCamera(camera.id, volcano.id)}>
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </TableCell>
+                                    </TableRow>
+                                ))}
+                                {volcano.cameras.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-center text-muted-foreground">No hay cámaras para este volcán.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </AccordionContent>
+                </AccordionItem>
+            ))}
+          </Accordion>
         </CardContent>
       </Card>
-
-      {editingCamera && (
-        <Dialog open={!!editingCamera} onOpenChange={(isOpen) => !isOpen && setEditingCamera(null)}>
+      
+      {/* Volcano Dialog */}
+      <Dialog open={isVolcanoDialogOpen} onOpenChange={setIsVolcanoDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Editar Cámara</DialogTitle>
+              <DialogTitle>{editingVolcano?.id.startsWith('volcano_') ? 'Añadir Nuevo Volcán' : 'Editar Volcán'}</DialogTitle>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="camera-name" className="text-right">
-                  Nombre
-                </Label>
-                <Input
-                  id="camera-name"
-                  value={editingCamera.name}
-                  onChange={(e) => setEditingCamera({ ...editingCamera, name: e.target.value })}
-                  className="col-span-3"
-                />
+                <Label htmlFor="volcano-name" className="text-right">Nombre</Label>
+                <Input id="volcano-name" value={editingVolcano?.name || ''} onChange={(e) => setEditingVolcano(v => v ? {...v, name: e.target.value} : null)} className="col-span-3"/>
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="camera-url" className="text-right">
-                  URL
-                </Label>
-                <Input
-                  id="camera-url"
-                  value={editingCamera.url}
-                  onChange={(e) => setEditingCamera({ ...editingCamera, url: e.target.value })}
-                  className="col-span-3"
-                />
+                <Label htmlFor="volcano-location" className="text-right">Ubicación</Label>
+                <Input id="volcano-location" value={editingVolcano?.location || ''} onChange={(e) => setEditingVolcano(v => v ? {...v, location: e.target.value} : null)} className="col-span-3"/>
+              </div>
+               <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="volcano-context" className="text-right">Contexto</Label>
+                <Input id="volcano-context" value={editingVolcano?.historicalContext || ''} onChange={(e) => setEditingVolcano(v => v ? {...v, historicalContext: e.target.value} : null)} className="col-span-3"/>
               </div>
             </div>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">
-                  Cancelar
-                </Button>
-              </DialogClose>
-              <DialogClose asChild>
-                <Button type="submit" onClick={handleSaveEdit}>Guardar Cambios</Button>
-              </DialogClose>
+                <Button variant="secondary" onClick={() => setIsVolcanoDialogOpen(false)}>Cancelar</Button>
+                <Button onClick={handleSaveVolcano}>Guardar Volcán</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      )}
+
+        {/* Camera Dialog */}
+        <Dialog open={isCameraDialogOpen} onOpenChange={setIsCameraDialogOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{editingCamera?.id.startsWith('cam_') ? 'Añadir Nueva Cámara' : 'Editar Cámara'}</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="camera-name" className="text-right">Nombre</Label>
+                        <Input id="camera-name" value={editingCamera?.name || ''} onChange={(e) => setEditingCamera(c => c ? {...c, name: e.target.value} : null)} className="col-span-3"/>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="camera-url" className="text-right">URL</Label>
+                        <Input id="camera-url" value={editingCamera?.url || ''} onChange={(e) => setEditingCamera(c => c ? {...c, url: e.target.value} : null)} className="col-span-3"/>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button variant="secondary" onClick={() => setIsCameraDialogOpen(false)}>Cancelar</Button>
+                    <Button onClick={handleSaveCamera}>Guardar Cámara</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }

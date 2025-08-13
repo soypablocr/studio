@@ -27,7 +27,7 @@ const DetectVolcanicActivityOutputSchema = z.object({
   lavaGlow: z.boolean().describe('Si se detecta brillo de lava o incandescencia.'),
   ballisticFragment: z.boolean().describe('Si se detectan fragmentos balísticos.'),
   volcanicState: z.enum(['normal', 'precursor', 'anomalous_activity', 'eruption']).describe('El estado clasificado del volcán.'),
-  explanation: z.string().describe('Explicación de la actividad volcánica detectada.')
+  explanation: z.string().describe('Explicación de la actividad volcánica detectada en español.')
 });
 export type DetectVolcanicActivityOutput = z.infer<typeof DetectVolcanicActivityOutputSchema>;
 
