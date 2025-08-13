@@ -39,13 +39,13 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
   name: 'detectVolcanicActivityPrompt',
   input: {schema: DetectVolcanicActivityInputSchema},
   output: {schema: DetectVolcanicActivityOutputSchema},
-  prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica.
+  prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
 
     Imagen: {{media url=photoDataUri}}
     Contexto Histórico: {{{historicalContext}}}
 
     Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. También clasifica el estado volcánico como normal, precursor, actividad anómala o erupción.
-    Explica tu razonamiento.
+    Explica tu razonamiento en español.
 
     Considera que el objetivo principal es tener una alta sensibilidad a las señales, incluso si eso significa falsas alarmas ocasionales.
 
@@ -56,7 +56,7 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
       "lavaGlow": true/false,
       "ballisticFragment": true/false,
       "volcanicState": "normal/precursor/anomalous_activity/eruption",
-      "explanation": "explicación de la actividad volcánica detectada"
+      "explanation": "explicación de la actividad volcánica detectada en español"
     }`,
 });
 
