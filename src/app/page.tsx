@@ -65,8 +65,21 @@ export default function DashboardPage() {
                 throw new Error("Could not get thumbnail for the provided YouTube URL.");
             }
             
+            // We need to fetch the image and convert it to a data URI to avoid CORS issues with the AI service.
+            // A proxy server would be a better solution in a production environment.
+            const response = await fetch(analysisUrl);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch image: ${response.statusText}`);
+            }
+            const blob = await response.blob();
+            const dataUri = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+            });
+            
             const result = await detectVolcanicActivity({
-                photoUrl: analysisUrl,
+                photoDataUri: dataUri,
                 historicalContext: volcano.historicalContext,
             });
 

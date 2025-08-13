@@ -56,11 +56,27 @@ export default function AnalysisPage() {
     setResult(null);
 
     try {
-        const input = analysisType === 'url' 
-            ? { photoUrl: imageUrl, historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." }
-            : { photoDataUri: photoDataUri!, historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." };
-      
-      const analysisResult = await detectVolcanicActivity(input);
+        let dataUri: string;
+
+        if (analysisType === 'url') {
+            const response = await fetch(imageUrl);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch image: ${response.statusText}`);
+            }
+            const blob = await response.blob();
+            dataUri = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+            });
+        } else {
+            dataUri = photoDataUri!;
+        }
+
+      const analysisResult = await detectVolcanicActivity({ 
+          photoDataUri: dataUri, 
+          historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia." 
+        });
 
       setResult(analysisResult);
     } catch (e) {
