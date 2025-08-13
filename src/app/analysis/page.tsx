@@ -13,19 +13,16 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AnalysisPage() {
-  const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
   const [result, setResult] = useState<DetectVolcanicActivityOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [analysisInput, setAnalysisInput] = useState<string>("");
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
-      setFile(selectedFile);
       setResult(null);
       setError(null);
       setImageUrl(""); // Clear image url if a file is selected
@@ -33,62 +30,52 @@ export default function AnalysisPage() {
       reader.onloadend = () => {
         const dataUri = reader.result as string;
         setPreviewUrl(dataUri);
-        // This is a data URI from a local file, so we can't just pass it as a URL
-        // We'll handle this case by switching to a different input for the AI flow if needed
-        // For now, we will assume we need another flow for data uris, or adjust the current one
-        // For simplicity, let's create a separate state for data uris
         setPhotoDataUri(dataUri);
-        setAnalysisInput(''); // clear the other input
       };
       reader.readAsDataURL(selectedFile);
     }
   };
   
-  const handleImageUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUrlChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value;
     setImageUrl(url);
-    setFile(null); // Clear file if a url is being typed
     setPreviewUrl(url);
-    setAnalysisInput(url);
     setPhotoDataUri(null); // clear data uri
     setResult(null);
     setError(null);
+
+    if (url) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch image: ${response.statusText}`);
+            }
+            const blob = await response.blob();
+            const dataUri = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+            });
+            setPhotoDataUri(dataUri);
+        } catch (err: any) {
+            setError(`Error al cargar la imagen desde la URL: ${err.message}`);
+            setPhotoDataUri(null);
+        }
+    }
   }
 
   const handleAnalysis = async () => {
-    if (!analysisInput && !photoDataUri) return;
+    if (!photoDataUri) return;
 
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      let analysisResult;
-
-      if (photoDataUri) {
-        // Here you would ideally have a different flow or an adjusted flow that can take a data URI.
-        // For now, let's show an error until we implement a flow for it.
-        // This is a limitation we're acknowledging for this step.
-        // A proper solution might involve uploading the file to a server and getting a URL.
-        // Let's adapt our current flow to accept a data URI again, but as a separate property.
-        // To do this, we'll need to modify the flow file.
-        // Let's assume for a moment the flow can't be changed, we would show an error.
-        setError("La subida de archivos no está implementada para análisis directo. Por favor, usa una URL pública.");
-        setIsLoading(false);
-        return;
-        // If we were to implement it, it would look like this:
-        /*
-        analysisResult = await detectVolcanicActivity({
-          photoDataUri: photoDataUri,
-          historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
-        });
-        */
-      } else {
-         analysisResult = await detectVolcanicActivity({
-            photoUrl: analysisInput,
-            historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
-        });
-      }
+      const analysisResult = await detectVolcanicActivity({
+        photoDataUri: photoDataUri,
+        historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia.",
+      });
 
       setResult(analysisResult);
     } catch (e) {
@@ -123,7 +110,7 @@ export default function AnalysisPage() {
              <Tabs defaultValue="url" className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="url">URL</TabsTrigger>
-                    <TabsTrigger value="upload" disabled>Subir</TabsTrigger>
+                    <TabsTrigger value="upload">Subir</TabsTrigger>
                 </TabsList>
                 <TabsContent value="url" className="mt-4 space-y-2">
                     <Label htmlFor="imageUrl">URL de la Imagen</Label>
@@ -132,7 +119,6 @@ export default function AnalysisPage() {
                 <TabsContent value="upload" className="mt-4 space-y-2">
                     <Label htmlFor="fileUpload">Subir Archivo</Label>
                     <Input id="fileUpload" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20" />
-                     <p className="text-xs text-muted-foreground">La subida de archivos está actualmente deshabilitada para el análisis directo.</p>
                 </TabsContent>
             </Tabs>
             
@@ -144,7 +130,7 @@ export default function AnalysisPage() {
               )}
             </div>
 
-            <Button onClick={handleAnalysis} disabled={!analysisInput || isLoading} className="w-full">
+            <Button onClick={handleAnalysis} disabled={!photoDataUri || isLoading} className="w-full">
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
