@@ -42,26 +42,10 @@ export default function DashboardPage() {
         setSummary(null);
 
         try {
-            // Basic URL validation
-            const isUrl = analysisInput.startsWith('http');
-            let photoDataUri = analysisInput;
-
-            if (isUrl) {
-                // For simplicity, we'll ask the user to provide a data URI for non-cors friendly images for now.
-                // In a real app, you'd handle image fetching and conversion on a server.
-                const response = await fetch(analysisInput);
-                if (!response.ok) {
-                    throw new Error("No se pudo obtener la imagen de la URL.");
-                }
-                const blob = await response.blob();
-                photoDataUri = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => resolve(reader.result as string);
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-            }
-
+            // The input is expected to be a publicly accessible URL.
+            // The AI service will fetch the image from this URL.
+            // No client-side fetch is performed to avoid CORS issues.
+            const photoDataUri = analysisInput;
 
             const result = await detectVolcanicActivity({
                 photoDataUri: photoDataUri,
@@ -70,7 +54,7 @@ export default function DashboardPage() {
             setAnalysisResult(result);
             setSummary(result.explanation);
         } catch (e: any) {
-             setError(e.message || "Ocurrió un error durante el análisis. Inténtalo de nuevo.");
+             setError(e.message || "Ocurrió un error durante el análisis. Asegúrate de que la URL sea pública y accesible, o intenta con otra imagen.");
              console.error(e);
         } finally {
             setIsLoading(false);
@@ -98,7 +82,7 @@ export default function DashboardPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Análisis de Volcán</CardTitle>
-                <CardDescription>Pega una URL de imagen para analizar la actividad del volcán.</CardDescription>
+                <CardDescription>Pega una URL de imagen pública para analizar la actividad del volcán.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex w-full items-center space-x-2">
