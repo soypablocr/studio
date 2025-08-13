@@ -10,6 +10,7 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
+  MapPin,
 } from "lucide-react";
 import {
   Card,
@@ -89,6 +90,10 @@ export default function DashboardPage() {
         anomalous_activity: 'Actividad Anómala',
         eruption: 'Erupción'
     };
+
+    const openMaps = (lat: number, lng: number) => {
+        window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
+    }
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -180,7 +185,7 @@ export default function DashboardPage() {
                     <Card key={camera.id} className="overflow-hidden">
                         <CardHeader className="p-4">
                             <CardTitle className="text-lg">{volcano.name}</CardTitle>
-                            <CardDescription>{camera.name}</CardDescription>
+                            <CardDescription>{volcano.location}</CardDescription>
                         </CardHeader>
                         <CardContent className="p-0 space-y-4">
                            <CameraFeed
@@ -190,7 +195,7 @@ export default function DashboardPage() {
                                 aiHint={`${volcano.name} volcano`}
                                 type={camera.type}
                            />
-                           <div className="p-4">
+                           <div className="flex gap-2 p-4">
                                 <Button 
                                     className="w-full"
                                     onClick={() => handleAnalysis(volcano, camera)}
@@ -205,6 +210,14 @@ export default function DashboardPage() {
                                         "Analizar Ahora"
                                     )}
                                 </Button>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    onClick={() => openMaps(volcano.lat, volcano.lng)}
+                                >
+                                    <MapPin className="w-4 h-4" />
+                                    <span className="sr-only">Ver en mapa</span>
+                                </Button>
                            </div>
                         </CardContent>
                     </Card>
@@ -215,3 +228,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
