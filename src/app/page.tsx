@@ -38,12 +38,18 @@ export default function DashboardPage() {
 
     const getYoutubeThumbnailUrl = (url: string) => {
         let videoId;
-        if (url.includes("youtube.com/watch")) {
-            videoId = new URL(url).searchParams.get("v");
-        } else if (url.includes("youtu.be")) {
-            videoId = new URL(url).pathname.split("/")[1];
+        try {
+            const urlObj = new URL(url);
+            if (urlObj.hostname === 'youtu.be') {
+                videoId = urlObj.pathname.slice(1);
+            } else if (urlObj.hostname.includes('youtube.com')) {
+                videoId = urlObj.searchParams.get('v');
+            }
+        } catch (e) {
+            console.error("Invalid YouTube URL:", e);
+            return null;
         }
-        return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : url;
+        return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
     };
 
     const handleAnalysis = async (volcano: Volcano, camera: (typeof volcanoes[0]['cameras'][0])) => {
@@ -54,7 +60,15 @@ export default function DashboardPage() {
         setSelectedVolcano(volcano);
 
         try {
-            const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
+            let analysisUrl;
+            if (camera.type === 'video') {
+                analysisUrl = getYoutubeThumbnailUrl(camera.url);
+                if (!analysisUrl) {
+                    throw new Error("No se pudo obtener la miniatura para la URL de YouTube proporcionada.");
+                }
+            } else {
+                analysisUrl = camera.url;
+            }
             
             const result = await detectVolcanicActivity({
                 photoDataUri: analysisUrl,
