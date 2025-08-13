@@ -20,6 +20,7 @@ const DetectVolcanicActivityInputSchema = z.object({
     ),
   photoDataUri: z
     .string()
+
     .optional()
     .describe(
       "A photo of a volcano, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
@@ -44,11 +45,14 @@ export async function detectVolcanicActivity(input: DetectVolcanicActivityInput)
 
 const detectVolcanicActivityPrompt = ai.definePrompt({
   name: 'detectVolcanicActivityPrompt',
-  input: {schema: DetectVolcanicActivityInputSchema},
+  input: {schema: z.object({
+    photo: z.string(),
+    historicalContext: z.string()
+  })},
   output: {schema: DetectVolcanicActivityOutputSchema},
   prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
 
-    Imagen: {{media url=(default photoUrl photoDataUri)}}
+    Imagen: {{media url=photo}}
     
     Contexto Histórico: {{{historicalContext}}}
 
@@ -78,7 +82,13 @@ const detectVolcanicActivityFlow = ai.defineFlow(
     if (!input.photoUrl && !input.photoDataUri) {
         throw new Error("Se debe proporcionar photoUrl o photoDataUri.");
     }
-    const {output} = await detectVolcanicActivityPrompt(input);
+    
+    const photo = input.photoUrl ?? input.photoDataUri!;
+
+    const {output} = await detectVolcanicActivityPrompt({
+        photo,
+        historicalContext: input.historicalContext
+    });
     return output!;
   }
 );
