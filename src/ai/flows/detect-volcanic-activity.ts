@@ -12,16 +12,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const DetectVolcanicActivityInputSchema = z.object({
-  photoUrl: z
-    .string()
-    .optional()
-    .describe(
-      "A public URL of a photo of a volcano."
-    ),
   photoDataUri: z
     .string()
-
-    .optional()
     .describe(
       "A photo of a volcano, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
@@ -79,14 +71,12 @@ const detectVolcanicActivityFlow = ai.defineFlow(
     outputSchema: DetectVolcanicActivityOutputSchema,
   },
   async input => {
-    if (!input.photoUrl && !input.photoDataUri) {
-        throw new Error("Se debe proporcionar photoUrl o photoDataUri.");
+    if (!input.photoDataUri) {
+        throw new Error("Se debe proporcionar photoDataUri.");
     }
     
-    const photo = input.photoUrl ?? input.photoDataUri!;
-
     const {output} = await detectVolcanicActivityPrompt({
-        photo,
+        photo: input.photoDataUri,
         historicalContext: input.historicalContext
     });
     return output!;

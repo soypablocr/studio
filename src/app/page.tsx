@@ -27,6 +27,7 @@ import { SummaryCard } from "@/components/dashboard/summary-card";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { getImageDataUri } from "./actions";
 
 export default function DashboardPage() {
     const { volcanoes } = useVolcanoes();
@@ -65,8 +66,10 @@ export default function DashboardPage() {
                 throw new Error("Could not get thumbnail for the provided YouTube URL.");
             }
             
+            const photoDataUri = await getImageDataUri(analysisUrl);
+
             const result = await detectVolcanicActivity({
-                photoUrl: analysisUrl,
+                photoDataUri,
                 historicalContext: volcano.historicalContext,
             });
 

@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getImageDataUri } from "../actions";
 
 export default function AnalysisPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -48,23 +49,30 @@ export default function AnalysisPage() {
   }
 
   const handleAnalysis = async () => {
-    if (analysisType === 'url' && !imageUrl) return;
-    if (analysisType === 'upload' && !photoDataUri) return;
-
     setIsLoading(true);
     setError(null);
     setResult(null);
 
     try {
+      let dataUriToAnalyze: string | null = null;
+      if(analysisType === 'upload') {
+        dataUriToAnalyze = photoDataUri;
+      } else if (analysisType === 'url' && imageUrl) {
+        dataUriToAnalyze = await getImageDataUri(imageUrl);
+      }
+      
+      if (!dataUriToAnalyze) {
+        throw new Error("No image provided for analysis.");
+      }
+
       const analysisResult = await detectVolcanicActivity({
-        ...(analysisType === 'url' && { photoUrl: imageUrl }),
-        ...(analysisType === 'upload' && { photoDataUri: photoDataUri! }),
+        photoDataUri: dataUriToAnalyze,
         historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
       });
 
       setResult(analysisResult);
-    } catch (e) {
-      setError("Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
+    } catch (e: any) {
+      setError(e.message || "Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
       console.error(e);
     } finally {
       setIsLoading(false);
