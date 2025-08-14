@@ -48,7 +48,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -98.6225,
       historicalContext: "Actividad estromboliana persistente con emisiones de ceniza y gases.",
       cameras: [
-        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=1PyN-k3gA2U", status: "En línea", type: 'video' },
+        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=pMqynCRna_g", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -138,6 +138,50 @@ const initialVolcanoes: Volcano[] = [
         cameras: [
             { id: '10-1', name: 'POVI Stream', url: 'https://www.youtube.com/watch?v=b4Sty8oN53Y', status: 'En línea', type: 'video' }
         ]
+    },
+    {
+        id: '11',
+        name: 'Monte Santa Helena',
+        location: 'Washington, EE. UU.',
+        lat: 46.1914,
+        lng: -122.1956,
+        historicalContext: 'Famoso por su catastrófica erupción de 1980, ahora es monitoreado de cerca.',
+        cameras: [
+            { id: '11-1', name: 'US Forest Service', url: 'https://www.youtube.com/watch?v=K7p43Ie_Dx0', status: 'En línea', type: 'video' }
+        ]
+    },
+    {
+        id: '12',
+        name: 'Península de Reykjanes',
+        location: 'Islandia',
+        lat: 63.88,
+        lng: -22.35,
+        historicalContext: 'Zona de intensa actividad volcánica reciente con múltiples fisuras y flujos de lava.',
+        cameras: [
+            { id: '12-1', name: 'RÚV', url: 'https://www.youtube.com/watch?v=804n4V5g3eA', status: 'En línea', type: 'video' }
+        ]
+    },
+    {
+        id: '13',
+        name: 'Monte Fuji',
+        location: 'Japón',
+        lat: 35.3606,
+        lng: 138.7278,
+        historicalContext: 'El pico más alto de Japón, un volcán activo pero con bajo riesgo de erupción actualmente.',
+        cameras: [
+            { id: '13-1', name: 'Live Fuji', url: 'https://www.youtube.com/watch?v=gsijDOHLTMk', status: 'En línea', type: 'video' }
+        ]
+    },
+    {
+        id: '14',
+        name: 'Volcán Taal',
+        location: 'Filipinas',
+        lat: 14.002,
+        lng: 120.993,
+        historicalContext: 'Un complejo volcánico conocido por sus erupciones freáticas y su ubicación en un lago.',
+        cameras: [
+            { id: '14-1', name: 'PHIVOLCS', url: 'https://www.youtube.com/watch?v=F4LdJg6-224', status: 'En línea', type: 'video' }
+        ]
     }
 ];
 
@@ -158,5 +202,7 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    
 
     
