@@ -158,7 +158,7 @@ const initialVolcanoes: Volcano[] = [
         lng: -22.35,
         historicalContext: 'Zona de intensa actividad volcánica reciente con múltiples fisuras y flujos de lava.',
         cameras: [
-            { id: '12-1', name: 'RÚV', url: 'https://www.youtube.com/watch?v=804n4V5g3eA', status: 'En línea', type: 'video' }
+            { id: '12-1', name: 'RÚV', url: 'https://www.youtube.com/watch?v=Pi8wg2QYZbU', status: 'En línea', type: 'video' }
         ]
     },
     {
