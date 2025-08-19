@@ -56,16 +56,16 @@ export default function AnalysisPage() {
 
     try {
       let analysisResult;
+      let dataUriToAnalyze: string | null = photoDataUri;
+
+      if (analysisType === 'url' && imageUrl) {
+        dataUriToAnalyze = await getImageDataUri(imageUrl);
+      }
       
-      if (analysisType === 'upload' && photoDataUri) {
+      if (dataUriToAnalyze) {
         analysisResult = await detectVolcanicActivity({
-            photoDataUri,
+            photoDataUri: dataUriToAnalyze,
             historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
-        });
-      } else if (analysisType === 'url' && imageUrl) {
-        analysisResult = await detectVolcanicActivity({
-          photoUrl: imageUrl,
-          historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
         });
       } else {
         throw new Error("No image provided for analysis.");
