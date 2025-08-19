@@ -70,7 +70,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -155.2834,
       historicalContext: "Conocido por sus erupciones de lava basáltica, creando flujos de lava que a menudo llegan al océano.",
       cameras: [
-        { id: "4-1", name: "Vista en Vivo", url: "https://www.youtube.com/watch?v=sTXKIz2NGvg", status: "En línea", type: 'video' },
+        { id: "4-1", name: "USGS", url: "https://www.youtube.com/watch?v=sTXKIz2NGvg", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -174,13 +174,13 @@ const initialVolcanoes: Volcano[] = [
     },
     {
         id: '14',
-        name: 'Volcán Taal',
+        name: 'Volcan Mayon',
         location: 'Filipinas',
-        lat: 14.002,
-        lng: 120.993,
-        historicalContext: 'Un complejo volcánico conocido por sus erupciones freáticas y su ubicación en un lago.',
+        lat: 13.2566,
+        lng: 123.6853,
+        historicalContext: 'Famoso por su cono casi perfecto, es uno de los volcanes más activos de Filipinas, con erupciones de lava y flujos piroclásticos.',
         cameras: [
-            { id: '14-1', name: 'PHIVOLCS', url: 'https://www.youtube.com/watch?v=F4LdJg6-224', status: 'En línea', type: 'video' }
+            { id: '14-1', name: 'ABS-CBN News', url: 'https://www.youtube.com/watch?v=C72Ug3aQXNk', status: 'En línea', type: 'video' }
         ]
     }
 ];
