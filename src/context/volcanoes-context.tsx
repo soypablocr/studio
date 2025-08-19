@@ -81,7 +81,7 @@ const initialVolcanoes: Volcano[] = [
       lng: 130.6575,
       historicalContext: "Volcán compuesto muy activo con persistentes erupciones vulcanianas que producen grandes nubes de ceniza.",
       cameras: [
-        { id: "5-1", name: "MBC Live Camera", url: "https://www.youtube.com/watch?v=BEdyL53ePZE", status: "En línea", type: 'video' },
+        { id: "5-1", name: "MBC Live Camera", url: "https://www.youtube.com/watch?v=PeElJClXtzE", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -202,16 +202,3 @@ export function useVolcanoes() {
   }
   return context;
 }
-
-    
-
-    
-
-    
-
-    
-
-
-
-
-
