@@ -86,13 +86,13 @@ const initialVolcanoes: Volcano[] = [
     },
     {
       id: "6",
-      name: "Stromboli",
-      location: "Italia",
-      lat: 38.7895,
-      lng: 15.2130,
-      historicalContext: "Famoso por su actividad estromboliana casi continua, con pequeñas explosiones de lava.",
+      name: "Semeru",
+      location: "Indonesia",
+      lat: -8.1080,
+      lng: 112.9220,
+      historicalContext: "Uno de los volcanes más activos de Indonesia, conocido por sus frecuentes erupciones y flujos piroclásticos.",
       cameras: [
-        { id: "6-1", name: "Vista en Vivo", url: "https://www.youtube.com/watch?v=4yGmsdNU3sM", status: "En línea", type: 'video' },
+        { id: "6-1", name: "Semeru Volcano Stream", url: "https://www.youtube.com/watch?v=x_yG1LWkuwE", status: "En línea", type: 'video' },
       ],
     },
     {
