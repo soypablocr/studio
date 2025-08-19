@@ -37,7 +37,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -90.8808,
       historicalContext: "Volcán muy activo conocido por sus frecuentes explosiones de tipo vulcaniano.",
       cameras: [
-        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.youtube.com/watch?v=zM2L2y6MNu8", status: "En línea", type: 'video' },
+        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.youtube.com/watch?v=Er5SwAnB5xo", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -48,7 +48,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -98.6225,
       historicalContext: "Actividad estromboliana persistente con emisiones de ceniza y gases.",
       cameras: [
-        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=iFobl2M4ELo", status: "En línea", type: 'video' },
+        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=pMqynCRna_g", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -59,7 +59,7 @@ const initialVolcanoes: Volcano[] = [
       lng: 14.9934,
       historicalContext: "Volcán activo con erupciones frecuentes, tanto efusivas como explosivas, desde sus cráteres de la cumbre.",
       cameras: [
-        { id: "3-1", name: "SkylineWebcams", url: "https://www.youtube.com/watch?v=yQyPUMpA5-0", status: "En línea", type: 'video' },
+        { id: "3-1", name: "SkylineWebcams", url: "https://www.youtube.com/watch?v=b0vYIlg9BZM", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -81,7 +81,7 @@ const initialVolcanoes: Volcano[] = [
       lng: 130.6575,
       historicalContext: "Volcán compuesto muy activo con persistentes erupciones vulcanianas que producen grandes nubes de ceniza.",
       cameras: [
-        { id: "5-1", name: "MBC Live Camera", url: "https://www.youtube.com/watch?v=wBTi-4Z3oG8", status: "En línea", type: 'video' },
+        { id: "5-1", name: "MBC Live Camera", url: "https://www.youtube.com/watch?v=BEdyL53ePZE", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -210,3 +210,4 @@ export function useVolcanoes() {
     
 
     
+
