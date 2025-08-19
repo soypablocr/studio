@@ -70,7 +70,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -155.2834,
       historicalContext: "Conocido por sus erupciones de lava basáltica, creando flujos de lava que a menudo llegan al océano.",
       cameras: [
-        { id: "4-1", name: "USGS Live", url: "https://www.usgs.gov/media/images/m-1cam-live-video-halema-uma-u-summit-overlook-0", status: "En línea", type: 'image' },
+        { id: "4-1", name: "Vista en Vivo", url: "https://www.youtube.com/watch?v=sTXKIz2NGvg", status: "En línea", type: 'video' },
       ],
     },
     {
@@ -210,6 +210,7 @@ export function useVolcanoes() {
     
 
     
+
 
 
 
