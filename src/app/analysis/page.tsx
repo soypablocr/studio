@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getImageDataUri } from "../actions";
+import { getImageDataUri } from "@/app/actions";
 
 export default function AnalysisPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
