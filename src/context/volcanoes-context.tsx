@@ -162,17 +162,6 @@ const initialVolcanoes: Volcano[] = [
         ]
     },
     {
-        id: '13',
-        name: 'Monte Fuji',
-        location: 'Japón',
-        lat: 35.3606,
-        lng: 138.7278,
-        historicalContext: 'El pico más alto de Japón, un volcán activo pero con bajo riesgo de erupción actualmente.',
-        cameras: [
-            { id: '13-1', name: 'Live Fuji', url: 'https://www.youtube.com/watch?v=gsijDOHLTMk', status: 'En línea', type: 'video' }
-        ]
-    },
-    {
         id: '14',
         name: 'Volcan Mayon',
         location: 'Filipinas',
