@@ -16,20 +16,21 @@ export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
   const [isLoadingTest, setIsLoadingTest] = useState(false);
+  const [email, setEmail] = useState("pablo.arce@outlook.com");
   const { toast } = useToast();
 
   const handleTestAlert = async () => {
     setIsLoadingTest(true);
     try {
-        const result = await sendTestAlert({ email: "pablo.arce@outlook.com" });
+        const result = await sendTestAlert({ email: email });
         toast({
             title: "Alerta de Prueba Enviada",
             description: result.message,
         });
-    } catch (error) {
+    } catch (error: any) {
         toast({
             title: "Error",
-            description: "No se pudo enviar el correo de prueba.",
+            description: error.message || "No se pudo enviar el correo de prueba.",
             variant: "destructive"
         });
     } finally {
@@ -53,7 +54,7 @@ export default function SettingsPage() {
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email">Dirección de Correo Electrónico</Label>
-              <Input id="email" type="email" placeholder="tu@ejemplo.com" defaultValue="pablo.arce@outlook.com" />
+              <Input id="email" type="email" placeholder="tu@ejemplo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             
             <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -66,7 +67,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div className="space-y-0.5">
                     <Label htmlFor="activity-alerts" className="text-base">Alertas de Actividad por Correo</Label>
-                    <p className="text-sm text-muted-foreground">Recibe un correo si se detecta lava o ceniza.</p>
+                    <p className="text-sm text-muted-foreground">Recibe un correo si se detecta actividad anómala o una erupción.</p>
                 </div>
                 <Switch id="activity-alerts" defaultChecked />
             </div>

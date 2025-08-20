@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
+import { sendActivityAlert } from "@/ai/flows/send-activity-alert";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useVolcanoes, Volcano, Camera } from "@/context/volcanoes-context";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -24,6 +25,7 @@ import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { getImageDataUri } from "@/app/actions";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
 
 const ANALYSIS_INTERVAL = 30000; // 30 seconds
 
@@ -35,6 +37,8 @@ export default function AutoAnalysisPage() {
     const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
     const [progress, setProgress] = useState(0);
     const [currentCamera, setCurrentCamera] = useState<Camera | null>(null);
+    const [email] = useState("pablo.arce@outlook.com");
+    const { toast } = useToast();
     const isMounted = useRef(true);
 
     const getYoutubeThumbnailUrl = (url: string) => {
@@ -52,6 +56,31 @@ export default function AutoAnalysisPage() {
         }
         return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
     };
+    
+    const handleAlerts = useCallback(async (volcano: Volcano, camera: Camera, result: DetectVolcanicActivityOutput) => {
+        if (result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') {
+            try {
+                await sendActivityAlert({
+                    email: email,
+                    volcanoName: volcano.name,
+                    activityState: result.volcanicState,
+                    mapLink: `https://www.google.com/maps/search/?api=1&query=${volcano.lat},${volcano.lng}`,
+                    videoLink: camera.url
+                });
+                toast({
+                    title: "Alerta de Actividad Enviada",
+                    description: `Se ha enviado una notificación para ${volcano.name} a ${email}.`,
+                });
+            } catch (alertError: any) {
+                console.error("Failed to send activity alert:", alertError);
+                toast({
+                    title: "Error al Enviar Alerta",
+                    description: `No se pudo enviar la alerta para ${volcano.name}.`,
+                    variant: "destructive",
+                });
+            }
+        }
+    }, [email, toast]);
 
     const handleAnalysis = useCallback(async (volcanoIndex: number) => {
         if (!isMounted.current || volcanoes.length === 0) return;
@@ -79,6 +108,7 @@ export default function AutoAnalysisPage() {
 
             if (isMounted.current) {
               setAnalysisResult(result);
+              await handleAlerts(volcano, camera, result);
             }
         } catch (e: any) {
              if (isMounted.current) {
@@ -90,7 +120,7 @@ export default function AutoAnalysisPage() {
                 setIsLoading(false);
             }
         }
-    }, [volcanoes]);
+    }, [volcanoes, handleAlerts]);
 
     useEffect(() => {
         isMounted.current = true;

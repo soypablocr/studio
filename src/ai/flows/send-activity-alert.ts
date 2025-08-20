@@ -1,0 +1,92 @@
+
+'use server';
+/**
+ * @fileOverview A flow to send a volcanic activity alert email using SendGrid.
+ *
+ * - sendActivityAlert - A function that sends an activity alert email.
+ * - SendActivityAlertInput - The input type for the sendActivityAlert function.
+ * - SendActivityAlertOutput - The return type for the sendActivityAlert function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+import sgMail from '@sendgrid/mail';
+
+const SendActivityAlertInputSchema = z.object({
+  email: z.string().email().describe('The email address to send the alert to.'),
+  volcanoName: z.string().describe('The name of the volcano.'),
+  activityState: z.string().describe('The detected volcanic state.'),
+  mapLink: z.string().url().describe('The URL to the volcano\'s location on a map.'),
+  videoLink: z.string().url().describe('The URL to the live video feed of the volcano.'),
+});
+export type SendActivityAlertInput = z.infer<typeof SendActivityAlertInputSchema>;
+
+const SendActivityAlertOutputSchema = z.object({
+  message: z.string().describe('A confirmation message indicating the result of the action.'),
+});
+export type SendActivityAlertOutput = z.infer<typeof SendActivityAlertOutputSchema>;
+
+export async function sendActivityAlert(input: SendActivityAlertInput): Promise<SendActivityAlertOutput> {
+  return sendActivityAlertFlow(input);
+}
+
+const sendActivityAlertFlow = ai.defineFlow(
+  {
+    name: 'sendActivityAlertFlow',
+    inputSchema: SendActivityAlertInputSchema,
+    outputSchema: SendActivityAlertOutputSchema,
+  },
+  async (input) => {
+    const apiKey = process.env.SENDGRID_API_KEY;
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL;
+
+    if (!apiKey) {
+      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada.');
+    }
+    if (!fromEmail) {
+        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada.');
+    }
+
+    sgMail.setApiKey(apiKey);
+
+    const subject = `Alerta de Actividad: ${input.volcanoName} - Estado: ${input.activityState}`;
+    const html = `
+      <h1>Alerta de Actividad Volcánica</h1>
+      <p>Se ha detectado un nuevo estado de actividad para el <strong>${input.volcanoName}</strong>.</p>
+      <ul>
+        <li><strong>Volcán:</strong> ${input.volcanoName}</li>
+        <li><strong>Estado Detectado:</strong> ${input.activityState}</li>
+      </ul>
+      <p>Recursos:</p>
+      <ul>
+        <li><a href="${input.mapLink}">Ver ubicación en el mapa</a></li>
+        <li><a href="${input.videoLink}">Ver cámara en vivo</a></li>
+      </ul>
+      <p>Por favor, mantente informado a través de los canales oficiales.</p>
+      <p><em>Este es un correo generado automáticamente por VolcanoWatch.</em></p>
+    `;
+
+    const msg = {
+      to: input.email,
+      from: fromEmail,
+      subject: subject,
+      html: html,
+      text: html.replace(/<[^>]*>?/gm, ''), // Simple text version
+    };
+
+    try {
+      await sgMail.send(msg);
+      const successMessage = `Alerta de actividad para ${input.volcanoName} enviada a ${input.email}.`;
+      console.log(successMessage);
+      return {
+        message: successMessage,
+      };
+    } catch (error: any) {
+        console.error('Error al enviar correo con SendGrid:', error);
+        if (error.response) {
+            console.error(error.response.body)
+        }
+        throw new Error('Error al enviar el correo de actividad. Revisa la consola del servidor para más detalles.');
+    }
+  }
+);
