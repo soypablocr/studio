@@ -49,6 +49,13 @@ export default function SettingsPage() {
               </div>
               <Switch id="sms-alerts" />
             </div>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-0.5">
+                <Label htmlFor="periodic-report" className="text-base">Reporte Periódico</Label>
+                <p className="text-sm text-muted-foreground">Recibe un resumen del estado de los volcanes cada 8 horas.</p>
+              </div>
+              <Switch id="periodic-report" />
+            </div>
           </CardContent>
         </Card>
 
