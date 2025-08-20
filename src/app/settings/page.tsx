@@ -3,15 +3,24 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
+  const { toast } = useToast();
+
+  const handleTestAlert = () => {
+    toast({
+        title: "Correo de Prueba Enviado",
+        description: "Se ha enviado una alerta de prueba a pablo.arce@outlook.com.",
+    });
+  }
 
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
@@ -21,7 +30,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="flex flex-col lg:col-span-2">
           <CardHeader>
             <CardTitle>Preferencias de Notificación</CardTitle>
             <CardDescription>Establece cómo recibes las alertas críticas.</CardDescription>
@@ -47,6 +56,9 @@ export default function SettingsPage() {
                 <Switch id="activity-alerts" defaultChecked />
             </div>
           </CardContent>
+          <CardFooter className="mt-auto">
+            <Button variant="outline" onClick={handleTestAlert}>Enviar Alerta de Prueba</Button>
+          </CardFooter>
         </Card>
 
         <Card>
