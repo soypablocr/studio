@@ -29,7 +29,7 @@ export default function SettingsPage() {
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email">Dirección de Correo Electrónico</Label>
-              <Input id="email" type="email" placeholder="tu@ejemplo.com" defaultValue="equipo-ops@volcanowatch.org" />
+              <Input id="email" type="email" placeholder="tu@ejemplo.com" defaultValue="pablo.arce@outlook.com" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="sms">Número de SMS</Label>
