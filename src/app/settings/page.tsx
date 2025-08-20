@@ -9,17 +9,32 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
+import { sendTestAlert } from "@/ai/flows/send-test-alert";
+import { Loader2 } from "lucide-react";
 
 export default function SettingsPage() {
   const [consensus, setConsensus] = useState(3);
   const [confidence, setConfidence] = useState(85);
+  const [isLoadingTest, setIsLoadingTest] = useState(false);
   const { toast } = useToast();
 
-  const handleTestAlert = () => {
-    toast({
-        title: "Correo de Prueba Enviado",
-        description: "Se ha enviado una alerta de prueba a pablo.arce@outlook.com.",
-    });
+  const handleTestAlert = async () => {
+    setIsLoadingTest(true);
+    try {
+        const result = await sendTestAlert({ email: "pablo.arce@outlook.com" });
+        toast({
+            title: "Correo de Prueba Enviado",
+            description: result.message,
+        });
+    } catch (error) {
+        toast({
+            title: "Error",
+            description: "No se pudo enviar el correo de prueba.",
+            variant: "destructive"
+        });
+    } finally {
+        setIsLoadingTest(false);
+    }
   }
 
   return (
@@ -57,7 +72,10 @@ export default function SettingsPage() {
             </div>
           </CardContent>
           <CardFooter className="mt-auto">
-            <Button variant="outline" onClick={handleTestAlert}>Enviar Alerta de Prueba</Button>
+            <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest}>
+              {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              Enviar Alerta de Prueba
+            </Button>
           </CardFooter>
         </Card>
 
