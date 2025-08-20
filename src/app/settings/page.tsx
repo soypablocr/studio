@@ -56,6 +56,13 @@ export default function SettingsPage() {
               </div>
               <Switch id="periodic-report" />
             </div>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div className="space-y-0.5">
+                    <Label htmlFor="activity-alerts" className="text-base">Alertas de Actividad Inmediata</Label>
+                    <p className="text-sm text-muted-foreground">Recibe una notificación si se detecta lava o ceniza.</p>
+                </div>
+                <Switch id="activity-alerts" defaultChecked />
+            </div>
           </CardContent>
         </Card>
 
