@@ -45,7 +45,7 @@ export default function DashboardPage() {
       <Card>
           <CardHeader>
               <CardTitle>Cámaras en Vivo de Volcanes</CardTitle>
-              <CardDescription>Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis".</CardDescription>
+              <CardDescription>Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis Auto".</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {volcanoes.map(volcano => (
