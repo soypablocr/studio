@@ -96,61 +96,6 @@ const initialVolcanoes: Volcano[] = [
       ],
     },
     {
-      id: "7",
-      name: "Reventador",
-      location: "Ecuador",
-      lat: -0.0775,
-      lng: -77.6561,
-      historicalContext: "Volcán remoto y activo en los Andes, caracterizado por explosiones, flujos de lava y lahares.",
-      cameras: [
-        { id: "7-1", name: "IGEPN Stream", url: "https://www.youtube.com/watch?v=y2a4enA3glc", status: "En línea", type: 'video' },
-      ],
-    },
-    {
-        id: '8',
-        name: 'Turrialba',
-        location: 'Costa Rica',
-        lat: 10.025,
-        lng: -83.767,
-        historicalContext: 'Conocido por sus erupciones freáticas y emisiones de ceniza que han afectado a la aviación.',
-        cameras: [
-            { id: '8-1', name: 'OVSICORI-UNA', url: 'https://www.ovsicori.una.ac.cr/index.php/vulcanologia/camara-volcanes-2/camara-2-v-turrialba', status: 'En línea', type: 'image' }
-        ]
-    },
-    {
-        id: '9',
-        name: 'Irazú',
-        location: 'Costa Rica',
-        lat: 9.979,
-        lng: -83.852,
-        historicalContext: 'El volcán más alto de Costa Rica, conocido por su lago de cráter de color verde.',
-        cameras: [
-            { id: '9-1', name: 'OVSICORI-UNA', url: 'https://www.ovsicori.una.ac.cr/imgs/vulcanologia/camara_volcan_irazu/irazu_05.jpg', status: 'En línea', type: 'image' }
-        ]
-    },
-    {
-        id: '10',
-        name: 'Villarrica',
-        location: 'Chile',
-        lat: -39.420,
-        lng: -71.934,
-        historicalContext: 'Uno de los volcanes más activos de Chile, con un lago de lava persistente en su cráter.',
-        cameras: [
-            { id: '10-1', name: 'POVI Stream', url: 'https://www.youtube.com/watch?v=b4Sty8oN53Y', status: 'En línea', type: 'video' }
-        ]
-    },
-    {
-        id: '11',
-        name: 'Monte Santa Helena',
-        location: 'Washington, EE. UU.',
-        lat: 46.1914,
-        lng: -122.1956,
-        historicalContext: 'Famoso por su catastrófica erupción de 1980, ahora es monitoreado de cerca.',
-        cameras: [
-            { id: '11-1', name: 'US Forest Service', url: 'https://www.youtube.com/watch?v=K7p43Ie_Dx0', status: 'En línea', type: 'video' }
-        ]
-    },
-    {
         id: '12',
         name: 'Península de Reykjanes',
         location: 'Islandia',
