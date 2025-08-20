@@ -9,6 +9,7 @@ import {
   Settings,
   Mountain,
   Bot,
+  BookText,
 } from "lucide-react";
 import {
   SidebarHeader,
@@ -28,6 +29,7 @@ export function SidebarNav() {
     { href: "/", label: "Panel", icon: LayoutDashboard },
     { href: "/auto-analysis", label: "Análisis Auto", icon: Bot },
     { href: "/analysis", label: "Análisis Manual", icon: FlaskConical },
+    { href: "/glossary", label: "Glosario", icon: BookText },
     { href: "/settings", label: "Configuración", icon: Settings },
   ];
 
