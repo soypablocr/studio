@@ -105,17 +105,6 @@ const initialVolcanoes: Volcano[] = [
         cameras: [
             { id: '12-1', name: 'RÚV', url: 'https://www.youtube.com/watch?v=Pi8wg2QYZbU', status: 'En línea', type: 'video' }
         ]
-    },
-    {
-        id: '14',
-        name: 'Volcan Mayon',
-        location: 'Filipinas',
-        lat: 13.2566,
-        lng: 123.6853,
-        historicalContext: 'Famoso por su cono casi perfecto, es uno de los volcanes más activos de Filipinas, con erupciones de lava y flujos piroclásticos.',
-        cameras: [
-            { id: '14-1', name: 'ABS-CBN News', url: 'https://www.youtube.com/watch?v=C72Ug3aQXNk', status: 'En línea', type: 'video' }
-        ]
     }
 ];
 
