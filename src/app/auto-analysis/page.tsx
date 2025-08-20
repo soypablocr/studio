@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -35,6 +35,7 @@ export default function AutoAnalysisPage() {
     const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
     const [progress, setProgress] = useState(0);
     const [currentCamera, setCurrentCamera] = useState<Camera | null>(null);
+    const isMounted = useRef(true);
 
     const getYoutubeThumbnailUrl = (url: string) => {
         let videoId;
@@ -52,73 +53,83 @@ export default function AutoAnalysisPage() {
         return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
     };
 
+    const handleAnalysis = useCallback(async (volcanoIndex: number) => {
+        if (!isMounted.current || volcanoes.length === 0) return;
+        
+        setIsLoading(true);
+        setError(null);
+        setProgress(0);
+        
+        const volcano = volcanoes[volcanoIndex];
+        const camera = volcano.cameras[0];
+        setCurrentCamera(camera);
+
+        try {
+            const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
+            if (!analysisUrl) {
+                throw new Error(`Could not get thumbnail for volcano: ${volcano.name}`);
+            }
+            
+            const dataUri = await getImageDataUri(analysisUrl);
+            
+            const result = await detectVolcanicActivity({
+                photoDataUri: dataUri,
+                historicalContext: volcano.historicalContext,
+            });
+
+            if (isMounted.current) {
+              setAnalysisResult(result);
+            }
+        } catch (e: any) {
+             if (isMounted.current) {
+                setError(e.message || "Ocurrió un error durante el análisis.");
+             }
+             console.error(e);
+        } finally {
+            if (isMounted.current) {
+                setIsLoading(false);
+            }
+        }
+    }, [volcanoes]);
+
+    useEffect(() => {
+        isMounted.current = true;
+        if (volcanoes.length > 0) {
+            handleAnalysis(currentVolcanoIndex);
+        }
+
+        return () => {
+            isMounted.current = false;
+        };
+    }, [volcanoes, handleAnalysis, currentVolcanoIndex]);
+    
+    useEffect(() => {
+        let progressIntervalId: NodeJS.Timeout;
+        if (!isLoading) {
+             let currentProgress = 0;
+             progressIntervalId = setInterval(() => {
+                if (isMounted.current) {
+                    currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
+                    setProgress(currentProgress);
+                }
+             }, 1000);
+        }
+        return () => clearInterval(progressIntervalId);
+    }, [isLoading]);
+
+
     useEffect(() => {
         if (volcanoes.length === 0) return;
 
-        let intervalId: NodeJS.Timeout;
-        let progressIntervalId: NodeJS.Timeout;
-
-        const handleAnalysis = async (volcanoIndex: number) => {
-            setIsLoading(true);
-            setError(null);
-            setProgress(0);
-            
-            const volcano = volcanoes[volcanoIndex];
-            const camera = volcano.cameras[0];
-            setCurrentCamera(camera);
-
-            try {
-                const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
-                if (!analysisUrl) {
-                    throw new Error(`Could not get thumbnail for volcano: ${volcano.name}`);
-                }
-                
-                const dataUri = await getImageDataUri(analysisUrl);
-                
-                const result = await detectVolcanicActivity({
-                    photoDataUri: dataUri,
-                    historicalContext: volcano.historicalContext,
-                });
-
-                setAnalysisResult(result);
-            } catch (e: any) {
-                 setError(e.message || "Ocurrió un error durante el análisis.");
-                 console.error(e);
-            } finally {
-                setIsLoading(false);
-                // After analysis, start the progress bar for the next cycle
-                let currentProgress = 0;
-                progressIntervalId = setInterval(() => {
-                    currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
-                    setProgress(currentProgress);
-                }, 1000);
-            }
-        };
+        const intervalId = setInterval(() => {
+             if (isMounted.current) {
+                setCurrentVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+             }
+        }, ANALYSIS_INTERVAL);
         
-        const startAnalysisCycle = () => {
-            // Initial analysis
-            handleAnalysis(currentVolcanoIndex);
+        return () => clearInterval(intervalId);
+    }, [volcanoes.length]);
 
-            // Set up interval to cycle through volcanoes
-            intervalId = setInterval(() => {
-                clearInterval(progressIntervalId); // Clear previous progress interval
-                setCurrentVolcanoIndex(prevIndex => {
-                    const nextIndex = (prevIndex + 1) % volcanoes.length;
-                    handleAnalysis(nextIndex);
-                    return nextIndex;
-                });
-            }, ANALYSIS_INTERVAL);
-        }
-
-        startAnalysisCycle();
-
-        // Cleanup on component unmount
-        return () => {
-            clearInterval(intervalId);
-            clearInterval(progressIntervalId);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [volcanoes, currentVolcanoIndex]);
 
     const volcanicStateTranslations: { [key: string]: string } = {
         normal: 'Normal',
