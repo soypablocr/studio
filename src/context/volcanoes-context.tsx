@@ -48,7 +48,7 @@ const initialVolcanoes: Volcano[] = [
       lng: -98.6225,
       historicalContext: "Actividad estromboliana persistente con emisiones de ceniza y gases.",
       cameras: [
-        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=rayKu7F6Ub4", status: "En línea", type: 'video' },
+        { id: "2-1", name: "Webcams de México", url: "https://www.youtube.com/watch?v=iFobl2M4ELo", status: "En línea", type: 'video' },
       ],
     },
     {
