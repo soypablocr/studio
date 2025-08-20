@@ -43,16 +43,17 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
     historicalContext: z.string()
   })},
   output: {schema: DetectVolcanicActivityOutputSchema},
-  prompt: `Eres un experto en detección de actividad volcánica. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
+  prompt: `Eres un experto en detección de actividad volcánica. Tu objetivo principal es tener una alta sensibilidad a las señales tempranas de actividad, incluso si eso significa falsas alarmas ocasionales. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
 
     Imagen: {{media url=photo}}
     
     Contexto Histórico: {{{historicalContext}}}
 
-    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. También clasifica el estado volcánico como normal, precursor, actividad anómala o erupción.
-    Explica tu razonamiento en español.
+    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. Sé muy sensible a cualquier indicio, por sutil que sea. Por ejemplo, una pequeña fumarola de gas podría ser un precursor. Un ligero resplandor nocturno podría ser brillo de lava.
 
-    Considera que el objetivo principal es tener una alta sensibilidad a las señales, incluso si eso significa falsas alarmas ocasionales.
+    Clasifica el estado volcánico como 'normal', 'precursor', 'anomalous_activity', o 'eruption'. Favorece 'precursor' o 'anomalous_activity' si existe la más mínima duda.
+    
+    Explica tu razonamiento en español, justificando por qué elegiste un estado sobre otro.
 
     Salida en formato JSON:
     {

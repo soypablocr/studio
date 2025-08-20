@@ -37,6 +37,7 @@ export default function DashboardPage() {
     const [error, setError] = useState<string | null>(null);
     const [selectedVolcano, setSelectedVolcano] = useState<Volcano | null>(null);
     const [analysisSummary, setAnalysisSummary] = useState<string | null>(null);
+    const [showAnalysis, setShowAnalysis] = useState(false);
 
     const getYoutubeThumbnailUrl = (url: string) => {
         let videoId;
@@ -60,6 +61,7 @@ export default function DashboardPage() {
         setAnalysisResult(null);
         setAnalysisSummary(null);
         setSelectedVolcano(volcano);
+        setShowAnalysis(true);
 
         try {
             const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
@@ -105,7 +107,7 @@ export default function DashboardPage() {
         </div>
       </div>
       
-      {error && (
+      {error && !isLoading && (
             <Alert variant="destructive" className="mt-4">
                 <AlertTriangle className="w-4 h-4" />
                 <AlertTitle>Error de Análisis</AlertTitle>
@@ -113,7 +115,7 @@ export default function DashboardPage() {
             </Alert>
         )}
 
-      {(analysisResult || isLoading) && selectedVolcano && (
+      {showAnalysis && selectedVolcano && (
           <Collapsible defaultOpen={true} className="mb-4">
               <Card>
                 <CollapsibleTrigger asChild>
