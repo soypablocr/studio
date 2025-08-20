@@ -33,7 +33,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
         console.error("Invalid URL:", error);
         return null;
     }
-    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1` : null;
   }
 
   const embedUrl = isYoutubeVideo ? getYoutubeEmbedUrl(imageUrl) : null;
