@@ -59,7 +59,7 @@ const initialVolcanoes: Volcano[] = [
       lng: 14.9934,
       historicalContext: "Volcán activo con erupciones frecuentes, tanto efusivas como explosivas, desde sus cráteres de la cumbre.",
       cameras: [
-        { id: "3-1", name: "SkylineWebcams", url: "https://www.youtube.com/watch?v=b0vYIlg9BZM", status: "En línea", type: 'video' },
+        { id: "3-1", name: "SkylineWebcams", url: "https://www.youtube.com/watch?v=nTYBKJCqjH8", status: "En línea", type: 'video' },
       ],
     },
     {
