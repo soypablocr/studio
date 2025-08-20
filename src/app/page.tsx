@@ -1,15 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   AlertTriangle,
   Thermometer,
   Wind,
   Loader2,
-  ChevronDown,
-  ChevronUp,
   MapPin,
 } from "lucide-react";
 import {
@@ -22,12 +20,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
+import { useVolcanoes, Volcano, Camera } from "@/context/volcanoes-context";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getImageDataUri } from "@/app/actions";
 
 export default function DashboardPage() {
@@ -37,7 +34,8 @@ export default function DashboardPage() {
     const [error, setError] = useState<string | null>(null);
     const [selectedVolcano, setSelectedVolcano] = useState<Volcano | null>(null);
     const [analysisSummary, setAnalysisSummary] = useState<string | null>(null);
-    const [showAnalysis, setShowAnalysis] = useState(false);
+    const [isInitialAnalysisDone, setIsInitialAnalysisDone] = useState(false);
+
 
     const getYoutubeThumbnailUrl = (url: string) => {
         let videoId;
@@ -55,13 +53,21 @@ export default function DashboardPage() {
         return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
     };
 
-    const handleAnalysis = async (volcano: Volcano, camera: (typeof volcanoes[0]['cameras'][0])) => {
-        setIsLoading(camera.id);
+    const handleAnalysis = async (volcano: Volcano, camera: Camera, isInitial = false) => {
+        // For initial automatic analysis, we don't want to show a loader on the button
+        if (!isInitial) {
+          setIsLoading(camera.id);
+        } else {
+            // Use a general loading state for the analysis section
+            setIsLoading("initial-analysis");
+        }
+
         setError(null);
-        setAnalysisResult(null);
-        setAnalysisSummary(null);
+        if(isInitial) {
+            setAnalysisResult(null);
+            setAnalysisSummary(null);
+        }
         setSelectedVolcano(volcano);
-        setShowAnalysis(true);
 
         try {
             const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
@@ -83,9 +89,24 @@ export default function DashboardPage() {
              console.error(e);
         } finally {
             setIsLoading(null);
+            if(isInitial) {
+                setIsInitialAnalysisDone(true);
+            }
         }
     };
     
+    // Automatic analysis on page load
+    useEffect(() => {
+        if (volcanoes.length > 0 && !isInitialAnalysisDone) {
+            const firstVolcano = volcanoes[0];
+            const firstCamera = firstVolcano.cameras[0];
+            if (firstVolcano && firstCamera) {
+                handleAnalysis(firstVolcano, firstCamera, true);
+            }
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [volcanoes, isInitialAnalysisDone]);
+
     const volcanicStateTranslations: { [key: string]: string } = {
         normal: 'Normal',
         precursor: 'Precursor',
@@ -115,65 +136,54 @@ export default function DashboardPage() {
             </Alert>
         )}
 
-      {showAnalysis && selectedVolcano && (
-          <Collapsible defaultOpen={true} className="mb-4">
-              <Card>
-                <CollapsibleTrigger asChild>
-                    <CardHeader className="flex flex-row items-center justify-between w-full cursor-pointer">
-                        <div>
-                            <CardTitle>Resultados del Análisis: {selectedVolcano.name}</CardTitle>
-                            <CardDescription>Haz clic para expandir o contraer</CardDescription>
-                        </div>
-                        <Button variant="ghost" size="icon">
-                            <ChevronUp className="w-4 h-4" />
-                        </Button>
+      {(isLoading === 'initial-analysis' || selectedVolcano) && (
+          <Card className="mb-4">
+            <CardHeader>
+                <CardTitle>Resultados del Análisis: {selectedVolcano?.name || "Analizando..."}</CardTitle>
+                <CardDescription>Análisis de IA en tiempo real de la actividad volcánica.</CardDescription>
+            </CardHeader>
+            <CardContent className="mt-4 space-y-4">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  title="Nivel de Alerta"
+                  value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "Cargando..."}
+                  description="Basado en el análisis de IA"
+                  icon={AlertTriangle}
+                  iconColorClass="text-accent"
+                />
+                <StatCard
+                  title="Pluma de Ceniza"
+                  value={isLoading ? "..." : (analysisResult?.ashPlume ? "Detectada" : "No Detectada")}
+                  description=""
+                  icon={Activity}
+                />
+                <StatCard
+                  title="Vapor/Gas"
+                  value={isLoading ? "..." : (analysisResult?.steamGas ? "Detectado" : "No Detectado")}
+                  description=""
+                  icon={Wind}
+                />
+                <StatCard
+                  title="Brillo de Lava"
+                  value={isLoading ? "..." : (analysisResult?.lavaGlow ? "Detectado" : "No Detectado")}
+                  description=""
+                  icon={Thermometer}
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <SummaryCard summary={analysisSummary} isLoading={!!isLoading} />
+                <Card>
+                    <CardHeader>
+                    <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
+                    <CardDescription>Últimas 24 horas (datos de ejemplo)</CardDescription>
                     </CardHeader>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                    <CardContent className="mt-4 space-y-4">
-                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        <StatCard
-                          title="Nivel de Alerta"
-                          value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "Cargando..."}
-                          description="Basado en el análisis de IA"
-                          icon={AlertTriangle}
-                          iconColorClass="text-accent"
-                        />
-                        <StatCard
-                          title="Pluma de Ceniza"
-                          value={isLoading ? "..." : (analysisResult?.ashPlume ? "Detectada" : "No Detectada")}
-                          description=""
-                          icon={Activity}
-                        />
-                        <StatCard
-                          title="Vapor/Gas"
-                          value={isLoading ? "..." : (analysisResult?.steamGas ? "Detectado" : "No Detectado")}
-                          description=""
-                          icon={Wind}
-                        />
-                        <StatCard
-                          title="Brillo de Lava"
-                          value={isLoading ? "..." : (analysisResult?.lavaGlow ? "Detectado" : "No Detectado")}
-                          description=""
-                          icon={Thermometer}
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        <SummaryCard summary={analysisSummary} isLoading={!!isLoading} />
-                        <Card>
-                            <CardHeader>
-                            <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                            <CardDescription>Últimas 24 horas (datos de ejemplo)</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                            <ActivityChart />
-                            </CardContent>
-                        </Card>
-                      </div>
+                    <CardContent>
+                    <ActivityChart />
                     </CardContent>
-                </CollapsibleContent>
-              </Card>
-          </Collapsible>
+                </Card>
+              </div>
+            </CardContent>
+          </Card>
       )}
 
       <Card>
@@ -209,7 +219,7 @@ export default function DashboardPage() {
                                             Analizando...
                                         </>
                                     ) : (
-                                        "Analizar Ahora"
+                                        "Analizar"
                                     )}
                                 </Button>
                                 <Button
