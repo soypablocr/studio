@@ -94,20 +94,23 @@ export default function AutoAnalysisPage() {
                 }, 1000);
             }
         };
+        
+        const startAnalysisCycle = () => {
+            // Initial analysis
+            handleAnalysis(currentVolcanoIndex);
 
-        // Initial analysis
-        handleAnalysis(currentVolcanoIndex);
+            // Set up interval to cycle through volcanoes
+            intervalId = setInterval(() => {
+                clearInterval(progressIntervalId); // Clear previous progress interval
+                setCurrentVolcanoIndex(prevIndex => {
+                    const nextIndex = (prevIndex + 1) % volcanoes.length;
+                    handleAnalysis(nextIndex);
+                    return nextIndex;
+                });
+            }, ANALYSIS_INTERVAL);
+        }
 
-        // Set up interval to cycle through volcanoes
-        intervalId = setInterval(() => {
-            clearInterval(progressIntervalId); // Clear previous progress interval
-            setCurrentVolcanoIndex(prevIndex => {
-                const nextIndex = (prevIndex + 1) % volcanoes.length;
-                handleAnalysis(nextIndex);
-                return nextIndex;
-            });
-        }, ANALYSIS_INTERVAL);
-
+        startAnalysisCycle();
 
         // Cleanup on component unmount
         return () => {
@@ -115,7 +118,7 @@ export default function AutoAnalysisPage() {
             clearInterval(progressIntervalId);
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [volcanoes]);
+    }, [volcanoes, currentVolcanoIndex]);
 
     const volcanicStateTranslations: { [key: string]: string } = {
         normal: 'Normal',
