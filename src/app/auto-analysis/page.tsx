@@ -101,13 +101,20 @@ export default function AutoAnalysisPage() {
         setProgress(0);
         
         const volcano = volcanoes[volcanoIndex];
+        // Ensure the volcano has cameras before proceeding
+        if (!volcano || !volcano.cameras || volcano.cameras.length === 0) {
+            setError(`No hay cámaras configuradas para ${volcano?.name || 'el volcán seleccionado'}.`);
+            setIsLoading(false);
+            return;
+        }
+
         const camera = volcano.cameras[0];
         setCurrentCamera(camera);
 
         try {
             const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
             if (!analysisUrl) {
-                throw new Error(`Could not get thumbnail for volcano: ${volcano.name}`);
+                throw new Error(`No se pudo obtener la imagen de vista previa para el volcán: ${volcano.name}`);
             }
             
             const dataUri = await getImageDataUri(analysisUrl);
@@ -142,25 +149,36 @@ export default function AutoAnalysisPage() {
         return () => {
             isMounted.current = false;
         };
-    }, [volcanoes, handleAnalysis, currentVolcanoIndex]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [volcanoes, currentVolcanoIndex]);
     
     useEffect(() => {
-        let progressIntervalId: NodeJS.Timeout;
+        let progressIntervalId: NodeJS.Timeout | null = null;
+    
         if (!isLoading) {
-             let currentProgress = 0;
-             progressIntervalId = setInterval(() => {
+            let currentProgress = 0;
+            setProgress(0);
+            progressIntervalId = setInterval(() => {
                 if (isMounted.current) {
                     currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
+                    if (currentProgress > 100) {
+                        currentProgress = 100;
+                    }
                     setProgress(currentProgress);
                 }
-             }, 1000);
+            }, 1000);
         }
-        return () => clearInterval(progressIntervalId);
+    
+        return () => {
+            if (progressIntervalId) {
+                clearInterval(progressIntervalId);
+            }
+        };
     }, [isLoading]);
 
 
     useEffect(() => {
-        if (volcanoes.length === 0) return;
+        if (volcanoes.length === 0 || isLoading) return;
 
         const intervalId = setInterval(() => {
              if (isMounted.current) {
@@ -169,7 +187,7 @@ export default function AutoAnalysisPage() {
         }, ANALYSIS_INTERVAL);
         
         return () => clearInterval(intervalId);
-    }, [volcanoes.length]);
+    }, [volcanoes.length, isLoading]);
 
 
     const volcanicStateTranslations: { [key: string]: string } = {
@@ -266,5 +284,3 @@ export default function AutoAnalysisPage() {
     </div>
   );
 }
-
-    
