@@ -7,3 +7,4 @@ import '@/ai/flows/detect-volcanic-activity.ts';
 import '@/ai/flows/summarize-dashboard.ts';
 import '@/ai/flows/send-test-alert.ts';
 import '@/ai/flows/send-activity-alert.ts';
+import '@/ai/flows/get-volcano-news.ts';
