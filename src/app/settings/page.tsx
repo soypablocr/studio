@@ -31,24 +31,7 @@ export default function SettingsPage() {
               <Label htmlFor="email">Dirección de Correo Electrónico</Label>
               <Input id="email" type="email" placeholder="tu@ejemplo.com" defaultValue="pablo.arce@outlook.com" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="sms">Número de SMS</Label>
-              <Input id="sms" type="tel" placeholder="+15551234567" defaultValue="+15558675309" />
-            </div>
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-0.5">
-                <Label htmlFor="email-alerts" className="text-base">Alertas por Correo Electrónico</Label>
-                <p className="text-sm text-muted-foreground">Recibe alertas para estados de 'Erupción' o 'Actividad Anómala'.</p>
-              </div>
-              <Switch id="email-alerts" defaultChecked />
-            </div>
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-0.5">
-                <Label htmlFor="sms-alerts" className="text-base">Alertas por SMS</Label>
-                <p className="text-sm text-muted-foreground">Solo recibe SMS para alertas de estado de 'Erupción'.</p>
-              </div>
-              <Switch id="sms-alerts" />
-            </div>
+            
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
                 <Label htmlFor="periodic-report" className="text-base">Reporte Periódico por Correo</Label>
