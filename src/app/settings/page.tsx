@@ -23,7 +23,7 @@ export default function SettingsPage() {
     try {
         const result = await sendTestAlert({ email: "pablo.arce@outlook.com" });
         toast({
-            title: "Correo de Prueba Enviado",
+            title: "Alerta de Prueba Enviada",
             description: result.message,
         });
     } catch (error) {
