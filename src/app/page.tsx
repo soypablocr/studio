@@ -63,13 +63,7 @@ export default function DashboardPage() {
                                 aiHint={`${volcano.name} volcano`}
                                 type={camera.type}
                            />
-                           <div className="flex gap-2 p-4">
-                                <Button 
-                                    className="w-full"
-                                    onClick={() => router.push('/analysis')}
-                                >
-                                    Ir a Análisis Manual
-                                </Button>
+                           <div className="flex justify-end p-4">
                                 <Button
                                     variant="outline"
                                     size="icon"
