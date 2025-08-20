@@ -87,7 +87,7 @@ const initialVolcanoes: Volcano[] = [
     {
       id: "6",
       name: "Semeru",
-      location: "Indonesia",
+      location: "Java Oriental, Indonesia",
       lat: -8.1080,
       lng: 112.9220,
       historicalContext: "Uno de los volcanes más activos de Indonesia, conocido por sus frecuentes erupciones y flujos piroclásticos.",
