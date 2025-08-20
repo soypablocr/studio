@@ -26,8 +26,8 @@ export function SidebarNav() {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: "/", label: "Panel", icon: LayoutDashboard },
-    { href: "/auto-analysis", label: "Análisis Auto", icon: Bot },
+    { href: "/auto-analysis", label: "Panel", icon: LayoutDashboard },
+    { href: "/volcanoes", label: "Volcanes", icon: Mountain },
     { href: "/analysis", label: "Análisis Manual", icon: FlaskConical },
     { href: "/glossary", label: "Glosario", icon: BookText },
     { href: "/settings", label: "Configuración", icon: Settings },
@@ -48,7 +48,7 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
                 tooltip={{ children: item.label }}
               >
                 <Link href={item.href}>
