@@ -200,7 +200,7 @@ export default function AutoAnalysisPage() {
               </CardDescription>
             </div>
             {currentCamera && (
-                <div className="w-48 h-28 ml-4">
+                <div className="w-64 h-36 ml-4 flex-shrink-0">
                     <CameraFeed 
                         name={currentCamera.name}
                         status={currentCamera.status}
@@ -266,3 +266,5 @@ export default function AutoAnalysisPage() {
     </div>
   );
 }
+
+    
