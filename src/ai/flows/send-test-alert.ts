@@ -13,7 +13,7 @@ import {z} from 'genkit';
 import sgMail from '@sendgrid/mail';
 
 const SendTestAlertInputSchema = z.object({
-  email: z.string().email().describe('The email address to send the test alert to.'),
+  emails: z.array(z.string().email()).describe('The email addresses to send the test alert to.'),
 });
 export type SendTestAlertInput = z.infer<typeof SendTestAlertInputSchema>;
 
@@ -42,11 +42,15 @@ const sendTestAlertFlow = ai.defineFlow(
     if (!fromEmail) {
         throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada.');
     }
+    if (input.emails.length === 0) {
+        return { message: "No hay correos para enviar la alerta de prueba." };
+    }
+
 
     sgMail.setApiKey(apiKey);
 
     const msg = {
-      to: input.email,
+      to: input.emails,
       from: fromEmail, // Debe ser una dirección de correo verificada en tu cuenta de SendGrid
       subject: 'Alerta de Prueba - VolcanoWatch',
       text: 'Esta es una alerta de prueba de tu sistema VolcanoWatch. ¡La configuración de correo funciona!',
@@ -56,7 +60,7 @@ const sendTestAlertFlow = ai.defineFlow(
     try {
       await sgMail.send(msg);
       return {
-        message: `Se ha enviado una alerta de prueba a ${input.email}.`,
+        message: `Se ha enviado una alerta de prueba a ${input.emails.join(', ')}.`,
       };
     } catch (error: any) {
         console.error('Error al enviar correo con SendGrid:', error);

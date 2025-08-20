@@ -37,9 +37,20 @@ export default function AutoAnalysisPage() {
     const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
     const [progress, setProgress] = useState(0);
     const [currentCamera, setCurrentCamera] = useState<Camera | null>(null);
-    const [email] = useState("pablo.arce@outlook.com");
+    const [emails, setEmails] = useState<string[]>([]);
     const { toast } = useToast();
     const isMounted = useRef(true);
+
+    useEffect(() => {
+        // In a real app, you'd fetch this from a persistent store.
+        const storedEmails = localStorage.getItem("notification_emails");
+        if (storedEmails) {
+            setEmails(JSON.parse(storedEmails));
+        } else {
+            // Default email if none are stored
+            setEmails(["pablo.arce@outlook.com"]);
+        }
+    }, []);
 
     const getYoutubeThumbnailUrl = (url: string) => {
         let videoId;
@@ -58,10 +69,10 @@ export default function AutoAnalysisPage() {
     };
     
     const handleAlerts = useCallback(async (volcano: Volcano, camera: Camera, result: DetectVolcanicActivityOutput) => {
-        if (result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') {
+        if ((result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') && emails.length > 0) {
             try {
                 await sendActivityAlert({
-                    email: email,
+                    emails: emails,
                     volcanoName: volcano.name,
                     activityState: result.volcanicState,
                     mapLink: `https://www.google.com/maps/search/?api=1&query=${volcano.lat},${volcano.lng}`,
@@ -69,7 +80,7 @@ export default function AutoAnalysisPage() {
                 });
                 toast({
                     title: "Alerta de Actividad Enviada",
-                    description: `Se ha enviado una notificación para ${volcano.name} a ${email}.`,
+                    description: `Se ha enviado una notificación para ${volcano.name} a ${emails.join(', ')}.`,
                 });
             } catch (alertError: any) {
                 console.error("Failed to send activity alert:", alertError);
@@ -80,7 +91,7 @@ export default function AutoAnalysisPage() {
                 });
             }
         }
-    }, [email, toast]);
+    }, [emails, toast]);
 
     const handleAnalysis = useCallback(async (volcanoIndex: number) => {
         if (!isMounted.current || volcanoes.length === 0) return;

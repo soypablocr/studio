@@ -13,7 +13,7 @@ import {z} from 'genkit';
 import sgMail from '@sendgrid/mail';
 
 const SendActivityAlertInputSchema = z.object({
-  email: z.string().email().describe('The email address to send the alert to.'),
+  emails: z.array(z.string().email()).describe('The email addresses to send the alert to.'),
   volcanoName: z.string().describe('The name of the volcano.'),
   activityState: z.string().describe('The detected volcanic state.'),
   mapLink: z.string().url().describe('The URL to the volcano\'s location on a map.'),
@@ -46,6 +46,9 @@ const sendActivityAlertFlow = ai.defineFlow(
     if (!fromEmail) {
         throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada.');
     }
+    if (input.emails.length === 0) {
+        return { message: "No hay correos para enviar la alerta." };
+    }
 
     sgMail.setApiKey(apiKey);
 
@@ -67,7 +70,7 @@ const sendActivityAlertFlow = ai.defineFlow(
     `;
 
     const msg = {
-      to: input.email,
+      to: input.emails,
       from: fromEmail,
       subject: subject,
       html: html,
@@ -76,7 +79,7 @@ const sendActivityAlertFlow = ai.defineFlow(
 
     try {
       await sgMail.send(msg);
-      const successMessage = `Alerta de actividad para ${input.volcanoName} enviada a ${input.email}.`;
+      const successMessage = `Alerta de actividad para ${input.volcanoName} enviada a ${input.emails.join(', ')}.`;
       console.log(successMessage);
       return {
         message: successMessage,
