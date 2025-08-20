@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,6 +8,7 @@ import {
   FlaskConical,
   Settings,
   Mountain,
+  Bot,
 } from "lucide-react";
 import {
   SidebarHeader,
@@ -24,7 +26,8 @@ export function SidebarNav() {
 
   const menuItems = [
     { href: "/", label: "Panel", icon: LayoutDashboard },
-    { href: "/analysis", label: "Análisis", icon: FlaskConical },
+    { href: "/auto-analysis", label: "Análisis Auto", icon: Bot },
+    { href: "/analysis", label: "Análisis Manual", icon: FlaskConical },
     { href: "/settings", label: "Configuración", icon: Settings },
   ];
 

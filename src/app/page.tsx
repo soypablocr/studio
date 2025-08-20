@@ -1,12 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  Activity,
-  AlertTriangle,
-  Thermometer,
-  Wind,
   Loader2,
   MapPin,
 } from "lucide-react";
@@ -18,102 +14,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useVolcanoes, Volcano, Camera } from "@/context/volcanoes-context";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { SummaryCard } from "@/components/dashboard/summary-card";
-import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
-import { getImageDataUri } from "@/app/actions";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
     const { volcanoes } = useVolcanoes();
-    const [analysisResult, setAnalysisResult] = useState<DetectVolcanicActivityOutput | null>(null);
     const [isLoading, setIsLoading] = useState<string | null>(null); // Track loading by camera ID
-    const [error, setError] = useState<string | null>(null);
-    const [selectedVolcano, setSelectedVolcano] = useState<Volcano | null>(null);
-    const [analysisSummary, setAnalysisSummary] = useState<string | null>(null);
-    const [isInitialAnalysisDone, setIsInitialAnalysisDone] = useState(false);
+    const router = useRouter();
 
 
-    const getYoutubeThumbnailUrl = (url: string) => {
-        let videoId;
-        try {
-            const urlObj = new URL(url);
-            if (urlObj.hostname === 'youtu.be') {
-                videoId = urlObj.pathname.slice(1);
-            } else if (urlObj.hostname.includes('youtube.com')) {
-                videoId = urlObj.searchParams.get('v');
-            }
-        } catch (e) {
-            console.error("Invalid YouTube URL:", e);
-            return null;
-        }
-        return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
-    };
-
-    const handleAnalysis = async (volcano: Volcano, camera: Camera, isInitial = false) => {
-        // For initial automatic analysis, we don't want to show a loader on the button
-        if (!isInitial) {
-          setIsLoading(camera.id);
-        } else {
-            // Use a general loading state for the analysis section
-            setIsLoading("initial-analysis");
-        }
-
-        setError(null);
-        if(isInitial) {
-            setAnalysisResult(null);
-            setAnalysisSummary(null);
-        }
-        setSelectedVolcano(volcano);
-
-        try {
-            const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
-            if (!analysisUrl) {
-                throw new Error("Could not get thumbnail for the provided YouTube URL.");
-            }
-            
-            const dataUri = await getImageDataUri(analysisUrl);
-            
-            const result = await detectVolcanicActivity({
-                photoDataUri: dataUri,
-                historicalContext: volcano.historicalContext,
-            });
-
-            setAnalysisResult(result);
-            setAnalysisSummary(result.explanation);
-        } catch (e: any) {
-             setError(e.message || "Ocurrió un error durante el análisis. Asegúrate de que la URL sea pública y accesible, o intenta con otra imagen.");
-             console.error(e);
-        } finally {
-            setIsLoading(null);
-            if(isInitial) {
-                setIsInitialAnalysisDone(true);
-            }
-        }
+    const handleAnalysis = (volcano: Volcano, camera: Camera) => {
+      router.push('/analysis');
     };
     
-    // Automatic analysis on page load
-    useEffect(() => {
-        if (volcanoes.length > 0 && !isInitialAnalysisDone) {
-            const firstVolcano = volcanoes[0];
-            const firstCamera = firstVolcano.cameras[0];
-            if (firstVolcano && firstCamera) {
-                handleAnalysis(firstVolcano, firstCamera, true);
-            }
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [volcanoes, isInitialAnalysisDone]);
-
-    const volcanicStateTranslations: { [key: string]: string } = {
-        normal: 'Normal',
-        precursor: 'Precursor',
-        anomalous_activity: 'Actividad Anómala',
-        eruption: 'Erupción'
-    };
-
     const openMaps = (lat: number, lng: number) => {
         window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
     }
@@ -127,69 +41,11 @@ export default function DashboardPage() {
             </h1>
         </div>
       </div>
-      
-      {error && !isLoading && (
-            <Alert variant="destructive" className="mt-4">
-                <AlertTriangle className="w-4 h-4" />
-                <AlertTitle>Error de Análisis</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
-        )}
-
-      {(isLoading === 'initial-analysis' || selectedVolcano) && (
-          <Card className="mb-4">
-            <CardHeader>
-                <CardTitle>Resultados del Análisis: {selectedVolcano?.name || "Analizando..."}</CardTitle>
-                <CardDescription>Análisis de IA en tiempo real de la actividad volcánica.</CardDescription>
-            </CardHeader>
-            <CardContent className="mt-4 space-y-4">
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard
-                  title="Nivel de Alerta"
-                  value={analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "Cargando..."}
-                  description="Basado en el análisis de IA"
-                  icon={AlertTriangle}
-                  iconColorClass="text-accent"
-                />
-                <StatCard
-                  title="Pluma de Ceniza"
-                  value={isLoading ? "..." : (analysisResult?.ashPlume ? "Detectada" : "No Detectada")}
-                  description=""
-                  icon={Activity}
-                />
-                <StatCard
-                  title="Vapor/Gas"
-                  value={isLoading ? "..." : (analysisResult?.steamGas ? "Detectado" : "No Detectado")}
-                  description=""
-                  icon={Wind}
-                />
-                <StatCard
-                  title="Brillo de Lava"
-                  value={isLoading ? "..." : (analysisResult?.lavaGlow ? "Detectado" : "No Detectado")}
-                  description=""
-                  icon={Thermometer}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <SummaryCard summary={analysisSummary} isLoading={!!isLoading} />
-                <Card>
-                    <CardHeader>
-                    <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                    <CardDescription>Últimas 24 horas (datos de ejemplo)</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                    <ActivityChart />
-                    </CardContent>
-                </Card>
-              </div>
-            </CardContent>
-          </Card>
-      )}
 
       <Card>
           <CardHeader>
               <CardTitle>Cámaras en Vivo de Volcanes</CardTitle>
-              <CardDescription>Monitorea volcanes activos de todo el mundo y analiza su actividad con IA.</CardDescription>
+              <CardDescription>Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis".</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {volcanoes.map(volcano => (
@@ -210,17 +66,9 @@ export default function DashboardPage() {
                            <div className="flex gap-2 p-4">
                                 <Button 
                                     className="w-full"
-                                    onClick={() => handleAnalysis(volcano, camera)}
-                                    disabled={!!isLoading}
+                                    onClick={() => router.push('/analysis')}
                                 >
-                                    {isLoading === camera.id ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                            Analizando...
-                                        </>
-                                    ) : (
-                                        "Analizar"
-                                    )}
+                                    Ir a Análisis Manual
                                 </Button>
                                 <Button
                                     variant="outline"
