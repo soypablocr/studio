@@ -1,15 +1,16 @@
 
 'use server';
 /**
- * @fileOverview A flow to send a test alert email.
+ * @fileOverview A flow to send a test alert email using SendGrid.
  *
- * - sendTestAlert - A function that simulates sending a test alert email.
+ * - sendTestAlert - A function that sends a test alert email.
  * - SendTestAlertInput - The input type for the sendTestAlert function.
  * - SendTestAlertOutput - The return type for the sendTestAlert function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import sgMail from '@sendgrid/mail';
 
 const SendTestAlertInputSchema = z.object({
   email: z.string().email().describe('The email address to send the test alert to.'),
@@ -32,11 +33,37 @@ const sendTestAlertFlow = ai.defineFlow(
     outputSchema: SendTestAlertOutputSchema,
   },
   async (input) => {
-    console.log(`Simulating sending test alert to: ${input.email}`);
-    // In a real application, you would integrate an email sending service here.
-    // For example, using a library like Nodemailer or an API service like SendGrid.
-    return {
-      message: `Se ha enviado una alerta de prueba a ${input.email}.`,
+    const apiKey = process.env.SENDGRID_API_KEY;
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL;
+
+    if (!apiKey) {
+      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada.');
+    }
+    if (!fromEmail) {
+        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada.');
+    }
+
+    sgMail.setApiKey(apiKey);
+
+    const msg = {
+      to: input.email,
+      from: fromEmail, // Debe ser una dirección de correo verificada en tu cuenta de SendGrid
+      subject: 'Alerta de Prueba - VolcanoWatch',
+      text: 'Esta es una alerta de prueba de tu sistema VolcanoWatch. ¡La configuración de correo funciona!',
+      html: '<strong>Esta es una alerta de prueba de tu sistema VolcanoWatch.</strong><p>¡La configuración de correo funciona!</p>',
     };
+
+    try {
+      await sgMail.send(msg);
+      return {
+        message: `Se ha enviado una alerta de prueba a ${input.email}.`,
+      };
+    } catch (error: any) {
+        console.error('Error al enviar correo con SendGrid:', error);
+        if (error.response) {
+            console.error(error.response.body)
+        }
+        throw new Error('Error al enviar el correo de prueba. Revisa la consola del servidor para más detalles.');
+    }
   }
 );
