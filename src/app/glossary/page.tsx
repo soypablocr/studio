@@ -29,13 +29,36 @@ import {
       description: "El volcán está en proceso eruptivo. Hay una expulsión activa de material volcánico, que puede incluir lava, cenizas, flujos piroclásticos o gases a alta presión. Representa un peligro inmediato para las zonas cercanas."
     }
   ]
+
+  const monitoringParams = [
+    {
+        value: "param-1",
+        title: "Nivel Sísmico",
+        description: "Se refiere a la frecuencia y magnitud de los terremotos y tremores volcánicos. Un aumento en la sismicidad puede indicar que el magma se está moviendo debajo de la superficie, lo cual es a menudo un precursor de una erupción."
+    },
+    {
+        value: "param-2",
+        title: "Emisión de SO₂",
+        description: "El dióxido de azufre (SO₂) es un gas volcánico importante. Cambios en la cantidad de SO₂ emitida pueden señalar una mayor probabilidad de una erupción, ya que indica que el magma está más cerca de la superficie."
+    },
+    {
+        value: "param-3",
+        title: "Deformación del Terreno",
+        description: "Mide cómo la superficie del volcán se hincha o se deshincha. La acumulación de magma bajo tierra puede hacer que el suelo se infle. Estos cambios se miden con precisión utilizando GPS y otros instrumentos."
+    },
+    {
+        value: "param-4",
+        title: "Anomalía Térmica",
+        description: "Se refiere a un aumento de la temperatura en la superficie del volcán, detectado a través de imágenes infrarrojas. Las anomalías térmicas pueden indicar la presencia de magma cerca de la superficie o la actividad de fumarolas calientes."
+    }
+  ]
   
   export default function GlossaryPage() {
     return (
       <div className="container p-4 mx-auto space-y-8 md:p-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline">Glosario de Alertas Volcánicas</h1>
-          <p className="text-muted-foreground">Entiende el significado de cada nivel de alerta utilizado en el sistema.</p>
+          <h1 className="text-3xl font-bold tracking-tight font-headline">Glosario de Términos Volcánicos</h1>
+          <p className="text-muted-foreground">Entiende el significado de cada nivel de alerta y los parámetros de monitoreo.</p>
         </div>
   
         <Card>
@@ -52,6 +75,27 @@ import {
                   <AccordionTrigger className="text-lg">{level.title}</AccordionTrigger>
                   <AccordionContent className="text-base text-muted-foreground">
                     {level.description}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Parámetros de Monitoreo</CardTitle>
+            <CardDescription>
+              Estas son las métricas clave utilizadas para evaluar la actividad de un volcán.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible className="w-full">
+              {monitoringParams.map(param => (
+                <AccordionItem key={param.value} value={param.value}>
+                  <AccordionTrigger className="text-lg">{param.title}</AccordionTrigger>
+                  <AccordionContent className="text-base text-muted-foreground">
+                    {param.description}
                   </AccordionContent>
                 </AccordionItem>
               ))}
