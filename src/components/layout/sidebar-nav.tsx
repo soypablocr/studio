@@ -20,7 +20,6 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -62,7 +61,6 @@ export function SidebarNav() {
       </SidebarContent>
       <Separator />
       <SidebarFooter className="p-4">
-        <ThemeToggle />
       </SidebarFooter>
     </>
   );

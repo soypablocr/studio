@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { sendTestAlert } from "@/ai/flows/send-test-alert";
 import { Loader2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export default function SettingsPage() {
   const [isLoadingTest, setIsLoadingTest] = useState(false);
@@ -119,6 +120,19 @@ export default function SettingsPage() {
               Enviar Alerta de Prueba
             </Button>
           </CardFooter>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Apariencia</CardTitle>
+                <CardDescription>Personaliza la apariencia de la aplicación.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-center justify-between">
+                    <Label htmlFor="theme-toggle">Modo Claro / Oscuro</Label>
+                    <ThemeToggle />
+                </div>
+            </CardContent>
         </Card>
       </div>
     </div>
