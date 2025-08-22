@@ -15,185 +15,59 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
-import { sendActivityAlert } from "@/ai/flows/send-activity-alert";
+import { type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useVolcanoes, Volcano, Camera } from "@/context/volcanoes-context";
+import { useVolcanoes, Camera } from "@/context/volcanoes-context";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
-import { getImageDataUri } from "@/app/actions";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
-import { useToast } from "@/hooks/use-toast";
 
 const ANALYSIS_INTERVAL = 300000; // 5 minutes
 
 export default function AutoAnalysisPage() {
-    const { volcanoes } = useVolcanoes();
-    const [analysisResult, setAnalysisResult] = useState<DetectVolcanicActivityOutput | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-    const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
+    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex } = useVolcanoes();
     const [progress, setProgress] = useState(0);
-    const [currentCamera, setCurrentCamera] = useState<Camera | null>(null);
-    const [emails, setEmails] = useState<string[]>([]);
-    const { toast } = useToast();
-    const isMounted = useRef(true);
     const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
+    const isMounted = useRef(true);
 
-    useEffect(() => {
-        // In a real app, you'd fetch this from a persistent store.
-        const storedEmails = localStorage.getItem("notification_emails");
-        if (storedEmails) {
-            setEmails(JSON.parse(storedEmails));
-        } else {
-            // Default email if none are stored
-            setEmails(["pablo.arce@outlook.com"]);
-        }
-    }, []);
-
-    const getYoutubeThumbnailUrl = (url: string) => {
-        let videoId;
-        try {
-            const urlObj = new URL(url);
-            if (urlObj.hostname === 'youtu.be') {
-                videoId = urlObj.pathname.slice(1);
-            } else if (urlObj.hostname.includes('youtube.com')) {
-                videoId = urlObj.searchParams.get('v');
-            }
-        } catch (e) {
-            console.error("Invalid YouTube URL:", e);
-            return null;
-        }
-        return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
-    };
+    const selectedVolcano = volcanoes[currentVolcanoActivityIndex];
+    const analysisResult = selectedVolcano ? volcanicActivityResults[selectedVolcano.id] : null;
+    const isLoading = !analysisResult;
+    const error = analysisResult?.error || null;
     
-    const handleAlerts = useCallback(async (volcano: Volcano, camera: Camera, result: DetectVolcanicActivityOutput) => {
-        if ((result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') && emails.length > 0) {
-            try {
-                await sendActivityAlert({
-                    emails: emails,
-                    volcanoName: volcano.name,
-                    activityState: result.volcanicState,
-                    mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
-                    videoLink: camera.url
-                });
-                toast({
-                    title: "Alerta de Actividad Enviada",
-                    description: `Se ha enviado una notificación para ${volcano.name} a ${emails.join(', ')}.`,
-                });
-            } catch (alertError: any) {
-                console.error("Failed to send activity alert:", alertError);
-                toast({
-                    title: "Error al Enviar Alerta",
-                    description: `No se pudo enviar la alerta para ${volcano.name}.`,
-                    variant: "destructive",
-                });
-            }
-        }
-    }, [emails, toast]);
-
-    const handleAnalysis = useCallback(async (volcanoIndex: number) => {
-        if (!isMounted.current || volcanoes.length === 0) return;
-        
-        setIsLoading(true);
-        setError(null);
-        setProgress(0);
-        
-        const volcano = volcanoes[volcanoIndex];
-        // Ensure the volcano has cameras before proceeding
-        if (!volcano || !volcano.cameras || volcano.cameras.length === 0) {
-            setError(`No hay cámaras configuradas para ${volcano?.name || 'el volcán seleccionado'}.`);
-            setIsLoading(false);
-            return;
-        }
-
-        const camera = volcano.cameras[0];
-        setCurrentCamera(camera);
-
-        try {
-            const analysisUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
-            if (!analysisUrl) {
-                throw new Error(`No se pudo obtener la imagen de vista previa para el volcán: ${volcano.name}`);
-            }
-            
-            const dataUri = await getImageDataUri(analysisUrl);
-            
-            const result = await detectVolcanicActivity({
-                photoDataUri: dataUri,
-                historicalContext: volcano.historicalContext,
-            });
-
-            if (isMounted.current) {
-              setAnalysisResult(result);
-              await handleAlerts(volcano, camera, result);
-            }
-        } catch (e: any) {
-             if (isMounted.current) {
-                setError(e.message || "Ocurrió un error durante el análisis.");
-             }
-             console.error(e);
-        } finally {
-            if (isMounted.current) {
-                setIsLoading(false);
-            }
-        }
-    }, [volcanoes, handleAlerts]);
+    const currentCamera = selectedVolcano?.cameras[0] ?? null;
 
     useEffect(() => {
         isMounted.current = true;
-        if (volcanoes.length > 0) {
-            handleAnalysis(currentVolcanoIndex);
-        }
+        return () => { isMounted.current = false; };
+    }, []);
 
-        return () => {
-            isMounted.current = false;
-        };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [volcanoes, currentVolcanoIndex]);
-    
     useEffect(() => {
         if (progressIntervalId.current) {
             clearInterval(progressIntervalId.current);
         }
+        
+        let currentProgress = 0;
+        setProgress(0);
 
-        if (!isLoading) {
-            let currentProgress = 0;
-            setProgress(0);
-            progressIntervalId.current = setInterval(() => {
-                if (isMounted.current) {
-                    currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
-                    if (currentProgress >= 100) {
-                        currentProgress = 100;
-                         if (progressIntervalId.current) {
-                            clearInterval(progressIntervalId.current);
-                         }
-                    }
-                    setProgress(currentProgress);
+        progressIntervalId.current = setInterval(() => {
+            if (isMounted.current) {
+                currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
+                if (currentProgress >= 100) {
+                    currentProgress = 0;
                 }
-            }, 1000);
-        }
-    
+                setProgress(currentProgress);
+            }
+        }, 1000);
+
         return () => {
             if (progressIntervalId.current) {
                 clearInterval(progressIntervalId.current);
             }
         };
-    }, [isLoading]);
-
-
-    useEffect(() => {
-        if (volcanoes.length === 0 || isLoading) return;
-
-        const intervalId = setInterval(() => {
-             if (isMounted.current) {
-                setCurrentVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-             }
-        }, ANALYSIS_INTERVAL);
-        
-        return () => clearInterval(intervalId);
-    }, [volcanoes.length, isLoading]);
+    }, [currentVolcanoActivityIndex]);
 
 
     const volcanicStateTranslations: { [key: string]: string } = {
@@ -203,7 +77,6 @@ export default function AutoAnalysisPage() {
         eruption: 'Erupción'
     };
 
-    const selectedVolcano = volcanoes[currentVolcanoIndex];
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -248,32 +121,32 @@ export default function AutoAnalysisPage() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     title="Nivel de Alerta"
-                    value={!isLoading && analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "Cargando..."}
+                    value={!isLoading && analysisResult?.result ? volcanicStateTranslations[analysisResult.result.volcanicState] : "Cargando..."}
                     description="Basado en el análisis de IA"
                     icon={AlertTriangle}
                     iconColorClass="text-primary"
                 />
                 <StatCard
                     title="Pluma de Ceniza"
-                    value={isLoading ? "..." : (analysisResult?.ashPlume ? "Detectada" : "No Detectada")}
+                    value={isLoading ? "..." : (analysisResult?.result?.ashPlume ? "Detectada" : "No Detectada")}
                     description=""
                     icon={Activity}
                 />
                 <StatCard
                     title="Vapor/Gas"
-                    value={isLoading ? "..." : (analysisResult?.steamGas ? "Detectado" : "No Detectado")}
+                    value={isLoading ? "..." : (analysisResult?.result?.steamGas ? "Detectado" : "No Detectado")}
                     description=""
                     icon={Wind}
                 />
                 <StatCard
                     title="Brillo de Lava"
-                    value={isLoading ? "..." : (analysisResult?.lavaGlow ? "Detectado" : "No Detectado")}
+                    value={isLoading ? "..." : (analysisResult?.result?.lavaGlow ? "Detectado" : "No Detectado")}
                     description=""
                     icon={Thermometer}
                 />
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mt-4">
-            <SummaryCard summary={analysisResult?.explanation || null} isLoading={isLoading} />
+            <SummaryCard summary={analysisResult?.result?.explanation || null} isLoading={isLoading} />
             <Card>
                 <CardHeader>
                 <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
