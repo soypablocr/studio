@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const [theme, setTheme] = React.useState<"light" | "dark">("dark");
+  const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setIsMounted(true);
     const isDark = document.documentElement.classList.contains("dark");
     setTheme(isDark ? "dark" : "light");
   }, []);
@@ -24,9 +26,15 @@ export function ThemeToggle() {
     }
   };
 
+  if (!isMounted) {
+    // Render nothing on the server to avoid hydration mismatch
+    return <Button variant="outline" size="icon" disabled={true}><Sun className="h-[1.2rem] w-[1.2rem]"/></Button>;
+  }
+
   return (
     <Button
       variant="outline"
+      size="icon"
       onClick={toggleTheme}
     >
         <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
