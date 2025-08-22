@@ -15,9 +15,12 @@ import sgMail from '@sendgrid/mail';
 const SendActivityAlertInputSchema = z.object({
   emails: z.array(z.string().email()).describe('The email addresses to send the alert to.'),
   volcanoName: z.string().describe('The name of the volcano.'),
-  activityState: z.string().describe('The detected volcanic state.'),
+  activityState: z.string().describe('The detected volcanic state or risk level.'),
   mapLink: z.string().url().describe('The URL to the volcano\'s location on a map.'),
   videoLink: z.string().url().describe('The URL to the live video feed of the volcano.'),
+  confidence: z.number().optional().describe('The confidence level of the analysis (0-1).'),
+  explanation: z.string().optional().describe('The AI-generated explanation for the state.'),
+  emergencyNumbers: z.array(z.string()).optional().describe('A list of emergency contact numbers for the region.')
 });
 export type SendActivityAlertInput = z.infer<typeof SendActivityAlertInputSchema>;
 
@@ -53,18 +56,46 @@ const sendActivityAlertFlow = ai.defineFlow(
     sgMail.setApiKey(apiKey);
 
     const subject = `Alerta de Actividad: ${input.volcanoName} - Estado: ${input.activityState}`;
-    const html = `
-      <h1>Alerta de Actividad Volcánica</h1>
+    
+    // Build a more detailed email body
+    let html = `
+      <h1>Alerta de Actividad Volcánica / Avalancha</h1>
       <p>Se ha detectado un nuevo estado de actividad para el <strong>${input.volcanoName}</strong>.</p>
       <ul>
         <li><strong>Volcán:</strong> ${input.volcanoName}</li>
-        <li><strong>Estado Detectado:</strong> ${input.activityState}</li>
-      </ul>
-      <p>Recursos:</p>
+        <li><strong>Estado/Riesgo Detectado:</strong> ${input.activityState}</li>
+      </ul>`;
+
+    if (input.confidence !== undefined) {
+      html += `
+      <p><strong>Nivel de Confianza del Análisis:</strong> ${Math.round(input.confidence * 100)}%</p>
+      `;
+    }
+
+    if (input.explanation) {
+      html += `
+      <h2>Resumen de la IA:</h2>
+      <p style="background-color:#f3f4f6; border-left: 4px solid #ccc; padding: 10px; margin: 10px 0;">
+        ${input.explanation}
+      </p>
+      `;
+    }
+    
+    html += `
+      <h2>Recursos:</h2>
       <ul>
-        <li><a href="${input.mapLink}">Ver ubicación en el mapa</a></li>
+        <li><a href="${input.mapLink}">Ver ubicación en Google Earth (3D)</a></li>
         <li><a href="${input.videoLink}">Ver cámara en vivo</a></li>
-      </ul>
+      </ul>`;
+      
+    if (input.emergencyNumbers && input.emergencyNumbers.length > 0) {
+        html += `
+            <h2>Números de Emergencia (${input.volcanoName}):</h2>
+            <p>${input.emergencyNumbers.join(' / ')}</p>
+        `;
+    }
+
+    html += `
       <p>Por favor, mantente informado a través de los canales oficiales.</p>
       <p><em>Este es un correo generado automáticamente por VolcanoWatch.</em></p>
     `;

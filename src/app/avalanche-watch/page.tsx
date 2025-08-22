@@ -75,7 +75,10 @@ export default function AvalancheWatchPage() {
                     volcanoName: volcano.name,
                     activityState: `Riesgo de Avalancha: ${result.riskLevel}`,
                     mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
-                    videoLink: camera.url
+                    videoLink: camera.url,
+                    confidence: result.confidence,
+                    explanation: result.explanation,
+                    emergencyNumbers: volcano.emergencyNumbers
                 });
                 toast({
                     title: "Alerta de Avalancha Enviada",
