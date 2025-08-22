@@ -22,8 +22,8 @@ export default function VolcanoesPage() {
     const { volcanoes } = useVolcanoes();
     const router = useRouter();
 
-    const openMaps = (lat: number, lng: number) => {
-        window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, '_blank');
+    const openEarth = (lat: number, lng: number) => {
+        window.open(`https://earth.google.com/web/search/${lat},${lng}`, '_blank');
     }
 
   return (
@@ -48,7 +48,7 @@ export default function VolcanoesPage() {
                         <CardTitle className="text-lg">{volcano.name}</CardTitle>
                         <CardDescription>{volcano.location}</CardDescription>
                     </CardHeader>
-                    <CardContent className="p-0 space-y-4">
+                    <CardContent className="flex-grow p-0 space-y-4">
                         {volcano.cameras.map(camera => (
                            <CameraFeed
                                 key={camera.id}
@@ -64,7 +64,7 @@ export default function VolcanoesPage() {
                         <Button
                             variant="outline"
                             size="icon"
-                            onClick={() => openMaps(volcano.lat, volcano.lng)}
+                            onClick={() => openEarth(volcano.lat, volcano.lng)}
                             className="mr-2"
                         >
                             <MapPin className="w-4 h-4" />

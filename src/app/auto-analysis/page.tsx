@@ -40,6 +40,7 @@ export default function AutoAnalysisPage() {
     const [emails, setEmails] = useState<string[]>([]);
     const { toast } = useToast();
     const isMounted = useRef(true);
+    const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         // In a real app, you'd fetch this from a persistent store.
@@ -75,7 +76,7 @@ export default function AutoAnalysisPage() {
                     emails: emails,
                     volcanoName: volcano.name,
                     activityState: result.volcanicState,
-                    mapLink: `https://www.google.com/maps/search/?api=1&query=${volcano.lat},${volcano.lng}`,
+                    mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
                     videoLink: camera.url
                 });
                 toast({
@@ -153,16 +154,21 @@ export default function AutoAnalysisPage() {
     }, [volcanoes, currentVolcanoIndex]);
     
     useEffect(() => {
-        let progressIntervalId: NodeJS.Timeout | null = null;
-    
+        if (progressIntervalId.current) {
+            clearInterval(progressIntervalId.current);
+        }
+
         if (!isLoading) {
             let currentProgress = 0;
             setProgress(0);
-            progressIntervalId = setInterval(() => {
+            progressIntervalId.current = setInterval(() => {
                 if (isMounted.current) {
                     currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
-                    if (currentProgress > 100) {
+                    if (currentProgress >= 100) {
                         currentProgress = 100;
+                         if (progressIntervalId.current) {
+                            clearInterval(progressIntervalId.current);
+                         }
                     }
                     setProgress(currentProgress);
                 }
@@ -170,8 +176,8 @@ export default function AutoAnalysisPage() {
         }
     
         return () => {
-            if (progressIntervalId) {
-                clearInterval(progressIntervalId);
+            if (progressIntervalId.current) {
+                clearInterval(progressIntervalId.current);
             }
         };
     }, [isLoading]);
@@ -245,7 +251,7 @@ export default function AutoAnalysisPage() {
                     value={!isLoading && analysisResult ? volcanicStateTranslations[analysisResult.volcanicState] : "Cargando..."}
                     description="Basado en el análisis de IA"
                     icon={AlertTriangle}
-                    iconColorClass="text-accent"
+                    iconColorClass="text-primary"
                 />
                 <StatCard
                     title="Pluma de Ceniza"
