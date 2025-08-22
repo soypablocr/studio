@@ -224,7 +224,7 @@ export default function AvalancheWatchPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático de riesgo de avalancha cada {ANALYSIS_INTERVAL / 1000} segundos.
+                Análisis automático de riesgo de avalancha cada {ANALYSIS_INTERVAL / 60000} minutos.
               </CardDescription>
             </div>
             {currentCamera && (

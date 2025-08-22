@@ -220,7 +220,7 @@ export default function AutoAnalysisPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático ciclando a través de los volcanes cada {ANALYSIS_INTERVAL / 1000} segundos.
+                Análisis automático ciclando a través de los volcanes cada {ANALYSIS_INTERVAL / 60000} minutos.
               </CardDescription>
             </div>
             {currentCamera && (
