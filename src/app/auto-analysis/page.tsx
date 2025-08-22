@@ -27,7 +27,7 @@ import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 
-const ANALYSIS_INTERVAL = 30000; // 30 seconds
+const ANALYSIS_INTERVAL = 300000; // 5 minutes
 
 export default function AutoAnalysisPage() {
     const { volcanoes } = useVolcanoes();
