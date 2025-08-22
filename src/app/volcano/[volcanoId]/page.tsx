@@ -39,8 +39,11 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                 setIsLoading(false);
             }
         }
+        
         if (volcanoName) {
             fetchNews();
+            const intervalId = setInterval(fetchNews, 24 * 60 * 60 * 1000); // 24 hours
+            return () => clearInterval(intervalId);
         }
     }, [volcanoName]);
 
