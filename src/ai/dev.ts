@@ -8,3 +8,4 @@ import '@/ai/flows/summarize-dashboard.ts';
 import '@/ai/flows/send-test-alert.ts';
 import '@/ai/flows/send-activity-alert.ts';
 import '@/ai/flows/get-volcano-news.ts';
+import '@/ai/flows/detect-avalanche-risk.ts';

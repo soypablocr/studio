@@ -10,6 +10,7 @@ import {
   Mountain,
   Bot,
   BookText,
+  MountainSnow,
 } from "lucide-react";
 import {
   SidebarHeader,
@@ -26,6 +27,7 @@ export function SidebarNav() {
 
   const menuItems = [
     { href: "/auto-analysis", label: "Panel", icon: LayoutDashboard },
+    { href: "/avalanche-watch", label: "Alerta de Avalancha", icon: MountainSnow },
     { href: "/volcanoes", label: "Volcanes", icon: Mountain },
     { href: "/analysis", label: "Análisis Manual", icon: FlaskConical },
     { href: "/glossary", label: "Glosario", icon: BookText },
