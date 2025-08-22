@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { sendTestAlert } from "@/ai/flows/send-test-alert";
-import { Loader2, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Loader2, Trash2 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 
 export default function SettingsPage() {
   const [isLoadingTest, setIsLoadingTest] = useState(false);
@@ -31,7 +32,11 @@ export default function SettingsPage() {
 
   useEffect(() => {
     // Save emails to localStorage whenever they change
-    localStorage.setItem("notification_emails", JSON.stringify(emails));
+    if (emails.length > 0) {
+      localStorage.setItem("notification_emails", JSON.stringify(emails));
+    } else {
+      localStorage.removeItem("notification_emails");
+    }
   }, [emails]);
 
   const handleAddEmail = () => {
@@ -92,26 +97,49 @@ export default function SettingsPage() {
             <CardTitle>Preferencias de Notificación</CardTitle>
             <CardDescription>Establece cómo recibes las alertas críticas.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="flex-grow space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Direcciones de Correo Electrónico</Label>
+              <Label htmlFor="email">Añadir Dirección de Correo</Label>
                <div className="flex gap-2">
                 <Input id="email" type="email" placeholder="nuevo@correo.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} 
                     onKeyDown={(e) => e.key === 'Enter' && handleAddEmail()}
                 />
                 <Button onClick={handleAddEmail}>Añadir Correo</Button>
                </div>
-               <div className="flex flex-wrap gap-2 pt-2">
-                    {emails.map(email => (
-                        <Badge key={email} variant="secondary" className="flex items-center gap-1.5 pl-3 pr-1.5 py-1 text-sm">
-                            {email}
-                            <button onClick={() => handleRemoveEmail(email)} className="rounded-full hover:bg-muted-foreground/20 p-0.5">
-                                <X className="w-3 h-3" />
-                                <span className="sr-only">Eliminar {email}</span>
-                            </button>
-                        </Badge>
-                    ))}
-               </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Lista de Correos Registrados</Label>
+              <Card className="overflow-hidden">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Correo Electrónico</TableHead>
+                            <TableHead className="text-right">Acción</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {emails.length > 0 ? (
+                            emails.map(email => (
+                                <TableRow key={email}>
+                                    <TableCell className="font-medium">{email}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon" onClick={() => handleRemoveEmail(email)}>
+                                            <Trash2 className="w-4 h-4" />
+                                            <span className="sr-only">Eliminar {email}</span>
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={2} className="text-center text-muted-foreground">
+                                    No hay correos registrados.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+              </Card>
             </div>
           </CardContent>
           <CardFooter className="mt-auto">
