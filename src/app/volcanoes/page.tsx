@@ -43,41 +43,42 @@ export default function VolcanoesPage() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {volcanoes.map(volcano => (
-                  volcano.cameras.map(camera => (
-                    <Card key={camera.id} className="flex flex-col overflow-hidden">
-                        <CardHeader className="p-4">
-                            <CardTitle className="text-lg">{volcano.name}</CardTitle>
-                            <CardDescription>{volcano.location}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-0 space-y-4">
+                <Card key={volcano.id} className="flex flex-col overflow-hidden">
+                    <CardHeader className="p-4">
+                        <CardTitle className="text-lg">{volcano.name}</CardTitle>
+                        <CardDescription>{volcano.location}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0 space-y-4">
+                        {volcano.cameras.map(camera => (
                            <CameraFeed
+                                key={camera.id}
                                 name={camera.name}
                                 status={camera.status}
                                 imageUrl={camera.url}
                                 aiHint={`${volcano.name} volcano`}
                                 type={camera.type}
                            />
-                        </CardContent>
-                        <CardFooter className="flex justify-end p-4 mt-auto">
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => openMaps(volcano.lat, volcano.lng)}
-                                className="mr-2"
-                            >
-                                <MapPin className="w-4 h-4" />
-                                <span className="sr-only">Ver en mapa</span>
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => router.push(`/volcano/${volcano.id}`)}
-                            >
-                                <LineChart className="w-4 h-4 mr-2" />
-                                Ver Panel
-                            </Button>
-                       </CardFooter>
-                    </Card>
-                  ))
+                        ))}
+                    </CardContent>
+                    <CardFooter className="flex justify-end p-4 mt-auto">
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => openMaps(volcano.lat, volcano.lng)}
+                            className="mr-2"
+                        >
+                            <MapPin className="w-4 h-4" />
+                            <span className="sr-only">Ver en mapa</span>
+                        </Button>
+                        <Button
+                            variant="outline"
+                            onClick={() => router.push(`/volcano/${volcano.id}`)}
+                        >
+                            <LineChart className="w-4 h-4 mr-2" />
+                            Ver Panel
+                        </Button>
+                   </CardFooter>
+                </Card>
               ))}
           </CardContent>
       </Card>
