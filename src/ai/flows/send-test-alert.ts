@@ -52,9 +52,9 @@ const sendTestAlertFlow = ai.defineFlow(
     const msg = {
       to: input.emails,
       from: fromEmail, // Debe ser una dirección de correo verificada en tu cuenta de SendGrid
-      subject: 'Alerta de Prueba - VolcanoWatch',
-      text: 'Esta es una alerta de prueba de tu sistema VolcanoWatch. ¡La configuración de correo funciona!',
-      html: '<strong>Esta es una alerta de prueba de tu sistema VolcanoWatch.</strong><p>¡La configuración de correo funciona!</p>',
+      subject: 'Alerta de Prueba - Volcano IA',
+      text: 'Esta es una alerta de prueba de tu sistema Volcano IA. ¡La configuración de correo funciona!',
+      html: '<strong>Esta es una alerta de prueba de tu sistema Volcano IA.</strong><p>¡La configuración de correo funciona!</p>',
     };
 
     try {

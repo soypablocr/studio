@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { VolcanoesProvider } from '@/context/volcanoes-context';
 
 export const metadata: Metadata = {
-  title: 'VolcanoWatch',
+  title: 'Volcano IA',
   description: 'Sistema de alerta temprana para actividad volcánica.',
 };
 

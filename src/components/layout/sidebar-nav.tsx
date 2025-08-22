@@ -39,7 +39,7 @@ export function SidebarNav() {
       <SidebarHeader className="p-4">
         <Link href="/" className="flex items-center gap-2">
           <Mountain className="h-8 w-8 text-primary" />
-          <span className="text-xl font-semibold font-headline">VolcanoWatch</span>
+          <span className="text-xl font-semibold font-headline">Volcano IA</span>
         </Link>
       </SidebarHeader>
       <Separator />

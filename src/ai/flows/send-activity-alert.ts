@@ -97,7 +97,7 @@ const sendActivityAlertFlow = ai.defineFlow(
 
     html += `
       <p>Por favor, mantente informado a través de los canales oficiales.</p>
-      <p><em>Este es un correo generado automáticamente por VolcanoWatch.</em></p>
+      <p><em>Este es un correo generado automáticamente por Volcano IA.</em></p>
     `;
 
     const msg = {
