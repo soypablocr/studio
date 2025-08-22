@@ -39,7 +39,9 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                 setIsLoading(false);
             }
         }
-        fetchNews();
+        if (volcanoName) {
+            fetchNews();
+        }
     }, [volcanoName]);
 
     return (
@@ -94,9 +96,27 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
 export default function VolcanoDetailPage() {
   const { volcanoes } = useVolcanoes();
   const params = useParams();
-  const volcanoId = params.volcanoId;
+  const volcanoId = params.volcanoId as string;
+  const [volcano, setVolcano] = useState<Volcano | undefined | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const volcano = volcanoes.find((v) => v.id === volcanoId);
+  useEffect(() => {
+    if (volcanoes.length > 0) {
+      const foundVolcano = volcanoes.find((v) => v.id === volcanoId);
+      setVolcano(foundVolcano);
+      setIsLoading(false);
+    }
+  }, [volcanoes, volcanoId]);
+
+  if (isLoading) {
+    return (
+      <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+        <div className="flex items-center justify-center h-full">
+            <Loader2 className="w-8 h-8 animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   if (!volcano) {
     notFound();
