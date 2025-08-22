@@ -169,7 +169,7 @@ export default function VolcanoDetailPage() {
                 <Card>
                     <CardHeader>
                     <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                    <CardDescription>Últimas 24 horas (datos de ejemplo)</CardDescription>
+                    <CardDescription>Últimas 24 horas</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <ActivityChart />

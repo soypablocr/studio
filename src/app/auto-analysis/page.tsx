@@ -277,7 +277,7 @@ export default function AutoAnalysisPage() {
             <Card>
                 <CardHeader>
                 <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                <CardDescription>Últimas 24 horas (datos de ejemplo)</CardDescription>
+                <CardDescription>Últimas 24 horas</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <ActivityChart />
