@@ -40,15 +40,15 @@ const prompt = ai.definePrompt({
     name: 'getVolcanoNewsPrompt',
     input: {schema: GetVolcanoNewsInputSchema},
     output: {schema: GetVolcanoNewsOutputSchema},
-    prompt: `You are a news aggregator AI. Your task is to find and summarize the top 3 most recent and relevant news articles about the volcano: {{{volcanoName}}}.
+    prompt: `You are a news aggregator AI. Your task is to find and summarize the top 3 most recent and relevant news articles about the volcano: {{{volcanoName}}}. The response must be in Spanish.
 
     Generate realistic but fictional news articles. The articles should reflect plausible events for a volcano, such as increased seismic activity, new gas emissions, tourist warnings, or minor eruptive events. The dates should be from the last year, and can include plausible future dates up to the end of 2025.
 
     For each article, provide:
-    1.  A realistic title/headline.
-    2.  A plausible news source (e.g., a major international news agency, a national geological survey, or a local newspaper).
-    3.  A concise summary of the article's content.
-    4.  A fake, but realistic-looking, URL.
+    1.  A realistic title/headline in Spanish.
+    2.  A plausible Spanish-language news source (e.g., a major news agency from a Spanish-speaking country, a national geological survey, or a local newspaper).
+    3.  A concise summary of the article's content in Spanish.
+    4.  A fake, but realistic-looking, Spanish-language URL. The URL should look functional and relevant.
     5.  A date within the last year or up to the end of 2025.
 
     Return the information in the specified JSON format.
