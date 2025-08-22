@@ -18,7 +18,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
     "Advertencia": "destructive"
   } as const;
 
-  const isYoutubeVideo = imageUrl.includes('youtube.com') || imageUrl.includes('youtu.be');
+  const isYoutubeVideo = type === 'video' && (imageUrl.includes('youtube.com') || imageUrl.includes('youtu.be'));
 
   const getYoutubeEmbedUrl = (url: string) => {
     let videoId;
@@ -49,7 +49,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
               className="object-cover"
               data-ai-hint={aiHint}
           />
-        ) : (embedUrl ? (
+        ) : (isYoutubeVideo && embedUrl ? (
           <iframe
             src={embedUrl}
             title={name}
