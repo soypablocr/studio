@@ -241,7 +241,7 @@ export default function AvalancheWatchPage() {
           </div>
         </CardHeader>
         <CardContent>
-           <Progress value={progress} className="w-full mb-4 h-2" />
+           <Progress value={progress} className="w-full mb-4" showPercentage={true}/>
           {error && (
                 <Alert variant="destructive" className="my-4">
                     <AlertTriangle className="w-4 h-4" />
