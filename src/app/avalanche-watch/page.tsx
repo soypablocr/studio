@@ -27,7 +27,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
-const ANALYSIS_INTERVAL = 300000; // 5 minutes
+const ANALYSIS_INTERVAL = 30000; // 30 seconds
 
 export default function AvalancheWatchPage() {
     const { volcanoes } = useVolcanoes();
@@ -227,7 +227,7 @@ export default function AvalancheWatchPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático de riesgo de avalancha cada {ANALYSIS_INTERVAL / 60000} minutos.
+                Análisis automático de riesgo de avalancha cada 30 segundos.
               </CardDescription>
             </div>
             {currentCamera && (
