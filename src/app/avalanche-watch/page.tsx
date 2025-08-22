@@ -27,7 +27,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
-const ANALYSIS_INTERVAL = 35000; // 35 seconds
+const ANALYSIS_INTERVAL = 120000; // 2 minutes
 
 export default function AvalancheWatchPage() {
     const { volcanoes } = useVolcanoes();
