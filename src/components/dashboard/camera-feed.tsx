@@ -1,26 +1,17 @@
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Video } from "lucide-react";
+import { Video, PlayCircle } from "lucide-react";
 
 interface CameraFeedProps {
   name: string;
   status: "En línea" | "Fuera de línea" | "Advertencia";
-  imageUrl: string;
+  imageUrl: string; // Can be an image URL or a YouTube video URL
   aiHint: string;
   type: 'image' | 'video';
 }
 
-export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedProps) {
-  const statusVariant = {
-    "En línea": "secondary",
-    "Fuera de línea": "outline",
-    "Advertencia": "destructive"
-  } as const;
-
-  const isYoutubeVideo = type === 'video' && (imageUrl.includes('youtube.com') || imageUrl.includes('youtu.be'));
-
-  const getYoutubeEmbedUrl = (url: string) => {
+const getYoutubeEmbedUrl = (url: string, autoplay = true) => {
     let videoId;
     try {
       const urlObj = new URL(url);
@@ -33,14 +24,46 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
         console.error("Invalid URL:", error);
         return null;
     }
-    return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1` : null;
-  }
+    if (!videoId) return null;
+    const params = new URLSearchParams();
+    if (autoplay) {
+        params.set('autoplay', '1');
+        params.set('mute', '1');
+    }
+    return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+}
 
+const getYoutubeThumbnailUrl = (url: string) => {
+    let videoId;
+    try {
+        const urlObj = new URL(url);
+        if (urlObj.hostname === 'youtu.be') {
+            videoId = urlObj.pathname.slice(1);
+        } else if (urlObj.hostname.includes('youtube.com')) {
+            videoId = urlObj.searchParams.get('v');
+        }
+    } catch (e) {
+        console.error("Invalid YouTube URL:", e);
+        return null;
+    }
+    return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
+};
+
+
+export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedProps) {
+  const statusVariant = {
+    "En línea": "secondary",
+    "Fuera de línea": "outline",
+    "Advertencia": "destructive"
+  } as const;
+
+  const isYoutubeVideo = type === 'video' && (imageUrl.includes('youtube.com') || imageUrl.includes('youtu.be'));
   const embedUrl = isYoutubeVideo ? getYoutubeEmbedUrl(imageUrl) : null;
+  const thumbnailUrl = isYoutubeVideo ? getYoutubeThumbnailUrl(imageUrl) : null;
 
 
   return (
-    <div className="relative aspect-video bg-muted">
+    <div className="relative w-full h-full aspect-video bg-muted">
         {type === 'image' ? (
           <Image
               src={imageUrl}
@@ -50,7 +73,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
               data-ai-hint={aiHint}
           />
         ) : (isYoutubeVideo && embedUrl ? (
-          <iframe
+           <iframe
             src={embedUrl}
             title={name}
             frameBorder="0"

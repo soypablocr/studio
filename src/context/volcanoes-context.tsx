@@ -183,7 +183,9 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
                 volcanoName: volcano.name,
                 activityState: result.volcanicState,
                 mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
-                videoLink: camera.url
+                videoLink: camera.url,
+                explanation: result.explanation,
+                emergencyNumbers: volcano.emergencyNumbers
             });
             toast({
                 title: "Alerta de Actividad Enviada",
@@ -291,7 +293,9 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (volcanoes.length > 0) {
       const intervalId = setInterval(() => {
-        setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+        if (isMounted.current) {
+            setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+        }
       }, VOLCANIC_ACTIVITY_INTERVAL);
       return () => clearInterval(intervalId);
     }
@@ -302,14 +306,16 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       if (volcanoes.length > 0) {
           performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
       }
-  }, [currentVolcanoActivityIndex, volcanoes, performVolcanicActivityAnalysis]);
+  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
 
 
   // Timer for Avalanche Risk Analysis
   useEffect(() => {
     if (volcanoes.length > 0) {
       const intervalId = setInterval(() => {
-        setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+        if(isMounted.current) {
+            setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+        }
       }, AVALANCHE_RISK_INTERVAL);
       return () => clearInterval(intervalId);
     }
@@ -320,7 +326,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     if (volcanoes.length > 0) {
         performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
     }
-  }, [currentAvalancheVolcanoIndex, volcanoes, performAvalancheRiskAnalysis]);
+  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
 
 
   return (
