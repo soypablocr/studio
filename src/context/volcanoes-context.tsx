@@ -151,14 +151,34 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     isMounted.current = true;
-    const storedEmails = localStorage.getItem("notification_emails");
-    if (storedEmails) {
+    
+    // Function to load emails from localStorage
+    const loadEmails = () => {
+      const storedEmails = localStorage.getItem("notification_emails");
+      if (storedEmails) {
         setEmails(JSON.parse(storedEmails));
-    } else {
+      } else {
         setEmails(["pablo.arce@outlook.com"]);
-    }
-    return () => { isMounted.current = false; };
+      }
+    };
+
+    loadEmails();
+    
+    // Listen for storage changes to update emails across tabs
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === "notification_emails") {
+        loadEmails();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => { 
+      isMounted.current = false; 
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
+
 
   const getYoutubeThumbnailUrl = (url: string) => {
     let videoId;
@@ -258,7 +278,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         }
         console.error(e);
     }
-  }, [volcanoes, handleVolcanicActivityAlert]);
+  }, [volcanoes, emails, handleVolcanicActivityAlert]);
 
   const performAvalancheRiskAnalysis = useCallback(async (volcanoIndex: number) => {
       if (!isMounted.current || volcanoes.length === 0) return;
@@ -287,12 +307,13 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
           }
           console.error(e);
       }
-  }, [volcanoes, handleAvalancheRiskAlert]);
+  }, [volcanoes, emails, handleAvalancheRiskAlert]);
 
 
   // Timer for Volcanic Activity Analysis
   useEffect(() => {
     if (volcanoes.length > 0) {
+      performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
       const intervalId = setInterval(() => {
         if (isMounted.current) {
             setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
@@ -300,19 +321,13 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }, VOLCANIC_ACTIVITY_INTERVAL);
       return () => clearInterval(intervalId);
     }
-  }, [volcanoes.length]);
-  
-  // Effect to run analysis when index changes
-  useEffect(() => {
-      if (volcanoes.length > 0) {
-          performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
-      }
-  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
+  }, [volcanoes.length, currentVolcanoActivityIndex]);
 
 
   // Timer for Avalanche Risk Analysis
   useEffect(() => {
     if (volcanoes.length > 0) {
+      performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
       const intervalId = setInterval(() => {
         if(isMounted.current) {
             setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
@@ -320,14 +335,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }, AVALANCHE_RISK_INTERVAL);
       return () => clearInterval(intervalId);
     }
-  }, [volcanoes.length]);
-
-  // Effect to run analysis when index changes
-  useEffect(() => {
-    if (volcanoes.length > 0) {
-        performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
-    }
-  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
+  }, [volcanoes.length, currentAvalancheVolcanoIndex]);
 
 
   return (

@@ -44,10 +44,10 @@ const sendActivityAlertFlow = ai.defineFlow(
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 
     if (!apiKey) {
-      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada.');
+      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada. Asegúrate de tener un archivo .env.local con la clave.');
     }
     if (!fromEmail) {
-        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada.');
+        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada. Asegúrate de que sea un correo verificado en SendGrid.');
     }
     if (input.emails.length === 0) {
         return { message: "No hay correos para enviar la alerta." };
