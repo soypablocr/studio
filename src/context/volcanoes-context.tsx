@@ -15,6 +15,7 @@ export type Camera = {
   url: string;
   status: "En línea" | "Fuera de línea" | "Advertencia";
   type: 'image' | 'video';
+  previewImageUrl?: string;
 };
 
 export type Volcano = {
@@ -249,7 +250,9 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
 
         if (isMounted.current) {
             setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { result, timestamp: Date.now() } }));
-            await handleVolcanicActivityAlert(volcano, camera, result);
+            if (result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') {
+                await handleVolcanicActivityAlert(volcano, camera, result);
+            }
         }
     } catch (e: any) {
         if (isMounted.current) {
@@ -306,7 +309,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       if (volcanoes.length > 0) {
           performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
       }
-  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
+  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis]);
 
 
   // Timer for Avalanche Risk Analysis
@@ -326,7 +329,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     if (volcanoes.length > 0) {
         performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
     }
-  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
+  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis]);
 
 
   return (

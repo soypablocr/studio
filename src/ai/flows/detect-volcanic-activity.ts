@@ -43,17 +43,19 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
     historicalContext: z.string()
   })},
   output: {schema: DetectVolcanicActivityOutputSchema},
-  prompt: `Eres un experto en detección de actividad volcánica. Tu objetivo principal es tener una alta sensibilidad a las señales tempranas de actividad, incluso si eso significa falsas alarmas ocasionales. Analiza la imagen y el contexto histórico para detectar actividad volcánica. Responde siempre en español.
+  prompt: `Eres un experto en detección de actividad volcánica. Tu objetivo principal es tener una alta sensibilidad a las señales tempranas de actividad, pero sin confundir fenómenos meteorológicos con actividad volcánica. Responde siempre en español.
 
     Imagen: {{media url=photo}}
     
     Contexto Histórico: {{{historicalContext}}}
 
-    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. Sé muy sensible a cualquier indicio, por sutil que sea. Por ejemplo, una pequeña fumarola de gas podría ser un precursor. Un ligero resplandor nocturno podría ser brillo de lava.
-
-    Clasifica el estado volcánico como 'normal', 'precursor', 'anomalous_activity', o 'eruption'. Favorece 'precursor' o 'anomalous_activity' si existe la más mínima duda.
+    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. Es crucial que no confundas nubes meteorológicas (cúmulos, estratos, etc.) con plumas de ceniza o vapor. Una pluma volcánica emana directamente del cráter o de una ventilación activa. Las nubes normales suelen tener una distribución y apariencia diferente.
     
-    Explica tu razonamiento en español, justificando por qué elegiste un estado sobre otro.
+    Sé muy sensible a cualquier indicio real, por sutil que sea. Por ejemplo, una pequeña fumarola de gas podría ser un precursor. Un ligero resplandor nocturno podría ser brillo de lava.
+
+    Clasifica el estado volcánico como 'normal', 'precursor', 'anomalous_activity', o 'eruption'. Favorece 'precursor' o 'anomalous_activity' si existe la más mínima duda, pero solo si estás seguro de que no es un fenómeno meteorológico.
+    
+    Explica tu razonamiento en español, justificando por qué elegiste un estado sobre otro. Si la visibilidad es mala debido al clima (niebla, nubes bajas), menciónalo en tu explicación.
 
     Salida en formato JSON:
     {
