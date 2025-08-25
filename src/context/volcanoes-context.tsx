@@ -136,7 +136,7 @@ const initialVolcanoes: Volcano[] = [
     }
 ];
 
-const VOLCANIC_ACTIVITY_INTERVAL = 300000; // 5 minutes
+const VOLCANIC_ACTIVITY_INTERVAL = 60000; // 1 minute
 const AVALANCHE_RISK_INTERVAL = 30000; // 30 seconds
 
 export function VolcanoesProvider({ children }: { children: ReactNode }) {
@@ -250,9 +250,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
 
         if (isMounted.current) {
             setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { result, timestamp: Date.now() } }));
-            if (result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') {
-                await handleVolcanicActivityAlert(volcano, camera, result);
-            }
+            await handleVolcanicActivityAlert(volcano, camera, result);
         }
     } catch (e: any) {
         if (isMounted.current) {
@@ -309,7 +307,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       if (volcanoes.length > 0) {
           performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
       }
-  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis]);
+  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
 
 
   // Timer for Avalanche Risk Analysis
@@ -329,7 +327,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     if (volcanoes.length > 0) {
         performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
     }
-  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis]);
+  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
 
 
   return (

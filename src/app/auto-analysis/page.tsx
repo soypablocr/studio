@@ -24,7 +24,7 @@ import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
 
-const ANALYSIS_INTERVAL = 300000; // 5 minutes
+const ANALYSIS_INTERVAL = 60000; // 1 minute
 
 export default function AutoAnalysisPage() {
     const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex } = useVolcanoes();
@@ -93,7 +93,7 @@ export default function AutoAnalysisPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático ciclando a través de los volcanes cada {ANALYSIS_INTERVAL / 60000} minutos.
+                Análisis automático ciclando a través de los volcanes cada 1 minuto.
               </CardDescription>
             </div>
             {currentCamera && (
