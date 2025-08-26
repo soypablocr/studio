@@ -49,13 +49,13 @@ const detectVolcanicActivityPrompt = ai.definePrompt({
     
     Contexto Histórico: {{{historicalContext}}}
 
-    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. Es crucial que no confundas nubes meteorológicas (cúmulos, estratos, etc.) con plumas de ceniza o vapor. Una pluma volcánica emana directamente del cráter o de una ventilación activa. Las nubes normales suelen tener una distribución y apariencia diferente.
+    Basado en la imagen y el contexto histórico, determina si hay una pluma de ceniza, vapor o gas, brillo de lava o fragmentos balísticos. Es crucial que no confundas nubes meteorológicas (cúmulos, estratos, etc.), neblina o bruma con plumas de ceniza o vapor. Una pluma volcánica emana directamente del cráter o de una ventilación activa en el volcán. Las nubes normales suelen tener una distribución y apariencia diferente, y pueden estar a diferentes altitudes o distancias.
     
-    Sé muy sensible a cualquier indicio real, por sutil que sea. Por ejemplo, una pequeña fumarola de gas podría ser un precursor. Un ligero resplandor nocturno podría ser brillo de lava.
+    Sé muy sensible a cualquier indicio real, por sutil que sea. Sin embargo, si no hay evidencia clara de actividad volcánica emanando del volcán, clasifica el estado como 'normal' y explica por qué las formaciones visibles son probablemente meteorológicas.
 
     Clasifica el estado volcánico como 'normal', 'precursor', 'anomalous_activity', o 'eruption'. Favorece 'precursor' o 'anomalous_activity' si existe la más mínima duda, pero solo si estás seguro de que no es un fenómeno meteorológico.
     
-    Explica tu razonamiento en español, justificando por qué elegiste un estado sobre otro. Si la visibilidad es mala debido al clima (niebla, nubes bajas), menciónalo en tu explicación.
+    Explica tu razonamiento en español, justificando por qué elegiste un estado sobre otro. Si la visibilidad es mala debido al clima (niebla, nubes bajas), menciónalo explícitamente en tu explicación.
 
     Salida en formato JSON:
     {
