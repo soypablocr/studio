@@ -54,7 +54,7 @@ export default function VolcanoesPage() {
                                 key={camera.id}
                                 name={camera.name}
                                 status={camera.status}
-                                imageUrl={camera.url}
+                                url={camera.url}
                                 aiHint={`${volcano.name} volcano`}
                                 type={camera.type}
                            />

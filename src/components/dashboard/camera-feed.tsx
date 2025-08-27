@@ -6,12 +6,13 @@ import { Video, PlayCircle } from "lucide-react";
 interface CameraFeedProps {
   name: string;
   status: "En línea" | "Fuera de línea" | "Advertencia";
-  imageUrl: string; // Can be an image URL or a YouTube video URL
+  url: string; 
   aiHint: string;
   type: 'image' | 'video';
 }
 
 const getYoutubeEmbedUrl = (url: string, autoplay = true) => {
+    if (!url) return null;
     let videoId;
     try {
       const urlObj = new URL(url);
@@ -34,6 +35,7 @@ const getYoutubeEmbedUrl = (url: string, autoplay = true) => {
 }
 
 const getYoutubeThumbnailUrl = (url: string) => {
+    if (!url) return null;
     let videoId;
     try {
         const urlObj = new URL(url);
@@ -50,23 +52,23 @@ const getYoutubeThumbnailUrl = (url: string) => {
 };
 
 
-export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedProps) {
+export function CameraFeed({ name, status, url, aiHint, type }: CameraFeedProps) {
   const statusVariant = {
     "En línea": "secondary",
     "Fuera de línea": "outline",
     "Advertencia": "destructive"
   } as const;
 
-  const isYoutubeVideo = type === 'video' && (imageUrl.includes('youtube.com') || imageUrl.includes('youtu.be'));
-  const embedUrl = isYoutubeVideo ? getYoutubeEmbedUrl(imageUrl) : null;
-  const thumbnailUrl = isYoutubeVideo ? getYoutubeThumbnailUrl(imageUrl) : null;
+  const isYoutubeVideo = type === 'video' && url && (url.includes('youtube.com') || url.includes('youtu.be'));
+  const embedUrl = isYoutubeVideo ? getYoutubeEmbedUrl(url) : null;
+  const thumbnailUrl = isYoutubeVideo ? getYoutubeThumbnailUrl(url) : (type === 'image' ? url : null);
 
 
   return (
     <div className="relative w-full h-full aspect-video bg-muted">
-        {type === 'image' ? (
+        {type === 'image' && thumbnailUrl ? (
           <Image
-              src={imageUrl}
+              src={thumbnailUrl}
               alt={`Cámara en vivo de ${name}`}
               fill
               className="object-cover"
@@ -85,7 +87,7 @@ export function CameraFeed({ name, status, imageUrl, aiHint, type }: CameraFeedP
             <div className="flex items-center justify-center w-full h-full">
                 <div className="text-center text-muted-foreground">
                     <Video className="w-12 h-12 mx-auto mb-2" />
-                    <p>No es una URL de YouTube válida.</p>
+                    <p>Contenido no disponible.</p>
                 </div>
             </div>
         ))}

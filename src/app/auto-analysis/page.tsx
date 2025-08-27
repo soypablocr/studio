@@ -102,7 +102,7 @@ export default function AutoAnalysisPage() {
                     <CameraFeed 
                         name={currentCamera.name}
                         status={currentCamera.status}
-                        videoUrl={currentCamera.url}
+                        url={currentCamera.url}
                         aiHint={`${selectedVolcano.name} volcano`}
                         type={currentCamera.type}
                     />
