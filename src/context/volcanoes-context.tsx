@@ -335,49 +335,53 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   }, [volcanoes, handleAvalancheRiskAlert]);
 
 
-  const analysisQueue = useRef<number[]>([]);
-  const avalancheQueue = useRef<number[]>([]);
-  
-  useEffect(() => {
-    if (volcanoes.length > 0) {
-      analysisQueue.current = Array.from(Array(volcanoes.length).keys());
-      avalancheQueue.current = Array.from(Array(volcanoes.length).keys());
-    }
-  }, [volcanoes.length]);
-  
   useEffect(() => {
     if (volcanoes.length === 0 || volcanicInterval <= 0) return;
   
+    let timeoutId: NodeJS.Timeout;
+    let currentIndex = 0;
+  
     const processVolcanicQueue = async () => {
-      if (analysisQueue.current.length > 0) {
-        const volcanoIndex = analysisQueue.current.shift()!;
-        setCurrentVolcanoActivityIndex(volcanoIndex);
-        await performVolcanicActivityAnalysis(volcanoIndex);
-        analysisQueue.current.push(volcanoIndex); 
+      if (!isMounted.current) return;
+  
+      const volcanoIndex = currentIndex % volcanoes.length;
+      setCurrentVolcanoActivityIndex(volcanoIndex);
+      await performVolcanicActivityAnalysis(volcanoIndex);
+  
+      currentIndex++;
+      if (isMounted.current) {
+        timeoutId = setTimeout(processVolcanicQueue, volcanicInterval);
       }
     };
   
     processVolcanicQueue();
-    const intervalId = setInterval(processVolcanicQueue, volcanicInterval);
-    return () => clearInterval(intervalId);
+  
+    return () => clearTimeout(timeoutId);
   
   }, [volcanoes.length, volcanicInterval, performVolcanicActivityAnalysis]);
   
   useEffect(() => {
     if (volcanoes.length === 0 || avalancheInterval <= 0) return;
   
+    let timeoutId: NodeJS.Timeout;
+    let currentIndex = 0;
+  
     const processAvalancheQueue = async () => {
-      if (avalancheQueue.current.length > 0) {
-        const volcanoIndex = avalancheQueue.current.shift()!;
-        setCurrentAvalancheVolcanoIndex(volcanoIndex);
-        await performAvalancheRiskAnalysis(volcanoIndex);
-        avalancheQueue.current.push(volcanoIndex);
+      if (!isMounted.current) return;
+  
+      const volcanoIndex = currentIndex % volcanoes.length;
+      setCurrentAvalancheVolcanoIndex(volcanoIndex);
+      await performAvalancheRiskAnalysis(volcanoIndex);
+  
+      currentIndex++;
+      if (isMounted.current) {
+        timeoutId = setTimeout(processAvalancheQueue, avalancheInterval);
       }
     };
   
     processAvalancheQueue();
-    const intervalId = setInterval(processAvalancheQueue, avalancheInterval);
-    return () => clearInterval(intervalId);
+  
+    return () => clearTimeout(timeoutId);
   
   }, [volcanoes.length, avalancheInterval, performAvalancheRiskAnalysis]);
 
@@ -396,3 +400,5 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    
