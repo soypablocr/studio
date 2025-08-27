@@ -18,12 +18,16 @@ import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { getVolcanoNews, GetVolcanoNewsOutput } from "@/ai/flows/get-volcano-news";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 function NewsSection({ volcanoName }: { volcanoName: string }) {
     const [news, setNews] = useState<GetVolcanoNewsOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const { language } = useLanguage();
+    const t = translations[language].volcanoDetailPage;
+
 
     useEffect(() => {
         async function fetchNews() {
@@ -33,7 +37,7 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                 const newsData = await getVolcanoNews({ volcanoName });
                 setNews(newsData);
             } catch (err: any) {
-                setError("No se pudieron cargar las noticias. Inténtalo de nuevo más tarde.");
+                setError(t.newsFetchError);
                 console.error("Error fetching news:", err);
             } finally {
                 setIsLoading(false);
@@ -45,16 +49,16 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
             const intervalId = setInterval(fetchNews, 24 * 60 * 60 * 1000); // 24 hours
             return () => clearInterval(intervalId);
         }
-    }, [volcanoName]);
+    }, [volcanoName, t.newsFetchError]);
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Newspaper className="w-6 h-6" />
-                    Noticias Recientes
+                    {t.recentNews}
                 </CardTitle>
-                <CardDescription>Últimas noticias y actualizaciones sobre el {volcanoName}.</CardDescription>
+                <CardDescription>{t.recentNewsDescription.replace('{volcanoName}', volcanoName)}</CardDescription>
             </CardHeader>
             <CardContent>
                 {isLoading && (
@@ -77,16 +81,16 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                                     <h4 className="font-semibold">{article.title}</h4>
                                     <p className="text-sm text-muted-foreground">{article.summary}</p>
                                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-                                        <span>Fuente: {article.source}</span>
+                                        <span>{t.source}: {article.source}</span>
                                         <span>{new Date(article.date).toLocaleDateString()}</span>
                                         <Button variant="link" size="sm" asChild className="p-0 h-auto">
-                                            <a href={article.url} target="_blank" rel="noopener noreferrer">Leer más</a>
+                                            <a href={article.url} target="_blank" rel="noopener noreferrer">{t.readMore}</a>
                                         </Button>
                                     </div>
                                 </div>
                             ))
                         ) : (
-                            <p className="text-sm text-muted-foreground">No se encontraron noticias recientes.</p>
+                            <p className="text-sm text-muted-foreground">{t.noRecentNews}</p>
                         )}
                     </div>
                 )}
@@ -102,6 +106,9 @@ export default function VolcanoDetailPage() {
   const volcanoId = params.volcanoId as string;
   const [volcano, setVolcano] = useState<Volcano | undefined | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { language } = useLanguage();
+  const t = translations[language].volcanoDetailPage;
+
 
   useEffect(() => {
     if (volcanoes.length > 0) {
@@ -141,27 +148,27 @@ export default function VolcanoDetailPage() {
       
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <StatCard
-                title="Nivel Sísmico"
-                value="Bajo"
-                description="Última hora"
+                title={t.seismicLevel}
+                value={t.seismicLevelValue}
+                description={t.seismicLevelDescription}
                 icon={Waves}
             />
             <StatCard
-                title="Emisión de SO₂"
-                value="250 t/día"
-                description="Promedio diario"
+                title={t.so2Emission}
+                value={t.so2EmissionValue}
+                description={t.so2EmissionDescription}
                 icon={Wind}
             />
             <StatCard
-                title="Deformación"
-                value="+0.5 cm"
-                description="Últimas 24h"
+                title={t.deformation}
+                value={t.deformationValue}
+                description={t.deformationDescription}
                 icon={Activity}
             />
             <StatCard
-                title="Anomalía Térmica"
-                value="Leve"
-                description="Detectada en cráter"
+                title={t.thermalAnomaly}
+                value={t.thermalAnomalyValue}
+                description={t.thermalAnomalyDescription}
                 icon={Thermometer}
                 iconColorClass="text-accent"
             />
@@ -171,8 +178,8 @@ export default function VolcanoDetailPage() {
             <div className="xl:col-span-2">
                 <Card>
                     <CardHeader>
-                    <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                    <CardDescription>Últimas 24 horas</CardDescription>
+                    <CardTitle>{t.volcanicActivityTrend}</CardTitle>
+                    <CardDescription>{t.last24hours}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <ActivityChart />
@@ -182,8 +189,8 @@ export default function VolcanoDetailPage() {
              <div className="space-y-4">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Contexto Histórico</CardTitle>
-                        <CardDescription>Información relevante sobre el comportamiento.</CardDescription>
+                        <CardTitle>{t.historicalContext}</CardTitle>
+                        <CardDescription>{t.historicalContextDescription}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm text-muted-foreground">{volcano.historicalContext}</p>
@@ -196,8 +203,8 @@ export default function VolcanoDetailPage() {
 
         <Card>
             <CardHeader>
-                <CardTitle>Cámaras en Vivo</CardTitle>
-                <CardDescription>Monitoreo en tiempo real del volcán.</CardDescription>
+                <CardTitle>{t.liveCameras}</CardTitle>
+                <CardDescription>{t.liveCamerasDescription}</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-1 lg:grid-cols-2">
                 {volcano.cameras.map(camera => (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
@@ -9,6 +10,8 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 const chartData = [
   { time: "12 AM", tremors: 5, so2: 300 },
@@ -21,18 +24,22 @@ const chartData = [
   { time: "9 PM", tremors: 18, so2: 750 },
 ];
 
-const chartConfig = {
-  tremors: {
-    label: "Temblores Sísmicos",
-    color: "hsl(var(--chart-1))",
-  },
-  so2: {
-    label: "SO₂ (t/día)",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig;
 
 export function ActivityChart() {
+  const { language } = useLanguage();
+  const t = translations[language].components.activityChart;
+  
+  const chartConfig = {
+    tremors: {
+      label: t.tremors,
+      color: "hsl(var(--chart-1))",
+    },
+    so2: {
+      label: t.so2,
+      color: "hsl(var(--chart-2))",
+    },
+  } satisfies ChartConfig;
+
   return (
     <ChartContainer config={chartConfig} className="h-[350px] w-full">
       <BarChart accessibilityLayer data={chartData}>

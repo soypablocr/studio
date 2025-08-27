@@ -17,10 +17,15 @@ import { Button } from "@/components/ui/button";
 import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 export default function VolcanoesPage() {
     const { volcanoes } = useVolcanoes();
     const router = useRouter();
+    const { language } = useLanguage();
+    const t = translations[language].volcanoesPage;
+
 
     const openEarth = (volcano: Volcano) => {
         const url = volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`;
@@ -32,15 +37,15 @@ export default function VolcanoesPage() {
       <div className="flex items-center justify-between space-y-2">
         <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Cámaras de Volcanes
+            {t.title}
             </h1>
         </div>
       </div>
 
       <Card>
           <CardHeader>
-              <CardTitle>Cámaras en Vivo</CardTitle>
-              <CardDescription>Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis Auto".</CardDescription>
+              <CardTitle>{t.liveCameras}</CardTitle>
+              <CardDescription>{t.description}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {volcanoes.map(volcano => (
@@ -69,14 +74,14 @@ export default function VolcanoesPage() {
                             className="mr-2"
                         >
                             <MapPin className="w-4 h-4" />
-                            <span className="sr-only">Ver en mapa</span>
+                            <span className="sr-only">{t.viewOnMap}</span>
                         </Button>
                         <Button
                             variant="outline"
                             onClick={() => router.push(`/volcano/${volcano.id}`)}
                         >
                             <LineChart className="w-4 h-4 mr-2" />
-                            Ver Panel
+                            {t.viewPanel}
                         </Button>
                    </CardFooter>
                 </Card>

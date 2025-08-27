@@ -1,9 +1,12 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wand2 } from "lucide-react";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 interface SummaryCardProps {
     summary: string | null;
@@ -11,12 +14,15 @@ interface SummaryCardProps {
 }
 
 export function SummaryCard({ summary, isLoading }: SummaryCardProps) {
+    const { language } = useLanguage();
+    const t = translations[language].components.summaryCard;
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-            <CardTitle>Resumen de IA</CardTitle>
-            <CardDescription>Resumen generado del estado volcánico actual.</CardDescription>
+            <CardTitle>{t.title}</CardTitle>
+            <CardDescription>{t.description}</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
@@ -28,7 +34,7 @@ export function SummaryCard({ summary, isLoading }: SummaryCardProps) {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {summary || "El resumen del análisis de la IA aparecerá aquí."}
+            {summary || t.noSummary}
           </p>
         )}
       </CardContent>

@@ -14,6 +14,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 
 export default function SettingsPage() {
@@ -21,6 +23,9 @@ export default function SettingsPage() {
   const [emails, setEmails] = useState<string[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const { toast } = useToast();
+  const { language } = useLanguage();
+  const t = translations[language].settings;
+
 
   const [volcanicActivityInterval, setVolcanicActivityInterval] = useState<number>(60);
   const [avalancheRiskInterval, setAvalancheRiskInterval] = useState<number>(30);
@@ -28,12 +33,10 @@ export default function SettingsPage() {
 
 
   useEffect(() => {
-    // Load settings from localStorage on component mount
     const storedEmails = localStorage.getItem("notification_emails");
     if (storedEmails) {
       setEmails(JSON.parse(storedEmails));
     } else {
-      // Set default email if none are stored
       setEmails(["pablo.arce@outlook.com"]);
     }
 
@@ -53,7 +56,6 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    // Save emails to localStorage whenever they change
     if (emails.length > 0) {
       localStorage.setItem("notification_emails", JSON.stringify(emails));
     } else {
@@ -67,8 +69,7 @@ export default function SettingsPage() {
 
 
   const handleIntervalChange = (setter: React.Dispatch<React.SetStateAction<number>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10);
-    setter(isNaN(value) ? 0 : value);
+    setter(e.target.value === '' ? 0 : parseInt(e.target.value, 10));
   };
 
 
@@ -77,8 +78,8 @@ export default function SettingsPage() {
     setVolcanicActivityInterval(intervalToSave);
     localStorage.setItem("volcanic_activity_interval", JSON.stringify(intervalToSave));
     toast({
-        title: "Intervalo Guardado",
-        description: `El intervalo de actividad volcánica se ha establecido en ${intervalToSave} segundos.`,
+        title: t.analysisIntervals.intervalSavedToast.title,
+        description: t.analysisIntervals.intervalSavedToast.volcanicDescription.replace('{interval}', intervalToSave.toString()),
     });
   };
   
@@ -87,8 +88,8 @@ export default function SettingsPage() {
     setAvalancheRiskInterval(intervalToSave);
     localStorage.setItem("avalanche_risk_interval", JSON.stringify(intervalToSave));
     toast({
-        title: "Intervalo Guardado",
-        description: `El intervalo de riesgo de avalancha se ha establecido en ${intervalToSave} segundos.`,
+        title: t.analysisIntervals.intervalSavedToast.title,
+        description: t.analysisIntervals.intervalSavedToast.avalancheDescription.replace('{interval}', intervalToSave.toString()),
     });
   };
 
@@ -99,8 +100,8 @@ export default function SettingsPage() {
       setNewEmail("");
     } else {
         toast({
-            title: "Correo Inválido",
-            description: "Por favor, introduce una dirección de correo válida y que no esté ya en la lista.",
+            title: t.notifications.invalidEmailToast.title,
+            description: t.notifications.invalidEmailToast.description,
             variant: "destructive"
         })
     }
@@ -116,21 +117,21 @@ export default function SettingsPage() {
     try {
         if (emails.length === 0) {
             toast({
-                title: "No hay correos",
-                description: "Añade al menos una dirección de correo para enviar una alerta.",
+                title: t.notifications.noEmailsToast.title,
+                description: t.notifications.noEmailsToast.description,
                 variant: "destructive"
             });
             return;
         }
         const result = await sendTestAlert({ emails: emails });
         toast({
-            title: "Alerta de Prueba Enviada",
+            title: t.notifications.testAlertSentToast.title,
             description: result.message,
         });
     } catch (error: any) {
         toast({
-            title: "Error",
-            description: error.message || "No se pudo enviar el correo de prueba.",
+            title: t.notifications.testAlertErrorToast.title,
+            description: error.message || t.notifications.testAlertErrorToast.description,
             variant: "destructive"
         });
     } finally {
@@ -141,51 +142,51 @@ export default function SettingsPage() {
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Configuración</h1>
-        <p className="text-muted-foreground">Gestiona las configuraciones de alerta y las preferencias del sistema.</p>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">{t.title}</h1>
+        <p className="text-muted-foreground">{t.description}</p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-2">
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle>Preferencias de Notificación</CardTitle>
-            <CardDescription>Establece cómo recibes las alertas críticas.</CardDescription>
+            <CardTitle>{t.notifications.title}</CardTitle>
+            <CardDescription>{t.notifications.description}</CardDescription>
           </CardHeader>
           <CardContent className="flex-grow space-y-6">
              <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
-                    <Label htmlFor="suspend-notifications" className="font-semibold">Suspender Notificaciones</Label>
+                    <Label htmlFor="suspend-notifications" className="font-semibold">{t.notifications.suspendTitle}</Label>
                     <p className="text-sm text-muted-foreground">
-                        {notificationsSuspended ? "Las notificaciones automáticas están pausadas." : "Las notificaciones automáticas están activas."}
+                        {notificationsSuspended ? t.notifications.suspendDescriptionPaused : t.notifications.suspendDescriptionActive}
                     </p>
                 </div>
                 <Switch
                     id="suspend-notifications"
                     checked={notificationsSuspended}
                     onCheckedChange={setNotificationsSuspended}
-                    aria-label="Suspender notificaciones"
+                    aria-label="Suspend notifications"
                 />
             </div>
 
             <Separator />
 
             <div className="space-y-2">
-              <Label htmlFor="email">Añadir Dirección de Correo</Label>
+              <Label htmlFor="email">{t.notifications.addEmailLabel}</Label>
                <div className="flex gap-2">
                 <Input id="email" type="email" placeholder="nuevo@correo.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} 
                     onKeyDown={(e) => e.key === 'Enter' && handleAddEmail()}
                 />
-                <Button onClick={handleAddEmail}>Añadir Correo</Button>
+                <Button onClick={handleAddEmail}>{t.notifications.addEmailButton}</Button>
                </div>
             </div>
             <div className="space-y-2">
-              <Label>Lista de Correos Registrados</Label>
+              <Label>{t.notifications.registeredEmailsLabel}</Label>
               <Card className="overflow-hidden">
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Correo Electrónico</TableHead>
-                            <TableHead className="text-right">Acción</TableHead>
+                            <TableHead>{t.notifications.emailTableHeader}</TableHead>
+                            <TableHead className="text-right">{t.notifications.actionTableHeader}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -204,7 +205,7 @@ export default function SettingsPage() {
                         ) : (
                             <TableRow>
                                 <TableCell colSpan={2} className="text-center text-muted-foreground">
-                                    No hay correos registrados.
+                                    {t.notifications.noEmails}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -216,7 +217,7 @@ export default function SettingsPage() {
           <CardFooter className="mt-auto">
             <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest || notificationsSuspended}>
               {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              Enviar Alerta de Prueba
+              {t.notifications.sendTestAlertButton}
             </Button>
           </CardFooter>
         </Card>
@@ -224,22 +225,22 @@ export default function SettingsPage() {
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Intervalos de Análisis</CardTitle>
-                    <CardDescription>Define la frecuencia con la que el sistema busca nueva actividad.</CardDescription>
+                    <CardTitle>{t.analysisIntervals.title}</CardTitle>
+                    <CardDescription>{t.analysisIntervals.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="volcanic-interval">Intervalo de Actividad Volcánica (segundos)</Label>
+                        <Label htmlFor="volcanic-interval">{t.analysisIntervals.volcanicIntervalLabel}</Label>
                         <div className="flex gap-2">
                             <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={handleIntervalChange(setVolcanicActivityInterval)} />
-                            <Button onClick={handleSaveVolcanicInterval}>Guardar</Button>
+                            <Button onClick={handleSaveVolcanicInterval}>{t.analysisIntervals.saveButton}</Button>
                         </div>
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="avalanche-interval">Intervalo de Riesgo de Avalancha (segundos)</Label>
+                        <Label htmlFor="avalanche-interval">{t.analysisIntervals.avalancheIntervalLabel}</Label>
                          <div className="flex gap-2">
                             <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={handleIntervalChange(setAvalancheRiskInterval)} />
-                            <Button onClick={handleSaveAvalancheInterval}>Guardar</Button>
+                            <Button onClick={handleSaveAvalancheInterval}>{t.analysisIntervals.saveButton}</Button>
                         </div>
                     </div>
                 </CardContent>
@@ -247,8 +248,8 @@ export default function SettingsPage() {
 
              <Card>
                 <CardHeader>
-                    <CardTitle>Idioma</CardTitle>
-                    <CardDescription>Selecciona el idioma de la aplicación.</CardDescription>
+                    <CardTitle>{t.language.title}</CardTitle>
+                    <CardDescription>{t.language.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <LanguageToggle />
@@ -257,12 +258,12 @@ export default function SettingsPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Apariencia</CardTitle>
-                    <CardDescription>Personaliza la apariencia de la aplicación.</CardDescription>
+                    <CardTitle>{t.appearance.title}</CardTitle>
+                    <CardDescription>{t.appearance.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="theme-toggle">Modo Claro / Oscuro</Label>
+                        <Label htmlFor="theme-toggle">{t.appearance.themeLabel}</Label>
                         <ThemeToggle />
                     </div>
                 </CardContent>

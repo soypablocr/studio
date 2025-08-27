@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getImageDataUri } from "@/app/actions";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 export default function AnalysisPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -22,6 +24,8 @@ export default function AnalysisPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
   const [analysisType, setAnalysisType] = useState<'url' | 'upload'>('url');
+  const { language } = useLanguage();
+  const t = translations[language].analysis;
 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,50 +72,45 @@ export default function AnalysisPage() {
             historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
         });
       } else {
-        throw new Error("No image provided for analysis.");
+        throw new Error(t.error.noImage);
       }
 
       setResult(analysisResult);
     } catch (e: any) {
-      setError(e.message || "Ocurrió un error durante el análisis. Por favor, inténtalo de nuevo.");
+      setError(e.message || t.error.analysisError);
       console.error(e);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const volcanicStateTranslations: { [key: string]: string } = {
-    normal: 'Normal',
-    precursor: 'Precursor',
-    anomalous_activity: 'Actividad Anómala',
-    eruption: 'Erupción'
-  };
+  const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates;
 
   return (
     <div className="container mx-auto p-4 md:p-8">
       <div className="mb-8 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Análisis Manual</h1>
-        <p className="text-muted-foreground">Sube una imagen o proporciona una URL para detectar actividad volcánica.</p>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">{t.title}</h1>
+        <p className="text-muted-foreground">{t.description}</p>
       </div>
 
       <div className="grid gap-8 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Fuente de la Imagen</CardTitle>
-             <CardDescription>Sube una imagen o introduce la URL de una imagen pública.</CardDescription>
+            <CardTitle>{t.imageSourceCard.title}</CardTitle>
+             <CardDescription>{t.imageSourceCard.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
              <Tabs defaultValue="url" className="w-full" onValueChange={(value) => setAnalysisType(value as 'url' | 'upload')}>
                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="url">URL</TabsTrigger>
-                    <TabsTrigger value="upload">Subir</TabsTrigger>
+                    <TabsTrigger value="url">{t.imageSourceCard.urlTab}</TabsTrigger>
+                    <TabsTrigger value="upload">{t.imageSourceCard.uploadTab}</TabsTrigger>
                 </TabsList>
                 <TabsContent value="url" className="mt-4 space-y-2">
-                    <Label htmlFor="imageUrl">URL de la Imagen</Label>
+                    <Label htmlFor="imageUrl">{t.imageSourceCard.imageUrlLabel}</Label>
                     <Input id="imageUrl" type="text" placeholder="https://..." value={imageUrl} onChange={handleImageUrlChange} />
                 </TabsContent>
                 <TabsContent value="upload" className="mt-4 space-y-2">
-                    <Label htmlFor="fileUpload">Subir Archivo</Label>
+                    <Label htmlFor="fileUpload">{t.imageSourceCard.fileUploadLabel}</Label>
                     <Input id="fileUpload" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} className="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20" />
                 </TabsContent>
             </Tabs>
@@ -120,7 +119,7 @@ export default function AnalysisPage() {
               {previewUrl ? (
                 <Image src={previewUrl} alt="Vista previa de la imagen" width={500} height={281} className="object-contain w-full h-full" />
               ) : (
-                <p className="text-muted-foreground">La vista previa de la imagen aparecerá aquí</p>
+                <p className="text-muted-foreground">{t.imageSourceCard.preview}</p>
               )}
             </div>
 
@@ -128,10 +127,10 @@ export default function AnalysisPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Analizando...
+                  {t.imageSourceCard.analyzingButton}
                 </>
               ) : (
-                "Ejecutar Análisis"
+                t.imageSourceCard.runAnalysisButton
               )}
             </Button>
           </CardContent>
@@ -139,20 +138,20 @@ export default function AnalysisPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Resultados del Análisis</CardTitle>
-            <CardDescription>Detección y clasificación impulsada por IA.</CardDescription>
+            <CardTitle>{t.resultsCard.title}</CardTitle>
+            <CardDescription>{t.resultsCard.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {error && (
               <Alert variant="destructive">
                 <AlertTriangle className="w-4 h-4" />
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{t.resultsCard.errorTitle}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             {!result && !isLoading && !error && (
               <div className="py-16 text-center text-muted-foreground">
-                <p>Los resultados se mostrarán aquí después del análisis.</p>
+                <p>{t.resultsCard.noResults}</p>
               </div>
             )}
             {isLoading && (
@@ -163,25 +162,25 @@ export default function AnalysisPage() {
             {result && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="mb-2 font-semibold">Características Detectadas</h3>
+                  <h3 className="mb-2 font-semibold">{t.resultsCard.detectedFeatures}</h3>
                   <div className="flex flex-wrap gap-2">
-                    {result.ashPlume && <Badge variant="destructive">Pluma de Ceniza</Badge>}
-                    {result.steamGas && <Badge>Vapor/Gas</Badge>}
-                    {result.lavaGlow && <Badge variant="destructive">Brillo de Lava</Badge>}
-                    {result.ballisticFragment && <Badge variant="destructive">Fragmento Balístico</Badge>}
+                    {result.ashPlume && <Badge variant="destructive">{t.resultsCard.ashPlume}</Badge>}
+                    {result.steamGas && <Badge>{t.resultsCard.steamGas}</Badge>}
+                    {result.lavaGlow && <Badge variant="destructive">{t.resultsCard.lavaGlow}</Badge>}
+                    {result.ballisticFragment && <Badge variant="destructive">{t.resultsCard.ballisticFragment}</Badge>}
                     {!result.ashPlume && !result.steamGas && !result.lavaGlow && !result.ballisticFragment && (
-                      <Badge variant="secondary">Sin características significativas</Badge>
+                      <Badge variant="secondary">{t.resultsCard.noSignificantFeatures}</Badge>
                     )}
                   </div>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-semibold">Estado Volcánico</h3>
+                  <h3 className="mb-2 font-semibold">{t.resultsCard.volcanicState}</h3>
                   <Badge className="text-base capitalize" variant={result.volcanicState === 'normal' ? 'secondary' : 'destructive'}>
                     {volcanicStateTranslations[result.volcanicState] || result.volcanicState}
                   </Badge>
                 </div>
                 <div>
-                  <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
+                  <h3 className="mb-2 font-semibold">{t.resultsCard.aiExplanation}</h3>
                   <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{result.explanation}</p>
                 </div>
               </div>

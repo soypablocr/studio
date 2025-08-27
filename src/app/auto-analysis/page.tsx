@@ -23,12 +23,16 @@ import { SummaryCard } from "@/components/dashboard/summary-card";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 export default function AutoAnalysisPage() {
     const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval } = useVolcanoes();
     const [progress, setProgress] = useState(0);
     const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
     const isMounted = useRef(true);
+    const { language } = useLanguage();
+    const t = translations[language].autoAnalysis;
 
     const selectedVolcano = volcanoes[currentVolcanoActivityIndex];
     const analysisResult = selectedVolcano ? volcanicActivityResults[selectedVolcano.id] : null;
@@ -84,7 +88,7 @@ export default function AutoAnalysisPage() {
       <div className="flex items-center justify-between space-y-2">
         <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Panel de Análisis Automático
+            {t.title}
             </h1>
         </div>
       </div>
@@ -92,9 +96,9 @@ export default function AutoAnalysisPage() {
         <CardHeader>
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
+              <CardTitle>{t.analysisOf} {selectedVolcano?.name || t.loading}</CardTitle>
               <CardDescription>
-                Análisis automático ciclando a través de los volcanes cada {volcanicInterval / 1000} segundos.
+                {t.description.replace('{interval}', (volcanicInterval / 1000).toString())}
               </CardDescription>
             </div>
             {currentCamera && (
@@ -115,33 +119,33 @@ export default function AutoAnalysisPage() {
           {error && (
                 <Alert variant="destructive" className="my-4">
                     <AlertTriangle className="w-4 h-4" />
-                    <AlertTitle>Error de Análisis</AlertTitle>
+                    <AlertTitle>{t.errorTitle}</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <StatCard
-                    title="Nivel de Alerta"
-                    value={!isLoading && analysisResult?.result ? volcanicStateTranslations[analysisResult.result.volcanicState] : "Cargando..."}
-                    description="Basado en el análisis de IA"
+                    title={t.alertLevel}
+                    value={!isLoading && analysisResult?.result ? volcanicStateTranslations[analysisResult.result.volcanicState] : t.loading}
+                    description={t.alertLevelDescription}
                     icon={AlertTriangle}
                     iconColorClass="text-primary"
                 />
                 <StatCard
-                    title="Pluma de Ceniza"
-                    value={isLoading ? "..." : (analysisResult?.result?.ashPlume ? "Detectada" : "No Detectada")}
+                    title={t.ashPlume}
+                    value={isLoading ? "..." : (analysisResult?.result?.ashPlume ? t.ashPlumeDetected : t.ashPlumeNotDetected)}
                     description=""
                     icon={Activity}
                 />
                 <StatCard
-                    title="Vapor/Gas"
-                    value={isLoading ? "..." : (analysisResult?.result?.steamGas ? "Detectado" : "No Detectado")}
+                    title={t.steamGas}
+                    value={isLoading ? "..." : (analysisResult?.result?.steamGas ? t.steamGasDetected : t.steamGasNotDetected)}
                     description=""
                     icon={Wind}
                 />
                 <StatCard
-                    title="Brillo de Lava"
-                    value={isLoading ? "..." : (analysisResult?.result?.lavaGlow ? "Detectado" : "No Detectado")}
+                    title={t.lavaGlow}
+                    value={isLoading ? "..." : (analysisResult?.result?.lavaGlow ? t.lavaGlowDetected : t.lavaGlowNotDetected)}
                     description=""
                     icon={Thermometer}
                 />
@@ -150,8 +154,8 @@ export default function AutoAnalysisPage() {
             <SummaryCard summary={analysisResult?.result?.explanation || null} isLoading={isLoading} />
             <Card>
                 <CardHeader>
-                <CardTitle>Tendencia de Actividad Volcánica</CardTitle>
-                <CardDescription>Últimas 24 horas</CardDescription>
+                <CardTitle>{t.volcanicActivityTrend}</CardTitle>
+                <CardDescription>{t.last24hours}</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <ActivityChart />

@@ -22,12 +22,17 @@ import { SummaryCard } from "@/components/dashboard/summary-card";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 export default function AvalancheWatchPage() {
     const { volcanoes, avalancheRiskResults, currentAvalancheVolcanoIndex, avalancheInterval } = useVolcanoes();
     const [progress, setProgress] = useState(0);
     const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
     const isMounted = useRef(true);
+    const { language } = useLanguage();
+    const t = translations[language].avalancheWatch;
+
 
     const selectedVolcano = volcanoes[currentAvalancheVolcanoIndex];
     const analysisResult = selectedVolcano ? avalancheRiskResults[selectedVolcano.id] : null;
@@ -72,7 +77,9 @@ export default function AvalancheWatchPage() {
         Bajo: 'secondary',
         Moderado: 'secondary',
         Considerable: 'destructive',
-        Alto: 'destructive'
+        Alto: 'destructive',
+        Low: 'secondary',
+        Moderate: 'secondary',
     };
 
   return (
@@ -80,7 +87,7 @@ export default function AvalancheWatchPage() {
       <div className="flex items-center justify-between space-y-2">
         <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold tracking-tight font-headline">
-            Alerta Temprana de Avalanchas
+            {t.title}
             </h1>
         </div>
       </div>
@@ -88,9 +95,9 @@ export default function AvalancheWatchPage() {
         <CardHeader>
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
+              <CardTitle>{t.analysisOf} {selectedVolcano?.name || t.loading}</CardTitle>
               <CardDescription>
-                Análisis automático de riesgo de avalancha cada {avalancheInterval/1000} segundos.
+                {t.description.replace('{interval}', (avalancheInterval/1000).toString())}
               </CardDescription>
             </div>
             {currentCamera && (
@@ -111,18 +118,18 @@ export default function AvalancheWatchPage() {
           {error && (
                 <Alert variant="destructive" className="my-4">
                     <AlertTriangle className="w-4 h-4" />
-                    <AlertTitle>Error de Análisis</AlertTitle>
+                    <AlertTitle>{t.errorTitle}</AlertTitle>
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Nivel de Riesgo</CardTitle>
-                        <CardDescription>Evaluación del peligro de avalancha.</CardDescription>
+                        <CardTitle>{t.riskLevel}</CardTitle>
+                        <CardDescription>{t.riskLevelDescription}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {isLoading ? <p>Cargando...</p> : (
+                        {isLoading ? <p>{t.loading}</p> : (
                             <Badge className="text-xl" variant={riskLevelVariant[analysisResult?.result?.riskLevel || 'Bajo']}>
                                 {analysisResult?.result?.riskLevel}
                             </Badge>
@@ -130,9 +137,9 @@ export default function AvalancheWatchPage() {
                     </CardContent>
                 </Card>
                 <StatCard
-                    title="Confianza del Análisis"
+                    title={t.analysisConfidence}
                     value={isLoading ? "..." : `${Math.round((analysisResult?.result?.confidence || 0) * 100)}%`}
-                    description="Confianza de la IA en la evaluación"
+                    description={t.analysisConfidenceDescription}
                     icon={Percent}
                 />
             </div>

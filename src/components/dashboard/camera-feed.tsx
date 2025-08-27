@@ -1,7 +1,10 @@
+
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Video, PlayCircle } from "lucide-react";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 interface CameraFeedProps {
   name: string;
@@ -53,6 +56,9 @@ const getYoutubeThumbnailUrl = (url: string) => {
 
 
 export function CameraFeed({ name, status, url, aiHint, type }: CameraFeedProps) {
+    const { language } = useLanguage();
+    const t = translations[language].components.cameraFeed;
+  
   const statusVariant = {
     "En línea": "secondary",
     "Fuera de línea": "outline",
@@ -87,7 +93,7 @@ export function CameraFeed({ name, status, url, aiHint, type }: CameraFeedProps)
             <div className="flex items-center justify-center w-full h-full">
                 <div className="text-center text-muted-foreground">
                     <Video className="w-12 h-12 mx-auto mb-2" />
-                    <p>Contenido no disponible.</p>
+                    <p>{t.notAvailable}</p>
                 </div>
             </div>
         ))}
