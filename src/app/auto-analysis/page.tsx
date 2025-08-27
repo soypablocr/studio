@@ -106,6 +106,23 @@ export default function AutoAnalysisPage() {
                         <ActivityChart />
                     </CardContent>
                 </Card>
+
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Cámara en Vivo</CardTitle>
+                        <CardDescription>Monitoreo en tiempo real.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <CameraFeed
+                            key={currentVolcano.cameras[0].id}
+                            name={currentVolcano.cameras[0].name}
+                            status={currentVolcano.cameras[0].status}
+                            url={currentVolcano.cameras[0].url}
+                            aiHint={`${currentVolcano.name} volcano`}
+                            type={currentVolcano.cameras[0].type}
+                        />
+                    </CardContent>
+                </Card>
                 
                  {analysisResult && analysisResult.error && (
                     <Alert variant="destructive">
@@ -114,7 +131,9 @@ export default function AutoAnalysisPage() {
                         <AlertDescription>{analysisResult.error}</AlertDescription>
                     </Alert>
                 )}
-
+            </div>
+             <div className="space-y-4">
+                 <SummaryCard summary={summary?.summary ?? null} isLoading={isSummaryLoading} />
                  <Card>
                     <CardHeader>
                         <CardTitle>Resultados del Análisis</CardTitle>
@@ -131,26 +150,6 @@ export default function AutoAnalysisPage() {
                                 <Loader2 className="w-6 h-6 animate-spin" />
                             </div>
                         )}
-                    </CardContent>
-                </Card>
-
-            </div>
-             <div className="space-y-4">
-                 <SummaryCard summary={summary?.summary ?? null} isLoading={isSummaryLoading} />
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Cámara en Vivo</CardTitle>
-                        <CardDescription>Monitoreo en tiempo real.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <CameraFeed
-                            key={currentVolcano.cameras[0].id}
-                            name={currentVolcano.cameras[0].name}
-                            status={currentVolcano.cameras[0].status}
-                            url={currentVolcano.cameras[0].url}
-                            aiHint={`${currentVolcano.name} volcano`}
-                            type={currentVolcano.cameras[0].type}
-                        />
                     </CardContent>
                 </Card>
              </div>
