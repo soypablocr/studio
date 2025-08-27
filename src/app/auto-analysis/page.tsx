@@ -24,10 +24,8 @@ import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
 
-const ANALYSIS_INTERVAL = 60000; // 1 minute
-
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval } = useVolcanoes();
     const [progress, setProgress] = useState(0);
     const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
     const isMounted = useRef(true);
@@ -52,22 +50,25 @@ export default function AutoAnalysisPage() {
         let currentProgress = 0;
         setProgress(0);
 
-        progressIntervalId.current = setInterval(() => {
-            if (isMounted.current) {
-                currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
-                if (currentProgress >= 100) {
-                    currentProgress = 0;
+        if (volcanicInterval > 0) {
+            progressIntervalId.current = setInterval(() => {
+                if (isMounted.current) {
+                    currentProgress += 100 / (volcanicInterval / 1000);
+                    if (currentProgress >= 100) {
+                        currentProgress = 0;
+                    }
+                    setProgress(currentProgress);
                 }
-                setProgress(currentProgress);
-            }
-        }, 1000);
+            }, 1000);
+        }
+
 
         return () => {
             if (progressIntervalId.current) {
                 clearInterval(progressIntervalId.current);
             }
         };
-    }, [currentVolcanoActivityIndex]);
+    }, [currentVolcanoActivityIndex, volcanicInterval]);
 
 
     const volcanicStateTranslations: { [key: string]: string } = {
@@ -93,7 +94,7 @@ export default function AutoAnalysisPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático ciclando a través de los volcanes cada 1 minuto.
+                Análisis automático ciclando a través de los volcanes cada {volcanicInterval / 1000} segundos.
               </CardDescription>
             </div>
             {currentCamera && (
@@ -101,7 +102,7 @@ export default function AutoAnalysisPage() {
                     <CameraFeed 
                         name={currentCamera.name}
                         status={currentCamera.status}
-                        imageUrl={currentCamera.url}
+                        videoUrl={currentCamera.url}
                         aiHint={`${selectedVolcano.name} volcano`}
                         type={currentCamera.type}
                     />

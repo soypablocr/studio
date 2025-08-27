@@ -45,6 +45,8 @@ type VolcanoesContextType = {
   avalancheRiskResults: Record<string, AvalancheRiskResult>;
   currentVolcanoActivityIndex: number;
   currentAvalancheVolcanoIndex: number;
+  volcanicInterval: number;
+  avalancheInterval: number;
 };
 
 const VolcanoesContext = createContext<VolcanoesContextType | undefined>(undefined);
@@ -325,24 +327,22 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (volcanoes.length === 0 || volcanicInterval <= 0) return;
     
+    performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
+
     const intervalId = setInterval(() => {
       if (isMounted.current) {
           setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
       }
     }, volcanicInterval);
     return () => clearInterval(intervalId);
-  }, [volcanoes.length, volcanicInterval]);
-
-  useEffect(() => {
-    if (volcanoes.length > 0) {
-        performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
-    }
-  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
-
+  }, [volcanoes.length, volcanicInterval, currentVolcanoActivityIndex]);
+  
 
   // Timer for Avalanche Risk Analysis
   useEffect(() => {
     if (volcanoes.length === 0 || avalancheInterval <= 0) return;
+
+    performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
 
     const intervalId = setInterval(() => {
       if(isMounted.current) {
@@ -350,17 +350,11 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }
     }, avalancheInterval);
     return () => clearInterval(intervalId);
-  }, [volcanoes.length, avalancheInterval]);
-
-  useEffect(() => {
-    if (volcanoes.length > 0) {
-      performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
-    }
-  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
+  }, [volcanoes.length, avalancheInterval, currentAvalancheVolcanoIndex]);
 
 
   return (
-    <VolcanoesContext.Provider value={{ volcanoes, setVolcanoes, volcanicActivityResults, avalancheRiskResults, currentVolcanoActivityIndex, currentAvalancheVolcanoIndex }}>
+    <VolcanoesContext.Provider value={{ volcanoes, setVolcanoes, volcanicActivityResults, avalancheRiskResults, currentVolcanoActivityIndex, currentAvalancheVolcanoIndex, volcanicInterval, avalancheInterval }}>
       {children}
     </VolcanoesContext.Provider>
   );

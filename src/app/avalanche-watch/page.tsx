@@ -23,10 +23,8 @@ import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 
-const ANALYSIS_INTERVAL = 30000; // 30 seconds
-
 export default function AvalancheWatchPage() {
-    const { volcanoes, avalancheRiskResults, currentAvalancheVolcanoIndex } = useVolcanoes();
+    const { volcanoes, avalancheRiskResults, currentAvalancheVolcanoIndex, avalancheInterval } = useVolcanoes();
     const [progress, setProgress] = useState(0);
     const progressIntervalId = useRef<NodeJS.Timeout | null>(null);
     const isMounted = useRef(true);
@@ -49,22 +47,25 @@ export default function AvalancheWatchPage() {
 
         let currentProgress = 0;
         setProgress(0);
-        progressIntervalId.current = setInterval(() => {
-            if (isMounted.current) {
-                currentProgress += 100 / (ANALYSIS_INTERVAL / 1000);
-                 if (currentProgress >= 100) {
-                    currentProgress = 0;
+        if (avalancheInterval > 0) {
+            progressIntervalId.current = setInterval(() => {
+                if (isMounted.current) {
+                    currentProgress += 100 / (avalancheInterval / 1000);
+                     if (currentProgress >= 100) {
+                        currentProgress = 0;
+                    }
+                    setProgress(currentProgress);
                 }
-                setProgress(currentProgress);
-            }
-        }, 1000);
+            }, 1000);
+        }
+
     
         return () => {
             if (progressIntervalId.current) {
                 clearInterval(progressIntervalId.current);
             }
         };
-    }, [currentAvalancheVolcanoIndex]);
+    }, [currentAvalancheVolcanoIndex, avalancheInterval]);
 
 
     const riskLevelVariant: { [key: string]: "secondary" | "destructive" } = {
@@ -89,7 +90,7 @@ export default function AvalancheWatchPage() {
             <div>
               <CardTitle>Análisis de {selectedVolcano?.name || 'Cargando...'}</CardTitle>
               <CardDescription>
-                Análisis automático de riesgo de avalancha cada 30 segundos.
+                Análisis automático de riesgo de avalancha cada {avalancheInterval/1000} segundos.
               </CardDescription>
             </div>
             {currentCamera && (
@@ -97,7 +98,7 @@ export default function AvalancheWatchPage() {
                     <CameraFeed 
                         name={currentCamera.name}
                         status={currentCamera.status}
-                        imageUrl={currentCamera.url}
+                        videoUrl={currentCamera.url}
                         aiHint={`${selectedVolcano.name} volcano snow`}
                         type={currentCamera.type}
                     />
