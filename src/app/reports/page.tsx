@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Printer, FileText } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
@@ -14,6 +14,14 @@ import { AlertTriangle } from "lucide-react";
 import { generateReport } from "@/ai/flows/generate-report";
 import { Separator } from "@/components/ui/separator";
 import type { GenerateReportInput, GenerateReportOutput } from "@/types";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 
 export default function ReportsPage() {
@@ -23,6 +31,7 @@ export default function ReportsPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [reportContent, setReportContent] = useState<GenerateReportOutput | null>(null);
     const [reportInput, setReportInput] = useState<GenerateReportInput | null>(null);
+    const [selectedVolcanoId, setSelectedVolcanoId] = useState<string>("all");
     const { toast } = useToast();
 
     const handleGenerateReport = async () => {
@@ -32,9 +41,19 @@ export default function ReportsPage() {
         try {
             const twentyFourHoursAgo = Date.now() - 24 * 60 * 60 * 1000;
             
-            const recentActivity = Object.entries(volcanicActivityResults)
-                .filter(([_, result]) => result.timestamp >= twentyFourHoursAgo && result.result)
-                .map(([volcanoId, result]) => {
+            const allRecentActivity = Object.entries(volcanicActivityResults)
+                .filter(([_, result]) => result.timestamp >= twentyFourHoursAgo && result.result);
+            
+            let filteredActivity = allRecentActivity;
+            let volcanoName: string | undefined;
+
+            if (selectedVolcanoId !== "all") {
+                filteredActivity = allRecentActivity.filter(([volcanoId, _]) => volcanoId === selectedVolcanoId);
+                const selectedVolcano = volcanoes.find(v => v.id === selectedVolcanoId);
+                volcanoName = selectedVolcano?.name;
+            }
+
+            const activityData = filteredActivity.map(([volcanoId, result]) => {
                     const volcano = volcanoes.find(v => v.id === volcanoId);
                     return {
                         volcanoName: volcano?.name || 'Unknown',
@@ -42,9 +61,9 @@ export default function ReportsPage() {
                         explanation: result.result!.explanation,
                         timestamp: new Date(result.timestamp).toISOString()
                     };
-                });
+            });
 
-            if (recentActivity.length === 0) {
+            if (activityData.length === 0) {
                 toast({
                     title: t.noDataToast.title,
                     description: t.noDataToast.description,
@@ -55,8 +74,9 @@ export default function ReportsPage() {
             }
             
             const input: GenerateReportInput = {
-                activityData: recentActivity,
-                language: language
+                activityData: activityData,
+                language: language,
+                volcanoName: volcanoName
             };
             
             const content = await generateReport(input);
@@ -96,7 +116,21 @@ export default function ReportsPage() {
             <CardTitle>{t.generate.title}</CardTitle>
             <CardDescription>{t.generate.description}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+             <div className="space-y-2">
+                <Label htmlFor="volcano-select">{t.generate.selectVolcanoLabel}</Label>
+                <Select value={selectedVolcanoId} onValueChange={setSelectedVolcanoId}>
+                    <SelectTrigger id="volcano-select" className="w-full md:w-1/3">
+                        <SelectValue placeholder={t.generate.selectVolcanoPlaceholder} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">{t.generate.allVolcanoes}</SelectItem>
+                        {volcanoes.map(v => (
+                            <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
             <Alert>
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>{t.generate.alertTitle}</AlertTitle>
@@ -105,7 +139,7 @@ export default function ReportsPage() {
                 </AlertDescription>
             </Alert>
         </CardContent>
-        <CardContent>
+        <CardFooter>
             <div className="flex gap-4">
                 <Button onClick={handleGenerateReport} disabled={isLoading}>
                   {isLoading ? (
@@ -127,7 +161,7 @@ export default function ReportsPage() {
                     </Button>
                 )}
             </div>
-        </CardContent>
+        </CardFooter>
       </Card>
       
       {reportContent && reportInput && (
@@ -136,6 +170,7 @@ export default function ReportsPage() {
             <div className="text-center">
                 <h1 className="text-3xl font-bold">Volcanic Activity Report</h1>
                 <p className="text-sm text-gray-600">Generated on: {new Date().toLocaleString(language)}</p>
+                {reportInput.volcanoName && <p className="text-lg font-semibold">Focus: {reportInput.volcanoName}</p>}
             </div>
             
             <Card className="printable-card">

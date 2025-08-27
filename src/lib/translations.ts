@@ -15,7 +15,10 @@ export const translations = {
             description: "Crea y previsualiza reportes con la actividad volcánica de las últimas 24 horas, listos para imprimir o guardar como PDF.",
             generate: {
                 title: "Generar Nuevo Reporte",
-                description: "Haz clic en el botón para generar una vista previa del reporte.",
+                description: "Escoge un volcán y haz clic en el botón para generar una vista previa del reporte.",
+                selectVolcanoLabel: "Seleccionar Volcán",
+                selectVolcanoPlaceholder: "Elige un volcán",
+                allVolcanoes: "Todos los volcanes",
                 alertTitle: "Nota sobre los Datos",
                 alertDescription: "El reporte se generará utilizando los datos de actividad volcánica almacenados en tu navegador de las últimas 24 horas. Asegúrate de que el sistema de monitoreo automático haya estado funcionando para recopilar datos.",
                 button: "Generar Reporte",
@@ -258,7 +261,10 @@ export const translations = {
             description: "Create and preview reports with volcanic activity from the last 24 hours, ready to print or save as PDF.",
             generate: {
                 title: "Generate New Report",
-                description: "Click the button to generate a report preview.",
+                description: "Choose a volcano and click the button to generate a report preview.",
+                selectVolcanoLabel: "Select Volcano",
+                selectVolcanoPlaceholder: "Choose a volcano",
+                allVolcanoes: "All Volcanoes",
                 alertTitle: "Note on Data",
                 alertDescription: "The report will be generated using the volcanic activity data stored in your browser from the last 24 hours. Make sure the automatic monitoring system has been running to collect data.",
                 button: "Generate Report",

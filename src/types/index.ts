@@ -10,6 +10,7 @@ const ActivityDataSchema = z.object({
 export const GenerateReportInputSchema = z.object({
   activityData: z.array(ActivityDataSchema).describe('An array of volcanic activity data from the last 24 hours.'),
   language: z.enum(['es', 'en']).describe('The language for the report.'),
+  volcanoName: z.string().optional().describe('The name of a specific volcano to focus the report on.'),
 });
 export type GenerateReportInput = z.infer<typeof GenerateReportInputSchema>;
 
