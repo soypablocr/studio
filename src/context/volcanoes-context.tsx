@@ -123,6 +123,7 @@ const initialVolcanoes: Volcano[] = [
       location: "Java Oriental, Indonesia",
       lat: -8.1080,
       lng: 112.9220,
+      googleEarthLink: "https://earth.google.com/web/search/Semeru,+Ngampo,+Pasrujambe,+Lumajang+Regency,+East+Java,+Indonesia/@-8.1092729,112.9279417,3483.9792095a,7175.65867564d,35y,0h,0t,0r/data=CrIBGoMBEn0KJTB4MmRkNjNlODllMWQ4MTdiYjoweDljMTRkNGVkM2M0ODhmNTQZ8m52tSY3IMAhcoV3uQg7XEAqQlNlbWVydSwgTmdhbXBvLCBQYXNydWphbWJlLCBMdW1hamFuZyBSZWdlbmN5LCBFYXN0IEphdmEsIEluZG9uZXNpYRgCIAEiJgokCZM67vt2mD9AEUO0Rx4zkj9AGRd82DXDVWBAIYMdwWPWU2BAQgIIAToDCgEwQgIIAEoNCP___________wEQAA?authuser=0",
       historicalContext: "Uno de los volcanes más activos de Indonesia, conocido por sus frecuentes erupciones y flujos piroclásticos.",
       cameras: [
         { id: "6-1", name: "Semeru Volcano Stream", url: "https://www.youtube.com/watch?v=x_yG1LWkuwE", status: "En línea", type: 'video' },
