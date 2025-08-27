@@ -165,8 +165,7 @@ export default function ReportsPage() {
       </Card>
       
       {reportContent && reportInput && (
-        <div className="hidden print-only">
-          <div className="printable-content space-y-8">
+        <div id="report-preview" className="printable-content space-y-8">
             <div className="text-center">
                 <h1 className="text-3xl font-bold">Volcanic Activity Report</h1>
                 <p className="text-sm text-gray-600">Generated on: {new Date().toLocaleString(language)}</p>
@@ -213,7 +212,6 @@ export default function ReportsPage() {
             <div className="text-center text-xs text-gray-500 pt-8">
                 <p>This report was generated automatically by the Volcano IA monitoring system.</p>
             </div>
-          </div>
         </div>
       )}
     </div>
