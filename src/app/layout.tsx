@@ -1,24 +1,21 @@
-import type { Metadata } from 'next';
+
+"use client";
+
 import './globals.css';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Toaster } from '@/components/ui/toaster';
 import { VolcanoesProvider } from '@/context/volcanoes-context';
-import { LanguageProvider } from '@/context/language-context';
+import { LanguageProvider, useLanguage } from '@/context/language-context';
 
-export const metadata: Metadata = {
-  title: 'Volcano IA',
-  description: 'Sistema de alerta temprana para actividad volcánica.',
-};
+function AppLayout({ children }: { children: React.ReactNode }) {
+  const { language } = useLanguage();
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
   return (
-    <html lang="es" className="dark">
+    <html lang={language} className="dark">
       <head>
+        <title>Volcano IA</title>
+        <meta name="description" content="Sistema de alerta temprana para actividad volcánica." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -27,20 +24,30 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <LanguageProvider>
-          <VolcanoesProvider>
-            <SidebarProvider>
-              <Sidebar className="no-print">
-                <SidebarNav />
-              </Sidebar>
-              <SidebarInset>
-                {children}
-              </SidebarInset>
-            </SidebarProvider>
-          </VolcanoesProvider>
-        </LanguageProvider>
+        <VolcanoesProvider>
+          <SidebarProvider>
+            <Sidebar className="no-print">
+              <SidebarNav />
+            </Sidebar>
+            <SidebarInset>
+              {children}
+            </SidebarInset>
+          </SidebarProvider>
+        </VolcanoesProvider>
         <Toaster />
       </body>
     </html>
+  );
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <LanguageProvider>
+      <AppLayout>{children}</AppLayout>
+    </LanguageProvider>
   );
 }

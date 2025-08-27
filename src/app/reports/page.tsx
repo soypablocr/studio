@@ -167,14 +167,14 @@ export default function ReportsPage() {
       {reportContent && reportInput && (
         <div id="report-preview" className="printable-content space-y-8">
             <div className="text-center">
-                <h1 className="text-3xl font-bold">Volcanic Activity Report</h1>
-                <p className="text-sm text-gray-600">Generated on: {new Date().toLocaleString(language)}</p>
-                {reportInput.volcanoName && <p className="text-lg font-semibold">Focus: {reportInput.volcanoName}</p>}
+                <h1 className="text-3xl font-bold">{t.preview.title}</h1>
+                <p className="text-sm text-gray-600">{t.preview.generatedOn}: {new Date().toLocaleString(language)}</p>
+                {reportInput.volcanoName && <p className="text-lg font-semibold">{t.preview.focus}: {reportInput.volcanoName}</p>}
             </div>
             
             <Card className="printable-card">
               <CardHeader>
-                <CardTitle>1. Executive Summary</CardTitle>
+                <CardTitle>{t.preview.summaryTitle}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p>{reportContent.summary}</p>
@@ -183,7 +183,7 @@ export default function ReportsPage() {
 
             <Card className="printable-card">
               <CardHeader>
-                <CardTitle>2. Recommendations</CardTitle>
+                <CardTitle>{t.preview.recommendationsTitle}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p>{reportContent.recommendations}</p>
@@ -192,16 +192,16 @@ export default function ReportsPage() {
 
             <Card className="printable-card">
               <CardHeader>
-                <CardTitle>3. Detailed Activity Data</CardTitle>
+                <CardTitle>{t.preview.dataTitle}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {reportInput.activityData.map((item, index) => (
                     <div key={index}>
                       <h4 className="font-bold">{item.volcanoName}</h4>
-                      <p><strong>Detected State:</strong> {item.state}</p>
-                      <p><strong>Timestamp:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
-                       <p className="mt-2 text-sm text-gray-700"><strong>Explanation:</strong> {item.explanation}</p>
+                      <p><strong>{t.preview.state}:</strong> {item.state}</p>
+                      <p><strong>{t.preview.timestamp}:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
+                       <p className="mt-2 text-sm text-gray-700"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
                        {index < reportInput.activityData.length -1 && <Separator className="my-4"/>}
                     </div>
                   ))}
@@ -210,7 +210,7 @@ export default function ReportsPage() {
             </Card>
             
             <div className="text-center text-xs text-gray-500 pt-8">
-                <p>This report was generated automatically by the Volcano IA monitoring system.</p>
+                <p>{t.preview.footer}</p>
             </div>
         </div>
       )}
