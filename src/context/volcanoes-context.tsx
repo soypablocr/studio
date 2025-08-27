@@ -97,6 +97,7 @@ const initialVolcanoes: Volcano[] = [
       location: "Hawái, EE. UU.",
       lat: 19.4069,
       lng: -155.2834,
+      googleEarthLink: "https://earth.google.com/web/search/K%c4%ablauea,+Hawaii,+USA/@19.40689255,-155.2833786,1036.12655329a,4248.823705d,35y,0h,0t,0r/data=CoQBGlYSUAolMHg3OTUzZGEwYWJhMzE3ZTBkOjB4MjA1YTJkZjk4NzMwMWI5Yhl_eRIiKmgzQCFcbP9vEWljwCoVS8SrbGF1ZWEsIEhhd2FpaSwgVVNBGAIgASImCiQJ65vv5toALUARn9ecThDiLEAZYEVCXjm0VsAhi9D_UIy8VsBCAggBOgMKATBCAggASg0I____________ARAA",
       historicalContext: "Conocido por sus erupciones de lava basáltica, creando flujos de lava que a menudo llegan al océano.",
       cameras: [
         { id: "4-1", name: "USGS", url: "https://www.youtube.com/watch?v=sTXKIz2NGvg", status: "En línea", type: 'video' },
