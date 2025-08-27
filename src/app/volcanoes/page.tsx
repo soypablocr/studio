@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useVolcanoes } from "@/context/volcanoes-context";
+import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { useRouter } from "next/navigation";
 
@@ -22,8 +22,9 @@ export default function VolcanoesPage() {
     const { volcanoes } = useVolcanoes();
     const router = useRouter();
 
-    const openEarth = (lat: number, lng: number) => {
-        window.open(`https://earth.google.com/web/search/${lat},${lng}`, '_blank');
+    const openEarth = (volcano: Volcano) => {
+        const url = volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`;
+        window.open(url, '_blank');
     }
 
   return (
@@ -64,7 +65,7 @@ export default function VolcanoesPage() {
                         <Button
                             variant="outline"
                             size="icon"
-                            onClick={() => openEarth(volcano.lat, volcano.lng)}
+                            onClick={() => openEarth(volcano)}
                             className="mr-2"
                         >
                             <MapPin className="w-4 h-4" />

@@ -24,6 +24,7 @@ export type Volcano = {
   location: string;
   lat: number;
   lng: number;
+  googleEarthLink?: string;
   historicalContext: string;
   cameras: Camera[];
   emergencyNumbers: string[];
@@ -82,6 +83,7 @@ const initialVolcanoes: Volcano[] = [
       location: "Italia",
       lat: 37.7510,
       lng: 14.9934,
+      googleEarthLink: "https://earth.google.com/web/search/Etna,+Castiglione+di+Sicilia,+Metropolitan+city+of+Catania,+Italy/@37.75181616,14.9947098,3254.74328691a,3366.27962227d,35y,0h,0t,0r/data=CiwiJgokCTMB5axp4kJAEWrSoQWb3UJAGeEyWKKtFi5AIcRewP2-4y1AQgIIAToDCgEwQgIIAEoNCP___________wEQAA",
       historicalContext: "Volcán activo con erupciones frecuentes, tanto efusivas como explosivas, desde sus cráteres de la cumbre.",
       cameras: [
         { id: "3-1", name: "SkylineWebcams", url: "https://www.youtube.com/watch?v=nTYBKJCqjH8", status: "En línea", type: 'video' },
@@ -214,7 +216,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
                 emails: emails,
                 volcanoName: volcano.name,
                 activityState: result.volcanicState,
-                mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
+                mapLink: volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
                 videoLink: camera.url,
                 explanation: result.explanation,
                 emergencyNumbers: volcano.emergencyNumbers
@@ -241,7 +243,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
                 emails: emails,
                 volcanoName: volcano.name,
                 activityState: `Riesgo de Avalancha: ${result.riskLevel}`,
-                mapLink: `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
+                mapLink: volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
                 videoLink: camera.url,
                 confidence: result.confidence,
                 explanation: result.explanation,
