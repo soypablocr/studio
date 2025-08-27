@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { LanguageToggle } from "@/components/layout/language-toggle";
 
 
 export default function SettingsPage() {
@@ -241,6 +242,16 @@ export default function SettingsPage() {
                             <Button onClick={handleSaveAvalancheInterval}>Guardar</Button>
                         </div>
                     </div>
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Idioma</CardTitle>
+                    <CardDescription>Selecciona el idioma de la aplicación.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <LanguageToggle />
                 </CardContent>
             </Card>
 

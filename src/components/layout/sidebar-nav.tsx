@@ -21,17 +21,21 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
+import { useLanguage } from "@/context/language-context";
+import { translations } from "@/lib/translations";
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const menuItems = [
-    { href: "/auto-analysis", label: "Panel", icon: LayoutDashboard },
-    { href: "/volcanoes", label: "Volcanes", icon: Mountain },
-    { href: "/avalanche-watch", label: "Alerta de Avalancha", icon: MountainSnow },
-    { href: "/analysis", label: "Análisis Manual", icon: FlaskConical },
-    { href: "/glossary", label: "Glosario", icon: BookText },
-    { href: "/settings", label: "Configuración", icon: Settings },
+    { href: "/auto-analysis", label: t.sidebar.dashboard, icon: LayoutDashboard },
+    { href: "/volcanoes", label: t.sidebar.volcanoes, icon: Mountain },
+    { href: "/avalanche-watch", label: t.sidebar.avalanche, icon: MountainSnow },
+    { href: "/analysis", label: t.sidebar.manualAnalysis, icon: FlaskConical },
+    { href: "/glossary", label: t.sidebar.glossary, icon: BookText },
+    { href: "/settings", label: t.sidebar.settings, icon: Settings },
   ];
 
   return (

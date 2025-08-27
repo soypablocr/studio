@@ -4,6 +4,7 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { Toaster } from '@/components/ui/toaster';
 import { VolcanoesProvider } from '@/context/volcanoes-context';
+import { LanguageProvider } from '@/context/language-context';
 
 export const metadata: Metadata = {
   title: 'Volcano IA',
@@ -26,16 +27,18 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <VolcanoesProvider>
-          <SidebarProvider>
-            <Sidebar>
-              <SidebarNav />
-            </Sidebar>
-            <SidebarInset>
-              {children}
-            </SidebarInset>
-          </SidebarProvider>
-        </VolcanoesProvider>
+        <LanguageProvider>
+          <VolcanoesProvider>
+            <SidebarProvider>
+              <Sidebar>
+                <SidebarNav />
+              </Sidebar>
+              <SidebarInset>
+                {children}
+              </SidebarInset>
+            </SidebarProvider>
+          </VolcanoesProvider>
+        </LanguageProvider>
         <Toaster />
       </body>
     </html>
