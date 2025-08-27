@@ -19,6 +19,10 @@ export default function SettingsPage() {
   const [newEmail, setNewEmail] = useState("");
   const { toast } = useToast();
 
+  const [volcanicActivityInterval, setVolcanicActivityInterval] = useState<number>(60);
+  const [avalancheRiskInterval, setAvalancheRiskInterval] = useState<number>(30);
+
+
   useEffect(() => {
     // Load emails from localStorage on component mount
     const storedEmails = localStorage.getItem("notification_emails");
@@ -28,6 +32,17 @@ export default function SettingsPage() {
       // Set default email if none are stored
       setEmails(["pablo.arce@outlook.com"]);
     }
+
+    // Load intervals from localStorage
+    const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
+    if (storedVolcanicInterval) {
+        setVolcanicActivityInterval(JSON.parse(storedVolcanicInterval));
+    }
+    const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
+    if (storedAvalancheInterval) {
+        setAvalancheRiskInterval(JSON.parse(storedAvalancheInterval));
+    }
+
   }, []);
 
   useEffect(() => {
@@ -38,6 +53,22 @@ export default function SettingsPage() {
       localStorage.removeItem("notification_emails");
     }
   }, [emails]);
+
+
+  const handleVolcanicIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numberValue = value === '' ? 0 : parseInt(value, 10);
+    setVolcanicActivityInterval(numberValue);
+    localStorage.setItem("volcanic_activity_interval", JSON.stringify(numberValue));
+  };
+  
+  const handleAvalancheIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const numberValue = value === '' ? 0 : parseInt(value, 10);
+    setAvalancheRiskInterval(numberValue);
+    localStorage.setItem("avalanche_risk_interval", JSON.stringify(numberValue));
+  };
+
 
   const handleAddEmail = () => {
     if (newEmail && !emails.includes(newEmail) && /.+@.+\..+/.test(newEmail)) {
@@ -150,18 +181,37 @@ export default function SettingsPage() {
           </CardFooter>
         </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Apariencia</CardTitle>
-                <CardDescription>Personaliza la apariencia de la aplicación.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="flex items-center justify-between">
-                    <Label htmlFor="theme-toggle">Modo Claro / Oscuro</Label>
-                    <ThemeToggle />
-                </div>
-            </CardContent>
-        </Card>
+        <div className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Intervalos de Análisis</CardTitle>
+                    <CardDescription>Define la frecuencia con la que el sistema busca nueva actividad.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="volcanic-interval">Intervalo de Actividad Volcánica (segundos)</Label>
+                        <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={handleVolcanicIntervalChange} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="avalanche-interval">Intervalo de Riesgo de Avalancha (segundos)</Label>
+                        <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={handleAvalancheIntervalChange} />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Apariencia</CardTitle>
+                    <CardDescription>Personaliza la apariencia de la aplicación.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="theme-toggle">Modo Claro / Oscuro</Label>
+                        <ThemeToggle />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
       </div>
     </div>
   );

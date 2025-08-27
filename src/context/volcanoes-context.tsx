@@ -136,8 +136,8 @@ const initialVolcanoes: Volcano[] = [
     }
 ];
 
-const VOLCANIC_ACTIVITY_INTERVAL = 60000; // 1 minute
-const AVALANCHE_RISK_INTERVAL = 30000; // 30 seconds
+const DEFAULT_VOLCANIC_INTERVAL = 60; // 1 minute in seconds
+const DEFAULT_AVALANCHE_INTERVAL = 30; // 30 seconds
 
 export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [volcanoes, setVolcanoes] = useState<Volcano[]>(initialVolcanoes);
@@ -149,25 +149,36 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const isMounted = useRef(true);
 
+  const [volcanicInterval, setVolcanicInterval] = useState(DEFAULT_VOLCANIC_INTERVAL * 1000);
+  const [avalancheInterval, setAvalancheInterval] = useState(DEFAULT_AVALANCHE_INTERVAL * 1000);
+
   useEffect(() => {
     isMounted.current = true;
     
-    // Function to load emails from localStorage
-    const loadEmails = () => {
+    // Function to load settings from localStorage
+    const loadSettings = () => {
       const storedEmails = localStorage.getItem("notification_emails");
       if (storedEmails) {
         setEmails(JSON.parse(storedEmails));
       } else {
         setEmails(["pablo.arce@outlook.com"]);
       }
+      const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
+      if (storedVolcanicInterval) {
+        setVolcanicInterval(JSON.parse(storedVolcanicInterval) * 1000);
+      }
+      const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
+      if (storedAvalancheInterval) {
+        setAvalancheInterval(JSON.parse(storedAvalancheInterval) * 1000);
+      }
     };
 
-    loadEmails();
+    loadSettings();
     
-    // Listen for storage changes to update emails across tabs
+    // Listen for storage changes to update settings across tabs
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === "notification_emails") {
-        loadEmails();
+      if (event.key === "notification_emails" || event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval") {
+        loadSettings();
       }
     };
     
@@ -278,7 +289,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         }
         console.error(e);
     }
-  }, [volcanoes, emails, handleVolcanicActivityAlert]);
+  }, [volcanoes, handleVolcanicActivityAlert]);
 
   const performAvalancheRiskAnalysis = useCallback(async (volcanoIndex: number) => {
       if (!isMounted.current || volcanoes.length === 0) return;
@@ -307,35 +318,45 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
           }
           console.error(e);
       }
-  }, [volcanoes, emails, handleAvalancheRiskAlert]);
+  }, [volcanoes, handleAvalancheRiskAlert]);
 
 
   // Timer for Volcanic Activity Analysis
   useEffect(() => {
+    if (volcanoes.length === 0 || volcanicInterval <= 0) return;
+    
+    const intervalId = setInterval(() => {
+      if (isMounted.current) {
+          setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+      }
+    }, volcanicInterval);
+    return () => clearInterval(intervalId);
+  }, [volcanoes.length, volcanicInterval]);
+
+  useEffect(() => {
     if (volcanoes.length > 0) {
-      performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
-      const intervalId = setInterval(() => {
-        if (isMounted.current) {
-            setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-        }
-      }, VOLCANIC_ACTIVITY_INTERVAL);
-      return () => clearInterval(intervalId);
+        performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
     }
-  }, [volcanoes.length, currentVolcanoActivityIndex]);
+  }, [currentVolcanoActivityIndex, performVolcanicActivityAnalysis, volcanoes.length]);
 
 
   // Timer for Avalanche Risk Analysis
   useEffect(() => {
+    if (volcanoes.length === 0 || avalancheInterval <= 0) return;
+
+    const intervalId = setInterval(() => {
+      if(isMounted.current) {
+          setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+      }
+    }, avalancheInterval);
+    return () => clearInterval(intervalId);
+  }, [volcanoes.length, avalancheInterval]);
+
+  useEffect(() => {
     if (volcanoes.length > 0) {
       performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
-      const intervalId = setInterval(() => {
-        if(isMounted.current) {
-            setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-        }
-      }, AVALANCHE_RISK_INTERVAL);
-      return () => clearInterval(intervalId);
     }
-  }, [volcanoes.length, currentAvalancheVolcanoIndex]);
+  }, [currentAvalancheVolcanoIndex, performAvalancheRiskAnalysis, volcanoes.length]);
 
 
   return (
