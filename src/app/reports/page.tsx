@@ -8,10 +8,98 @@ import { Loader2, FileDown } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { useVolcanoes } from "@/context/volcanoes-context";
-import { generatePdfReport } from "./actions";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
+import { generateReport, GenerateReportInput } from "@/ai/flows/generate-report";
+import PDFDocument from 'pdfkit';
+import { saveAs } from 'file-saver';
+
+
+const generatePdfOnClient = async (input: GenerateReportInput) => {
+    const reportContent = await generateReport(input);
+
+    const doc = new PDFDocument({
+        size: 'A4',
+        margins: { top: 50, bottom: 50, left: 72, right: 72 },
+        font: 'Helvetica'
+    });
+
+    const stream = doc.pipe({
+        // A writable stream implementation for the browser
+        chunks: [] as Buffer[],
+        write(chunk: any) {
+            this.chunks.push(Buffer.from(chunk));
+        },
+        end() {
+            const pdfBlob = new Blob(this.chunks, { type: 'application/pdf' });
+            saveAs(pdfBlob, `volcanic_report_${new Date().toISOString().split('T')[0]}.pdf`);
+        },
+        // Implement other stream methods if needed, though they might not be used by pdfkit
+        on(event: any, callback: any) {
+            if (event === 'finish') {
+                this.endCallback = callback;
+            }
+        },
+        destroy() {},
+        endCallback() {}
+    });
+
+    // Header
+    doc.fontSize(20).font('Helvetica-Bold').text('Volcanic Activity Report', { align: 'center' });
+    doc.fontSize(12).font('Helvetica').text(`Generated on: ${new Date().toLocaleString(input.language)}`, { align: 'center' });
+    doc.moveDown(2);
+
+    // Summary Section
+    doc.fontSize(16).font('Helvetica-Bold').text('1. Executive Summary');
+    doc.moveDown(0.5);
+    doc.fontSize(12).font('Helvetica').text(reportContent.summary, { align: 'justify' });
+    doc.moveDown(2);
+
+     // Recommendations Section
+    doc.fontSize(16).font('Helvetica-Bold').text('2. Recommendations');
+    doc.moveDown(0.5);
+    doc.fontSize(12).font('Helvetica').text(reportContent.recommendations, { align: 'justify' });
+    doc.moveDown(2);
+
+    // Data Table Section
+    doc.fontSize(16).font('Helvetica-Bold').text('3. Detailed Activity Data');
+    doc.moveDown(1);
+    
+    const tableTop = doc.y;
+    const itemX = 72;
+    const stateX = 200;
+    const timeX = 350;
+    const rowHeight = 25;
+
+    doc.fontSize(10).font('Helvetica-Bold');
+    doc.text('Volcano', itemX, tableTop);
+    doc.text('Detected State', stateX, tableTop);
+    doc.text('Timestamp', timeX, tableTop);
+    doc.y += rowHeight;
+
+    doc.moveTo(itemX - 10, doc.y - (rowHeight/2)).lineTo(520, doc.y - (rowHeight/2)).stroke();
+
+    doc.fontSize(10).font('Helvetica');
+    input.activityData.forEach(item => {
+        const y = doc.y;
+        doc.text(item.volcanoName, itemX, y, { width: 120 });
+        doc.text(item.state, stateX, y, { width: 140 });
+        doc.text(new Date(item.timestamp).toLocaleString(input.language), timeX, y, { width: 160 });
+        doc.y += rowHeight;
+        doc.moveTo(itemX - 10, doc.y - (rowHeight/2)).lineTo(520, doc.y - (rowHeight/2)).stroke();
+    });
+
+    // Footer
+    doc.fontSize(8).font('Helvetica-Oblique').text('This report was generated automatically by the Volcano IA monitoring system.', 
+        72, 
+        doc.page.height - 40,
+        { align: 'center' }
+    );
+    
+    doc.end();
+}
+
 
 export default function ReportsPage() {
     const { language } = useLanguage();
@@ -46,15 +134,10 @@ export default function ReportsPage() {
                 return;
             }
             
-            const pdfBase64 = await generatePdfReport({
+            await generatePdfOnClient({
                 activityData: recentActivity,
                 language: language
             });
-
-            const link = document.createElement("a");
-            link.href = `data:application/pdf;base64,${pdfBase64}`;
-            link.download = `volcanic_report_${new Date().toISOString().split('T')[0]}.pdf`;
-            link.click();
 
             toast({
                 title: t.successToast.title,
