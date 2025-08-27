@@ -27,7 +27,6 @@ export function ThemeToggle() {
   };
 
   if (!isMounted) {
-    // Render nothing on the server to avoid hydration mismatch
     return <Button variant="outline" size="icon" disabled={true}><Sun className="h-[1.2rem] w-[1.2rem]"/></Button>;
   }
 

@@ -27,12 +27,13 @@ export default function SettingsPage() {
   const t = translations[language].settings;
 
 
-  const [volcanicActivityInterval, setVolcanicActivityInterval] = useState<number>(60);
-  const [avalancheRiskInterval, setAvalancheRiskInterval] = useState<number>(30);
+  const [volcanicActivityInterval, setVolcanicActivityInterval] = useState<number>(0);
+  const [avalancheRiskInterval, setAvalancheRiskInterval] = useState<number>(0);
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
-
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const storedEmails = localStorage.getItem("notification_emails");
     if (storedEmails) {
       setEmails(JSON.parse(storedEmails));
@@ -43,10 +44,14 @@ export default function SettingsPage() {
     const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
     if (storedVolcanicInterval) {
         setVolcanicActivityInterval(JSON.parse(storedVolcanicInterval));
+    } else {
+        setVolcanicActivityInterval(60);
     }
     const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
     if (storedAvalancheInterval) {
         setAvalancheRiskInterval(JSON.parse(storedAvalancheInterval));
+    } else {
+        setAvalancheRiskInterval(30);
     }
     const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
     if (storedSuspendedStatus) {
@@ -56,16 +61,20 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    if (emails.length > 0) {
-      localStorage.setItem("notification_emails", JSON.stringify(emails));
-    } else {
-      localStorage.removeItem("notification_emails");
+    if (isClient) {
+      if (emails.length > 0) {
+        localStorage.setItem("notification_emails", JSON.stringify(emails));
+      } else {
+        localStorage.removeItem("notification_emails");
+      }
     }
-  }, [emails]);
+  }, [emails, isClient]);
 
   useEffect(() => {
-    localStorage.setItem("notifications_suspended", JSON.stringify(notificationsSuspended));
-  }, [notificationsSuspended]);
+    if (isClient) {
+      localStorage.setItem("notifications_suspended", JSON.stringify(notificationsSuspended));
+    }
+  }, [notificationsSuspended, isClient]);
 
 
   const handleIntervalChange = (setter: React.Dispatch<React.SetStateAction<number>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,6 +146,10 @@ export default function SettingsPage() {
     } finally {
         setIsLoadingTest(false);
     }
+  }
+  
+  if (!isClient) {
+    return null;
   }
 
   return (
