@@ -11,8 +11,9 @@ import { useVolcanoes } from "@/context/volcanoes-context";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { generateReport, GenerateReportInput, GenerateReportOutput } from "@/ai/flows/generate-report";
+import { generateReport } from "@/ai/flows/generate-report";
 import { Separator } from "@/components/ui/separator";
+import type { GenerateReportInput, GenerateReportOutput } from "@/types";
 
 
 export default function ReportsPage() {
