@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Ash, Gauge, Loader2, Thermometer, Wind, Waves, Mountain } from "lucide-react";
+import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -84,7 +84,7 @@ export default function AutoAnalysisPage() {
               title={t.ashPlume}
               value={analysisResult?.result?.ashPlume ? t.ashPlumeDetected : t.ashPlumeNotDetected}
               description="Basado en análisis de imagen"
-              icon={Ash}
+              icon={Cloudy}
           />
           <StatCard
               title={t.lavaGlow}
