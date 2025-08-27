@@ -30,11 +30,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  webpack: (config) => {
-    config.resolve.fallback = {
-      ...config.resolve.fallback,
-      fs: false,
-    };
+  webpack: (config, { isServer }) => {
+    // This is to solve the 'fs' module not found error in pdfkit
+    if (!isServer) {
+        config.resolve.fallback = {
+            ...config.resolve.fallback,
+            fs: false,
+        };
+    }
     return config;
   },
 };
