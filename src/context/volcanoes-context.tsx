@@ -360,31 +360,6 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   
   }, [volcanoes.length, volcanicInterval, performVolcanicActivityAnalysis]);
   
-  useEffect(() => {
-    if (volcanoes.length === 0 || avalancheInterval <= 0) return;
-  
-    let timeoutId: NodeJS.Timeout;
-    let currentIndex = 0;
-  
-    const processAvalancheQueue = async () => {
-      if (!isMounted.current) return;
-  
-      const volcanoIndex = currentIndex % volcanoes.length;
-      setCurrentAvalancheVolcanoIndex(volcanoIndex);
-      await performAvalancheRiskAnalysis(volcanoIndex);
-  
-      currentIndex++;
-      if (isMounted.current) {
-        timeoutId = setTimeout(processAvalancheQueue, avalancheInterval);
-      }
-    };
-  
-    processAvalancheQueue();
-  
-    return () => clearTimeout(timeoutId);
-  
-  }, [volcanoes.length, avalancheInterval, performAvalancheRiskAnalysis]);
-
 
   return (
     <VolcanoesContext.Provider value={{ volcanoes, setVolcanoes, volcanicActivityResults, avalancheRiskResults, currentVolcanoActivityIndex, currentAvalancheVolcanoIndex, volcanicInterval, avalancheInterval }}>
