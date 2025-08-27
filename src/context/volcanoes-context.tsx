@@ -338,27 +338,54 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (volcanoes.length === 0 || volcanicInterval <= 0) return;
   
-    let timeoutId: NodeJS.Timeout;
-    let currentIndex = 0;
+    let volcanicTimeoutId: NodeJS.Timeout;
+    const volcanicQueue = [...volcanoes.keys()];
   
     const processVolcanicQueue = async () => {
       if (!isMounted.current) return;
   
-      const volcanoIndex = currentIndex % volcanoes.length;
-      setCurrentVolcanoActivityIndex(volcanoIndex);
-      await performVolcanicActivityAnalysis(volcanoIndex);
-  
-      currentIndex++;
-      if (isMounted.current) {
-        timeoutId = setTimeout(processVolcanicQueue, volcanicInterval);
+      if (volcanicQueue.length > 0) {
+        const volcanoIndex = volcanicQueue.shift()!;
+        setCurrentVolcanoActivityIndex(volcanoIndex);
+        await performVolcanicActivityAnalysis(volcanoIndex);
+        if (isMounted.current) {
+          volcanicQueue.push(volcanoIndex); // Add it back to the end of the queue
+          volcanicTimeoutId = setTimeout(processVolcanicQueue, volcanicInterval);
+        }
       }
     };
   
     processVolcanicQueue();
   
-    return () => clearTimeout(timeoutId);
+    return () => clearTimeout(volcanicTimeoutId);
   
   }, [volcanoes.length, volcanicInterval, performVolcanicActivityAnalysis]);
+
+  useEffect(() => {
+    if (volcanoes.length === 0 || avalancheInterval <= 0) return;
+
+    let avalancheTimeoutId: NodeJS.Timeout;
+    const avalancheQueue = [...volcanoes.keys()];
+
+    const processAvalancheQueue = async () => {
+        if (!isMounted.current) return;
+
+        if (avalancheQueue.length > 0) {
+            const volcanoIndex = avalancheQueue.shift()!;
+            setCurrentAvalancheVolcanoIndex(volcanoIndex);
+            await performAvalancheRiskAnalysis(volcanoIndex);
+            if (isMounted.current) {
+                avalancheQueue.push(volcanoIndex); // Add it back to the end
+                avalancheTimeoutId = setTimeout(processAvalancheQueue, avalancheInterval);
+            }
+        }
+    };
+
+    processAvalancheQueue();
+
+    return () => clearTimeout(avalancheTimeoutId);
+    
+  }, [volcanoes.length, avalancheInterval, performAvalancheRiskAnalysis]);
   
 
   return (
