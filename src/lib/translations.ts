@@ -12,14 +12,15 @@ export const translations = {
         },
         reports: {
             title: "Generador de Reportes",
-            description: "Crea y descarga reportes en PDF con la actividad volcánica de las últimas 24 horas.",
+            description: "Crea y previsualiza reportes con la actividad volcánica de las últimas 24 horas, listos para imprimir o guardar como PDF.",
             generate: {
                 title: "Generar Nuevo Reporte",
-                description: "Haz clic en el botón para generar un reporte en PDF.",
+                description: "Haz clic en el botón para generar una vista previa del reporte.",
                 alertTitle: "Nota sobre los Datos",
                 alertDescription: "El reporte se generará utilizando los datos de actividad volcánica almacenados en tu navegador de las últimas 24 horas. Asegúrate de que el sistema de monitoreo automático haya estado funcionando para recopilar datos.",
-                button: "Descargar Reporte PDF",
-                loadingButton: "Generando Reporte...",
+                button: "Generar Reporte",
+                printButton: "Imprimir Reporte",
+                loadingButton: "Generando...",
             },
             noDataToast: {
                 title: "No Hay Datos Suficientes",
@@ -27,11 +28,11 @@ export const translations = {
             },
             successToast: {
                 title: "Reporte Generado",
-                description: "La descarga de tu reporte en PDF ha comenzado."
+                description: "La vista previa del reporte está lista. Ahora puedes imprimirlo."
             },
             errorToast: {
                 title: "Error al Generar Reporte",
-                description: "Ocurrió un error inesperado al crear el PDF."
+                description: "Ocurrió un error inesperado al crear el reporte."
             }
         },
         analysis: {
@@ -254,14 +255,15 @@ export const translations = {
         },
         reports: {
             title: "Report Generator",
-            description: "Create and download PDF reports with volcanic activity from the last 24 hours.",
+            description: "Create and preview reports with volcanic activity from the last 24 hours, ready to print or save as PDF.",
             generate: {
                 title: "Generate New Report",
-                description: "Click the button to generate a PDF report.",
+                description: "Click the button to generate a report preview.",
                 alertTitle: "Note on Data",
                 alertDescription: "The report will be generated using the volcanic activity data stored in your browser from the last 24 hours. Make sure the automatic monitoring system has been running to collect data.",
-                button: "Download PDF Report",
-                loadingButton: "Generating Report...",
+                button: "Generate Report",
+                printButton: "Print Report",
+                loadingButton: "Generating...",
             },
             noDataToast: {
                 title: "Not Enough Data",
@@ -269,11 +271,11 @@ export const translations = {
             },
             successToast: {
                 title: "Report Generated",
-                description: "Your PDF report download has started."
+                description: "The report preview is ready. You can now print it."
             },
             errorToast: {
                 title: "Error Generating Report",
-                description: "An unexpected error occurred while creating the PDF."
+                description: "An unexpected error occurred while creating the report."
             }
         },
         analysis: {

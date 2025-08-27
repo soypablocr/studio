@@ -30,7 +30,7 @@ export default function RootLayout({
         <LanguageProvider>
           <VolcanoesProvider>
             <SidebarProvider>
-              <Sidebar>
+              <Sidebar className="no-print">
                 <SidebarNav />
               </Sidebar>
               <SidebarInset>
