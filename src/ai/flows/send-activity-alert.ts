@@ -43,12 +43,12 @@ const sendActivityAlertFlow = ai.defineFlow(
     const apiKey = process.env.SENDGRID_API_KEY;
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 
-    if (!apiKey) {
-      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada. Asegúrate de tener un archivo .env.local con la clave.');
+    if (!apiKey || !fromEmail || apiKey === "YOUR_API_KEY_HERE" || fromEmail === "your.verified.email@example.com") {
+      const warningMessage = "SendGrid API key or sender email not configured. Skipping email alert.";
+      console.warn(warningMessage);
+      return { message: warningMessage };
     }
-    if (!fromEmail) {
-        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada. Asegúrate de que sea un correo verificado en SendGrid.');
-    }
+    
     if (input.emails.length === 0) {
         return { message: "No hay correos para enviar la alerta." };
     }

@@ -36,12 +36,10 @@ const sendTestAlertFlow = ai.defineFlow(
     const apiKey = process.env.SENDGRID_API_KEY;
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 
-    if (!apiKey) {
-      throw new Error('La variable de entorno SENDGRID_API_KEY no está configurada. Asegúrate de tener un archivo .env.local con la clave.');
+    if (!apiKey || !fromEmail || apiKey === "YOUR_API_KEY_HERE" || fromEmail === "your.verified.email@example.com") {
+        throw new Error('La variable de entorno SENDGRID_API_KEY o SENDGRID_FROM_EMAIL no está configurada correctamente en el archivo .env. Asegúrate de tener una clave válida y un correo verificado.');
     }
-    if (!fromEmail) {
-        throw new Error('La variable de entorno SENDGRID_FROM_EMAIL no está configurada. Asegúrate de que sea un correo verificado en SendGrid.');
-    }
+
     if (input.emails.length === 0) {
         return { message: "No hay correos para enviar la alerta de prueba." };
     }
