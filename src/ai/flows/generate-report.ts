@@ -8,6 +8,7 @@
 
 import {ai} from '@/ai/genkit';
 import { GenerateReportInputSchema, GenerateReportOutputSchema, type GenerateReportInput, type GenerateReportOutput } from '@/types';
+import { z } from 'zod';
 
 
 export async function generateReport(input: GenerateReportInput): Promise<GenerateReportOutput> {
