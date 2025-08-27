@@ -337,6 +337,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     const processVolcanicQueue = async () => {
       if (analysisQueue.current.length > 0) {
         const volcanoIndex = analysisQueue.current.shift()!;
+        setCurrentVolcanoActivityIndex(volcanoIndex);
         await performVolcanicActivityAnalysis(volcanoIndex);
         analysisQueue.current.push(volcanoIndex); 
       }
@@ -354,6 +355,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     const processAvalancheQueue = async () => {
       if (avalancheQueue.current.length > 0) {
         const volcanoIndex = avalancheQueue.current.shift()!;
+        setCurrentAvalancheVolcanoIndex(volcanoIndex);
         await performAvalancheRiskAnalysis(volcanoIndex);
         avalancheQueue.current.push(volcanoIndex);
       }
@@ -364,16 +366,6 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(intervalId);
   
   }, [volcanoes.length, avalancheInterval, performAvalancheRiskAnalysis]);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-        if(isMounted.current) {
-            setCurrentVolcanoActivityIndex(prev => (prev + 1) % volcanoes.length);
-            setCurrentAvalancheVolcanoIndex(prev => (prev + 1) % volcanoes.length);
-        }
-    }, 2000); // Fast update for UI rotation, analysis is decoupled
-    return () => clearInterval(intervalId);
-  },[volcanoes.length]);
 
 
   return (
