@@ -99,16 +99,6 @@ export default function AutoAnalysisPage() {
             <div className="xl:col-span-2 space-y-4">
                 <Card>
                     <CardHeader>
-                    <CardTitle>{t.volcanicActivityTrend}</CardTitle>
-                    <CardDescription>{t.last24hours}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ActivityChart />
-                    </CardContent>
-                </Card>
-
-                 <Card>
-                    <CardHeader>
                         <CardTitle>Cámara en Vivo</CardTitle>
                         <CardDescription>Monitoreo en tiempo real.</CardDescription>
                     </CardHeader>
@@ -121,6 +111,15 @@ export default function AutoAnalysisPage() {
                             aiHint={`${currentVolcano.name} volcano`}
                             type={currentVolcano.cameras[0].type}
                         />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                    <CardTitle>{t.volcanicActivityTrend}</CardTitle>
+                    <CardDescription>{t.last24hours}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ActivityChart />
                     </CardContent>
                 </Card>
                 
