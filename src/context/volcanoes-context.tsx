@@ -136,9 +136,10 @@ const initialVolcanoes: Volcano[] = [
         location: 'Islandia',
         lat: 63.88,
         lng: -22.35,
+        googleEarthLink: "https://earth.google.com/web/search/Reykjanes,+Iceland/@63.94064097,-22.24055489,169.43835816a,65363.20256329d,35y,0h,0t,0r/data=CoEBGlMSTQolMHg0OGQ2MDJkYmZkNWI5MTc3OjB4ZWY2MWI0YWQ2ZDEzOGI2ZhnuUF51LvVPQCEJoSh1bl02wCoSUmV5a2phbmVzLCBJY2VsYW5kGAIgASImCiQJGUqTa3YoIMARbIjdgW1HIMAZvt7HTXs_XEAhNqZdfUs3XEBCAggBOgMKATBCAggASg0I____________ARAA?authuser=0",
         historicalContext: 'Zona de intensa actividad volcánica reciente con múltiples fisuras y flujos de lava.',
         cameras: [
-            { id: '12-1', name: 'RÚV', url: 'https://www.youtube.com/watch?v=Pi8wg2QYZbU', status: 'En línea', type: 'video' }
+            { id: '12-1-a', name: 'RÚV', url: 'https://www.youtube.com/watch?v=Pi8wg2QYZbU', status: 'En línea', type: 'video' }
         ],
         emergencyNumbers: ["Emergencias: 112"],
     }
