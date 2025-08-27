@@ -92,6 +92,12 @@ export const translations = {
             lavaGlowNotDetected: 'No Detectado',
             volcanicActivityTrend: 'Tendencia de Actividad Volcánica',
             last24hours: 'Últimas 24 horas',
+            volcanicStates: {
+                normal: 'Normal',
+                precursor: 'Precursor',
+                anomalous_activity: 'Actividad Anómala',
+                eruption: 'Erupción'
+            },
         },
         avalancheWatch: {
             title: 'Alerta Temprana de Avalanchas',
@@ -328,6 +334,12 @@ export const translations = {
             lavaGlowNotDetected: 'Not Detected',
             volcanicActivityTrend: 'Volcanic Activity Trend',
             last24hours: 'Last 24 hours',
+            volcanicStates: {
+                normal: 'Normal',
+                precursor: 'Precursor',
+                anomalous_activity: 'Anomalous Activity',
+                eruption: 'Eruption'
+            },
         },
         avalancheWatch: {
             title: 'Early Avalanche Warning',

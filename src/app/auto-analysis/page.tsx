@@ -36,8 +36,8 @@ export default function AutoAnalysisPage() {
         const timeSinceLastUpdate = Date.now() - analysisResult.timestamp;
         return Math.min(100, (timeSinceLastUpdate / volcanicInterval) * 100);
     }, [analysisResult, volcanicInterval]);
-
-    const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates;
+    
+    const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates || {};
 
 
     if (!currentVolcano) {
@@ -159,12 +159,3 @@ export default function AutoAnalysisPage() {
     </div>
   );
 }
-
-// Add volcanicStates to translations
-const t = translations.en.autoAnalysis;
-t.volcanicStates = {
-    normal: 'Normal',
-    precursor: 'Precursor',
-    anomalous_activity: 'Anomalous Activity',
-    eruption: 'Eruption'
-};
