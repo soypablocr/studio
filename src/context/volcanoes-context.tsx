@@ -160,6 +160,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
 
   const [volcanicInterval, setVolcanicInterval] = useState(DEFAULT_VOLCANIC_INTERVAL * 1000);
   const [avalancheInterval, setAvalancheInterval] = useState(DEFAULT_AVALANCHE_INTERVAL * 1000);
+  const [areNotificationsSuspended, setAreNotificationsSuspended] = useState(false);
 
   useEffect(() => {
     isMounted.current = true;
@@ -179,12 +180,16 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       if (storedAvalancheInterval) {
         setAvalancheInterval(Math.max(10, JSON.parse(storedAvalancheInterval)) * 1000);
       }
+      const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
+      if (storedSuspendedStatus) {
+        setAreNotificationsSuspended(JSON.parse(storedSuspendedStatus));
+      }
     };
 
     loadSettings();
     
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === "notification_emails" || event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval") {
+      if (event.key === "notification_emails" || event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval" || event.key === "notifications_suspended") {
         loadSettings();
       }
     };
@@ -215,6 +220,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   };
 
   const handleVolcanicActivityAlert = useCallback(async (volcano: Volcano, camera: Camera, result: DetectVolcanicActivityOutput) => {
+    if (areNotificationsSuspended) return;
     if ((result.volcanicState === 'anomalous_activity' || result.volcanicState === 'eruption') && emails.length > 0) {
         try {
             await sendActivityAlert({
@@ -239,9 +245,10 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
             });
         }
     }
-  }, [emails, toast]);
+  }, [emails, toast, areNotificationsSuspended]);
 
   const handleAvalancheRiskAlert = useCallback(async (volcano: Volcano, camera: Camera, result: DetectAvalancheRiskOutput) => {
+    if (areNotificationsSuspended) return;
     if ((result.riskLevel === 'Considerable' || result.riskLevel === 'Alto') && emails.length > 0) {
         try {
             await sendActivityAlert({
@@ -267,7 +274,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
             });
         }
     }
-  }, [emails, toast]);
+  }, [emails, toast, areNotificationsSuspended]);
 
   const performVolcanicActivityAnalysis = useCallback(async (volcanoIndex: number) => {
     if (!isMounted.current || volcanoes.length === 0) return;

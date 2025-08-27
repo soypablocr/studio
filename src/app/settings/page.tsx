@@ -11,6 +11,8 @@ import { sendTestAlert } from "@/ai/flows/send-test-alert";
 import { Loader2, Trash2 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 
 
 export default function SettingsPage() {
@@ -21,10 +23,11 @@ export default function SettingsPage() {
 
   const [volcanicActivityInterval, setVolcanicActivityInterval] = useState<number>(60);
   const [avalancheRiskInterval, setAvalancheRiskInterval] = useState<number>(30);
+  const [notificationsSuspended, setNotificationsSuspended] = useState(false);
 
 
   useEffect(() => {
-    // Load emails from localStorage on component mount
+    // Load settings from localStorage on component mount
     const storedEmails = localStorage.getItem("notification_emails");
     if (storedEmails) {
       setEmails(JSON.parse(storedEmails));
@@ -33,7 +36,6 @@ export default function SettingsPage() {
       setEmails(["pablo.arce@outlook.com"]);
     }
 
-    // Load intervals from localStorage
     const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
     if (storedVolcanicInterval) {
         setVolcanicActivityInterval(JSON.parse(storedVolcanicInterval));
@@ -41,6 +43,10 @@ export default function SettingsPage() {
     const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
     if (storedAvalancheInterval) {
         setAvalancheRiskInterval(JSON.parse(storedAvalancheInterval));
+    }
+    const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
+    if (storedSuspendedStatus) {
+        setNotificationsSuspended(JSON.parse(storedSuspendedStatus));
     }
 
   }, []);
@@ -53,6 +59,11 @@ export default function SettingsPage() {
       localStorage.removeItem("notification_emails");
     }
   }, [emails]);
+
+  useEffect(() => {
+    localStorage.setItem("notifications_suspended", JSON.stringify(notificationsSuspended));
+  }, [notificationsSuspended]);
+
 
   const handleIntervalChange = (setter: React.Dispatch<React.SetStateAction<number>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -140,6 +151,23 @@ export default function SettingsPage() {
             <CardDescription>Establece cómo recibes las alertas críticas.</CardDescription>
           </CardHeader>
           <CardContent className="flex-grow space-y-6">
+             <div className="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                    <Label htmlFor="suspend-notifications" className="font-semibold">Suspender Notificaciones</Label>
+                    <p className="text-sm text-muted-foreground">
+                        {notificationsSuspended ? "Las notificaciones automáticas están pausadas." : "Las notificaciones automáticas están activas."}
+                    </p>
+                </div>
+                <Switch
+                    id="suspend-notifications"
+                    checked={notificationsSuspended}
+                    onCheckedChange={setNotificationsSuspended}
+                    aria-label="Suspender notificaciones"
+                />
+            </div>
+
+            <Separator />
+
             <div className="space-y-2">
               <Label htmlFor="email">Añadir Dirección de Correo</Label>
                <div className="flex gap-2">
@@ -185,7 +213,7 @@ export default function SettingsPage() {
             </div>
           </CardContent>
           <CardFooter className="mt-auto">
-            <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest}>
+            <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest || notificationsSuspended}>
               {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
               Enviar Alerta de Prueba
             </Button>
