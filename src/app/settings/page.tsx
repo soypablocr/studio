@@ -148,10 +148,6 @@ export default function SettingsPage() {
     }
   }
   
-  if (!isClient) {
-    return null;
-  }
-
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
       <div>
@@ -159,130 +155,136 @@ export default function SettingsPage() {
         <p className="text-muted-foreground">{t.description}</p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-2">
-        <Card className="flex flex-col">
-          <CardHeader>
-            <CardTitle>{t.notifications.title}</CardTitle>
-            <CardDescription>{t.notifications.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow space-y-6">
-             <div className="flex items-center justify-between p-4 border rounded-lg">
-                <div>
-                    <Label htmlFor="suspend-notifications" className="font-semibold">{t.notifications.suspendTitle}</Label>
-                    <p className="text-sm text-muted-foreground">
-                        {notificationsSuspended ? t.notifications.suspendDescriptionPaused : t.notifications.suspendDescriptionActive}
-                    </p>
+      {!isClient ? (
+        <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin" />
+        </div>
+      ) : (
+        <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-2">
+            <Card className="flex flex-col">
+            <CardHeader>
+                <CardTitle>{t.notifications.title}</CardTitle>
+                <CardDescription>{t.notifications.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow space-y-6">
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                        <Label htmlFor="suspend-notifications" className="font-semibold">{t.notifications.suspendTitle}</Label>
+                        <p className="text-sm text-muted-foreground">
+                            {notificationsSuspended ? t.notifications.suspendDescriptionPaused : t.notifications.suspendDescriptionActive}
+                        </p>
+                    </div>
+                    <Switch
+                        id="suspend-notifications"
+                        checked={notificationsSuspended}
+                        onCheckedChange={setNotificationsSuspended}
+                        aria-label="Suspend notifications"
+                    />
                 </div>
-                <Switch
-                    id="suspend-notifications"
-                    checked={notificationsSuspended}
-                    onCheckedChange={setNotificationsSuspended}
-                    aria-label="Suspend notifications"
-                />
-            </div>
 
-            <Separator />
+                <Separator />
 
-            <div className="space-y-2">
-              <Label htmlFor="email">{t.notifications.addEmailLabel}</Label>
-               <div className="flex gap-2">
-                <Input id="email" type="email" placeholder="nuevo@correo.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} 
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddEmail()}
-                />
-                <Button onClick={handleAddEmail}>{t.notifications.addEmailButton}</Button>
-               </div>
-            </div>
-            <div className="space-y-2">
-              <Label>{t.notifications.registeredEmailsLabel}</Label>
-              <Card className="overflow-hidden">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>{t.notifications.emailTableHeader}</TableHead>
-                            <TableHead className="text-right">{t.notifications.actionTableHeader}</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {emails.length > 0 ? (
-                            emails.map(email => (
-                                <TableRow key={email}>
-                                    <TableCell className="font-medium">{email}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon" onClick={() => handleRemoveEmail(email)}>
-                                            <Trash2 className="w-4 h-4" />
-                                            <span className="sr-only">Eliminar {email}</span>
-                                        </Button>
+                <div className="space-y-2">
+                <Label htmlFor="email">{t.notifications.addEmailLabel}</Label>
+                <div className="flex gap-2">
+                    <Input id="email" type="email" placeholder="nuevo@correo.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} 
+                        onKeyDown={(e) => e.key === 'Enter' && handleAddEmail()}
+                    />
+                    <Button onClick={handleAddEmail}>{t.notifications.addEmailButton}</Button>
+                </div>
+                </div>
+                <div className="space-y-2">
+                <Label>{t.notifications.registeredEmailsLabel}</Label>
+                <Card className="overflow-hidden">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{t.notifications.emailTableHeader}</TableHead>
+                                <TableHead className="text-right">{t.notifications.actionTableHeader}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {emails.length > 0 ? (
+                                emails.map(email => (
+                                    <TableRow key={email}>
+                                        <TableCell className="font-medium">{email}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => handleRemoveEmail(email)}>
+                                                <Trash2 className="w-4 h-4" />
+                                                <span className="sr-only">Eliminar {email}</span>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={2} className="text-center text-muted-foreground">
+                                        {t.notifications.noEmails}
                                     </TableCell>
                                 </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell colSpan={2} className="text-center text-muted-foreground">
-                                    {t.notifications.noEmails}
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-              </Card>
+                            )}
+                        </TableBody>
+                    </Table>
+                </Card>
+                </div>
+            </CardContent>
+            <CardFooter className="mt-auto">
+                <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest || notificationsSuspended}>
+                {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                {t.notifications.sendTestAlertButton}
+                </Button>
+            </CardFooter>
+            </Card>
+
+            <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t.analysisIntervals.title}</CardTitle>
+                        <CardDescription>{t.analysisIntervals.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="volcanic-interval">{t.analysisIntervals.volcanicIntervalLabel}</Label>
+                            <div className="flex gap-2">
+                                <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={handleIntervalChange(setVolcanicActivityInterval)} />
+                                <Button onClick={handleSaveVolcanicInterval}>{t.analysisIntervals.saveButton}</Button>
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="avalanche-interval">{t.analysisIntervals.avalancheIntervalLabel}</Label>
+                            <div className="flex gap-2">
+                                <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={handleIntervalChange(setAvalancheRiskInterval)} />
+                                <Button onClick={handleSaveAvalancheInterval}>{t.analysisIntervals.saveButton}</Button>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t.language.title}</CardTitle>
+                        <CardDescription>{t.language.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <LanguageToggle />
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t.appearance.title}</CardTitle>
+                        <CardDescription>{t.appearance.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="theme-toggle">{t.appearance.themeLabel}</Label>
+                            <ThemeToggle />
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
-          </CardContent>
-          <CardFooter className="mt-auto">
-            <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest || notificationsSuspended}>
-              {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {t.notifications.sendTestAlertButton}
-            </Button>
-          </CardFooter>
-        </Card>
-
-        <div className="space-y-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>{t.analysisIntervals.title}</CardTitle>
-                    <CardDescription>{t.analysisIntervals.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="volcanic-interval">{t.analysisIntervals.volcanicIntervalLabel}</Label>
-                        <div className="flex gap-2">
-                            <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={handleIntervalChange(setVolcanicActivityInterval)} />
-                            <Button onClick={handleSaveVolcanicInterval}>{t.analysisIntervals.saveButton}</Button>
-                        </div>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="avalanche-interval">{t.analysisIntervals.avalancheIntervalLabel}</Label>
-                         <div className="flex gap-2">
-                            <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={handleIntervalChange(setAvalancheRiskInterval)} />
-                            <Button onClick={handleSaveAvalancheInterval}>{t.analysisIntervals.saveButton}</Button>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-             <Card>
-                <CardHeader>
-                    <CardTitle>{t.language.title}</CardTitle>
-                    <CardDescription>{t.language.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <LanguageToggle />
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>{t.appearance.title}</CardTitle>
-                    <CardDescription>{t.appearance.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="theme-toggle">{t.appearance.themeLabel}</Label>
-                        <ThemeToggle />
-                    </div>
-                </CardContent>
-            </Card>
         </div>
-      </div>
+      )}
     </div>
   );
 }
