@@ -55,18 +55,20 @@ export default function SettingsPage() {
   }, [emails]);
 
 
-  const handleVolcanicIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    const numberValue = value === '' ? 0 : parseInt(value, 10);
-    setVolcanicActivityInterval(numberValue);
-    localStorage.setItem("volcanic_activity_interval", JSON.stringify(numberValue));
+  const handleSaveVolcanicInterval = () => {
+    localStorage.setItem("volcanic_activity_interval", JSON.stringify(volcanicActivityInterval));
+    toast({
+        title: "Intervalo Guardado",
+        description: `El intervalo de actividad volcánica se ha establecido en ${volcanicActivityInterval} segundos.`,
+    });
   };
   
-  const handleAvalancheIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    const numberValue = value === '' ? 0 : parseInt(value, 10);
-    setAvalancheRiskInterval(numberValue);
-    localStorage.setItem("avalanche_risk_interval", JSON.stringify(numberValue));
+  const handleSaveAvalancheInterval = () => {
+    localStorage.setItem("avalanche_risk_interval", JSON.stringify(avalancheRiskInterval));
+    toast({
+        title: "Intervalo Guardado",
+        description: `El intervalo de riesgo de avalancha se ha establecido en ${avalancheRiskInterval} segundos.`,
+    });
   };
 
 
@@ -190,11 +192,17 @@ export default function SettingsPage() {
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="volcanic-interval">Intervalo de Actividad Volcánica (segundos)</Label>
-                        <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={handleVolcanicIntervalChange} />
+                        <div className="flex gap-2">
+                            <Input id="volcanic-interval" type="number" min="10" value={volcanicActivityInterval} onChange={(e) => setVolcanicActivityInterval(parseInt(e.target.value, 10))} />
+                            <Button onClick={handleSaveVolcanicInterval}>Guardar</Button>
+                        </div>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="avalanche-interval">Intervalo de Riesgo de Avalancha (segundos)</Label>
-                        <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={handleAvalancheIntervalChange} />
+                         <div className="flex gap-2">
+                            <Input id="avalanche-interval" type="number" min="10" value={avalancheRiskInterval} onChange={(e) => setAvalancheRiskInterval(parseInt(e.target.value, 10))} />
+                            <Button onClick={handleSaveAvalancheInterval}>Guardar</Button>
+                        </div>
                     </div>
                 </CardContent>
             </Card>
