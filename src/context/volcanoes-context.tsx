@@ -145,8 +145,8 @@ const initialVolcanoes: Volcano[] = [
     }
 ];
 
-const DEFAULT_VOLCANIC_INTERVAL = 60; 
-const DEFAULT_AVALANCHE_INTERVAL = 30; 
+const DEFAULT_VOLCANIC_INTERVAL = 120; 
+const DEFAULT_AVALANCHE_INTERVAL = 90; 
 
 export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [volcanoes, setVolcanoes] = useState<Volcano[]>(initialVolcanoes);
