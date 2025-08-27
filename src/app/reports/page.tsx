@@ -22,7 +22,6 @@ const generatePdfOnClient = async (input: GenerateReportInput) => {
     const doc = new PDFDocument({
         size: 'A4',
         margins: { top: 50, bottom: 50, left: 72, right: 72 },
-        font: 'Helvetica'
     });
 
     const stream = doc.pipe({
@@ -43,7 +42,10 @@ const generatePdfOnClient = async (input: GenerateReportInput) => {
         },
         destroy() {},
         endCallback() {}
-    });
+    } as any);
+
+    // Register a font
+    doc.font('Helvetica');
 
     // Header
     doc.fontSize(20).font('Helvetica-Bold').text('Volcanic Activity Report', { align: 'center' });
