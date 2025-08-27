@@ -17,7 +17,7 @@ export async function generateReport(input: GenerateReportInput): Promise<Genera
 
 const prompt = ai.definePrompt({
     name: 'generateReportPrompt',
-    input: {schema: GenerateReportInputSchema},
+    input: {schema: z.object({ activityDataJson: z.string(), language: z.enum(['es', 'en']) })},
     output: {schema: GenerateReportOutputSchema},
     prompt: `You are a senior volcanologist analyst at a global monitoring center. Your task is to write a brief but comprehensive executive summary of the volcanic activity from the last 24 hours based on the provided data. The report must be written in {{language}}.
 
@@ -25,7 +25,7 @@ The target audience for this report is a government agency, so the tone should b
 
 Data:
 \`\`\`json
-{{{JSON.stringify activityData}}}
+{{{activityDataJson}}}
 \`\`\`
 
 Instructions:
@@ -44,7 +44,10 @@ const generateReportFlow = ai.defineFlow(
     outputSchema: GenerateReportOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+        activityDataJson: JSON.stringify(input.activityData, null, 2),
+        language: input.language,
+    });
     return output!;
   }
 );
