@@ -31,6 +31,8 @@ export function SidebarNav() {
   const t = translations[language];
 
   const menuItems = [
+    { href: "/auto-analysis", label: t.sidebar.dashboard, icon: LayoutDashboard },
+    { href: "/avalanche-watch", label: t.sidebar.avalanche, icon: MountainSnow },
     { href: "/volcanoes", label: t.sidebar.volcanoes, icon: Mountain },
     { href: "/analysis", label: t.sidebar.manualAnalysis, icon: FlaskConical },
     { href: "/reports", label: t.sidebar.reports, icon: FileText },
