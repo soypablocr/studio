@@ -110,6 +110,7 @@ const initialVolcanoes: Volcano[] = [
       location: "Japón",
       lat: 31.5855,
       lng: 130.6575,
+      googleEarthLink: "https://earth.google.com/web/search/Sakurajima,+Sakurajimaakamizuch%c5%8d,+Kagoshima,+Japan/@31.58333255,130.65,603.20094739a,3711.42091268d,35y,0h,0t,0r/data=CqIBGnQSbgolMHgzNTNlZjU3MjAwNmFlZDk3OjB4OTc2NWFkMTRjZjYxOGU5NBl1rb1PVZU_QCHNzMzMzFRgQCozU2FrdXJhamltYSwgU2FrdXJhamltYWFrYW1penVjaMWNLCBLYWdvc2hpbWEsIEphcGFuGAIgASImCiQJpDHYOwBsM0ARPK7zllNkM0AZxSce1ABoY8Ah9LDgCyJqY8BCAggBOgMKATBCAggASg0I____________ARAA",
       historicalContext: "Volcán compuesto muy activo con persistentes erupciones vulcanianas que producen grandes nubes de ceniza.",
       cameras: [
         { id: "5-1", name: "MBC Live Camera", url: "https://www.youtube.com/watch?v=PeElJClXtzE", status: "En línea", type: 'video' },
