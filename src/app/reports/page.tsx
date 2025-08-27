@@ -11,13 +11,13 @@ import { useVolcanoes } from "@/context/volcanoes-context";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
-import { generateReport, GenerateReportInput } from "@/ai/flows/generate-report";
-import PDFDocument from 'pdfkit';
-import { saveAs } from 'file-saver';
+import { generateReport, GenerateReportInput, GenerateReportOutput } from "@/ai/flows/generate-report";
 
 
-const generatePdfOnClient = async (input: GenerateReportInput) => {
-    const reportContent = await generateReport(input);
+const generatePdfOnClient = async (reportContent: GenerateReportOutput, input: GenerateReportInput) => {
+    // Dynamically import pdfkit and file-saver only on the client side
+    const PDFDocument = (await import('pdfkit')).default;
+    const { saveAs } = await import('file-saver');
 
     const doc = new PDFDocument({
         size: 'A4',
@@ -25,7 +25,6 @@ const generatePdfOnClient = async (input: GenerateReportInput) => {
     });
 
     const stream = doc.pipe({
-        // A writable stream implementation for the browser
         chunks: [] as Buffer[],
         write(chunk: any) {
             this.chunks.push(Buffer.from(chunk));
@@ -34,7 +33,6 @@ const generatePdfOnClient = async (input: GenerateReportInput) => {
             const pdfBlob = new Blob(this.chunks, { type: 'application/pdf' });
             saveAs(pdfBlob, `volcanic_report_${new Date().toISOString().split('T')[0]}.pdf`);
         },
-        // Implement other stream methods if needed, though they might not be used by pdfkit
         on(event: any, callback: any) {
             if (event === 'finish') {
                 this.endCallback = callback;
@@ -133,13 +131,18 @@ export default function ReportsPage() {
                     description: t.noDataToast.description,
                     variant: "destructive"
                 });
+                setIsLoading(false);
                 return;
             }
             
-            await generatePdfOnClient({
+            const reportInput: GenerateReportInput = {
                 activityData: recentActivity,
                 language: language
-            });
+            };
+            
+            const reportContent = await generateReport(reportInput);
+            
+            await generatePdfOnClient(reportContent, reportInput);
 
             toast({
                 title: t.successToast.title,
