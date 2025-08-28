@@ -114,6 +114,12 @@ export const translations = {
             detectedInCrater: 'Detectado en el cráter',
             volcanicActivityTrend: 'Tendencia de Actividad Volcánica',
             last24hours: 'Últimas 24 horas',
+            aiExplanation: 'Explicación de la IA',
+            noAnalysisData: 'Los datos del análisis aparecerán aquí.',
+            analyzing: "Analizando",
+            pause: 'Pausar',
+            resume: 'Reanudar',
+            next: 'Siguiente',
             volcanicStates: {
                 normal: 'Normal',
                 precursor: 'Precursor',
@@ -195,7 +201,7 @@ export const translations = {
             },
             analysisIntervals: {
                 title: 'Intervalo de Análisis Automático (Global)',
-                description: 'Define la frecuencia con la que el sistema analiza el conjunto completo de volcanes.',
+                description: 'Define la frecuencia con la que el sistema analiza el conjunto completo de volcanes en un ciclo.',
                 globalIntervalLabel: 'Intervalo del Ciclo de Análisis',
                 minutes60: '60 minutos',
                 minutes90: '90 minutos',
@@ -387,6 +393,12 @@ export const translations = {
             detectedInCrater: 'Detected in crater',
             volcanicActivityTrend: 'Volcanic Activity Trend',
             last24hours: 'Last 24 hours',
+            aiExplanation: 'AI Explanation',
+            noAnalysisData: 'Analysis data will appear here.',
+            analyzing: 'Analyzing',
+            pause: 'Pause',
+            resume: 'Resume',
+            next: 'Next',
             volcanicStates: {
                 normal: 'Normal',
                 precursor: 'Precursor',
@@ -468,7 +480,7 @@ export const translations = {
             },
             analysisIntervals: {
                 title: 'Automatic Analysis Interval (Global)',
-                description: 'Defines how often the system analyzes the entire set of volcanoes.',
+                description: 'Defines how often the system analyzes the entire set of volcanoes in a cycle.',
                 globalIntervalLabel: 'Analysis Cycle Interval',
                 minutes60: '60 minutes',
                 minutes90: '90 minutes',

@@ -4,50 +4,49 @@
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Cloudy, Loader2, Mountain, Sparkles, Thermometer } from "lucide-react";
+import { AlertTriangle, Cloudy, Loader2, Mountain, Pause, Play, SkipForward } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 
 
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, runAnalysisForVolcano, isLoading: isAnalysisLoading } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, runAnalysisForVolcano, isLoading: isContextLoading, isAnalysisPaused, pauseAnalysis, resumeAnalysis } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].autoAnalysis;
     
-    const [currentVolcanoId, setCurrentVolcanoId] = useState<string | undefined>(volcanoes[0]?.id);
-    const [lastUpdatedVolcanoId, setLastUpdatedVolcanoId] = useState<string | undefined>();
+    const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
+    const [isCarouselPaused, setIsCarouselPaused] = useState(false);
 
     useEffect(() => {
-        if (!currentVolcanoId && volcanoes.length > 0) {
-            setCurrentVolcanoId(volcanoes[0].id);
-        }
-    }, [volcanoes, currentVolcanoId]);
+        if (isCarouselPaused) return;
 
-    // Track which volcano is currently being updated by the global loading state
-    useEffect(() => {
-        if (isAnalysisLoading) {
-            // A simple way to find the volcano being loaded is to find one without a recent result.
-            // This is an approximation. A more robust way might involve passing the currently-analyzing ID through the context.
-            const loadingVolcano = volcanoes.find(v => !volcanicActivityResults[v.id] || (Date.now() - volcanicActivityResults[v.id].timestamp > 10000));
-            if(loadingVolcano) setLastUpdatedVolcanoId(loadingVolcano.id);
+        const carouselTimer = setInterval(() => {
+            setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
+        }, 15000); // Rotate every 15 seconds
+
+        return () => clearInterval(carouselTimer);
+    }, [volcanoes.length, isCarouselPaused]);
+
+    const handleNext = () => {
+        setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
+    };
+
+    const handleTogglePause = () => {
+        const newPausedState = !isCarouselPaused;
+        setIsCarouselPaused(newPausedState);
+        if (newPausedState) {
+            pauseAnalysis();
         } else {
-            setLastUpdatedVolcanoId(undefined);
+            resumeAnalysis();
         }
-    }, [isAnalysisLoading, volcanoes, volcanicActivityResults]);
-
-
-    const currentVolcano = volcanoes.find(v => v.id === currentVolcanoId);
+    };
+    
+    const currentVolcano = volcanoes[currentVolcanoIndex];
     const analysisResult = currentVolcano ? volcanicActivityResults[currentVolcano.id] : null;
     
     const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates || {};
@@ -74,16 +73,14 @@ export default function AutoAnalysisPage() {
             </div>
         </div>
          <div className="flex items-center gap-2">
-            <Select value={currentVolcanoId} onValueChange={setCurrentVolcanoId}>
-                <SelectTrigger className="w-[280px]">
-                    <SelectValue placeholder="Selecciona un volcán" />
-                </SelectTrigger>
-                <SelectContent>
-                    {volcanoes.map(v => (
-                        <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+            <Button variant="outline" size="icon" onClick={handleTogglePause}>
+                {isCarouselPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                <span className="sr-only">{isCarouselPaused ? t.resume : t.pause}</span>
+            </Button>
+             <Button variant="outline" size="icon" onClick={handleNext}>
+                <SkipForward className="h-4 w-4" />
+                <span className="sr-only">{t.next}</span>
+            </Button>
         </div>
       </div>
       
@@ -93,7 +90,7 @@ export default function AutoAnalysisPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
-                        {isAnalysisLoading && currentVolcanoId === lastUpdatedVolcanoId && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                        {isContextLoading && volcanicActivityResults[currentVolcano.id]?.isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{currentVolcano.name}</div>
@@ -164,21 +161,21 @@ export default function AutoAnalysisPage() {
                                 <CardDescription>Detalles de la última detección de la IA.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {isAnalysisLoading && currentVolcanoId === lastUpdatedVolcanoId && (
+                                {isContextLoading && volcanicActivityResults[currentVolcano.id]?.isLoading && (
                                      <div className="flex items-center justify-center py-8">
                                          <Loader2 className="w-6 h-6 animate-spin" />
-                                         <p className="ml-2">Analizando {currentVolcano.name}...</p>
+                                         <p className="ml-2">{t.analyzing} {currentVolcano.name}...</p>
                                      </div>
                                 )}
                                 {analysisResult && analysisResult.result ? (
                                     <div>
-                                        <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
+                                        <h3 className="mb-2 font-semibold">{t.aiExplanation}</h3>
                                         <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
                                     </div>
                                 ) : (
-                                    !isAnalysisLoading && (
-                                        <div className="flex items-center justify-center py-8 text-center">
-                                            <p>Los datos del análisis automático aparecerán aquí.</p>
+                                    !volcanicActivityResults[currentVolcano.id]?.isLoading && (
+                                        <div className="flex flex-col items-center justify-center py-8 text-center">
+                                            <p className="mb-4">{t.noAnalysisData}</p>
                                         </div>
                                     )
                                 )}
