@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Gauge, Loader2, Mountain, Pause, Percent, Play, SkipForward } from "lucide-react";
+import { AlertTriangle, Gauge, Loader2, Mountain, Percent } from "lucide-react";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";

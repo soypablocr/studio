@@ -166,6 +166,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [analysisInterval, setAnalysisInterval] = useState(DEFAULT_ANALYSIS_INTERVAL);
   
   const analysisTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const currentVolcanoIndexRef = useRef(0);
 
   const loadSettings = useCallback(() => {
     const storedInterval = localStorage.getItem("global_analysis_interval");
@@ -246,45 +247,52 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const performFullAnalysis = useCallback(async (volcano: Volcano) => {
-      if (!volcano || volcano.cameras.length === 0) {
-          return;
-      }
-      
-      const camera = volcano.cameras[0];
-      const imageUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
+  const runAnalysisOnCurrentVolcano = useCallback(async () => {
+    if (volcanoes.length === 0) return;
 
-      if (!imageUrl) return;
+    const volcano = volcanoes[currentVolcanoIndexRef.current];
+    console.log(`Analyzing ${volcano.name}... (${new Date().toLocaleString()})`);
 
-      try {
-          const photoDataUri = await getImageDataUri(imageUrl);
-          const result = await analyzeVolcanoImage({
-              photoDataUri,
-              volcanoName: volcano.name,
-              historicalContext: volcano.historicalContext
-          });
-          
-          setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { result: result.volcanicActivity, timestamp: Date.now() } }));
-          setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { result: result.avalancheRisk, timestamp: Date.now() } }));
-          
-          await handleVolcanicActivityAlert(volcano, result.volcanicActivity);
-          await handleAvalancheRiskAlert(volcano, result.avalancheRisk);
+    if (!volcano || volcano.cameras.length === 0) {
+      // Move to the next volcano
+      currentVolcanoIndexRef.current = (currentVolcanoIndexRef.current + 1) % volcanoes.length;
+      return;
+    }
+    
+    const camera = volcano.cameras[0];
+    const imageUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
 
-      } catch (error: any) {
-          console.error(`Error analyzing ${volcano.name}:`, error);
-          const errorMessage = error.message || "An unknown error occurred.";
-          setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { error: errorMessage, timestamp: Date.now() } }));
-          setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { error: errorMessage, timestamp: Date.now() } }));
-      }
-  }, [handleVolcanicActivityAlert, handleAvalancheRiskAlert]);
+    if (!imageUrl) {
+      currentVolcanoIndexRef.current = (currentVolcanoIndexRef.current + 1) % volcanoes.length;
+      return;
+    };
 
+    try {
+        const photoDataUri = await getImageDataUri(imageUrl);
+        const result = await analyzeVolcanoImage({
+            photoDataUri,
+            volcanoName: volcano.name,
+            historicalContext: volcano.historicalContext
+        });
+        
+        setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { result: result.volcanicActivity, timestamp: Date.now() } }));
+        setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { result: result.avalancheRisk, timestamp: Date.now() } }));
+        
+        await handleVolcanicActivityAlert(volcano, result.volcanicActivity);
+        await handleAvalancheRiskAlert(volcano, result.avalancheRisk);
 
-  const runFullAnalysisCycle = useCallback(async () => {
-    console.log(`Running full analysis cycle... (${new Date().toLocaleString()})`);
-    const analysisPromises = volcanoes.map(volcano => performFullAnalysis(volcano));
-    await Promise.allSettled(analysisPromises);
-    console.log(`Full analysis cycle completed. (${new Date().toLocaleString()})`);
-  }, [volcanoes, performFullAnalysis]);
+    } catch (error: any) {
+        console.error(`Error analyzing ${volcano.name}:`, error);
+        const errorMessage = error.message || "An unknown error occurred.";
+        setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { error: errorMessage, timestamp: Date.now() } }));
+        setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { error: errorMessage, timestamp: Date.now() } }));
+    }
+
+    // Move to the next volcano for the next cycle
+    currentVolcanoIndexRef.current = (currentVolcanoIndexRef.current + 1) % volcanoes.length;
+
+  }, [volcanoes, handleVolcanicActivityAlert, handleAvalancheRiskAlert]);
+
 
   useEffect(() => {
     const startTimer = () => {
@@ -293,12 +301,12 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         }
         
         analysisTimerRef.current = setTimeout(async () => {
-            await runFullAnalysisCycle();
+            await runAnalysisOnCurrentVolcano();
             startTimer(); // Reschedule after completion
         }, analysisInterval);
     };
 
-    runFullAnalysisCycle(); // Run on initial load
+    runAnalysisOnCurrentVolcano(); // Run on initial load
     startTimer();
       
     return () => {
@@ -306,7 +314,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
             clearTimeout(analysisTimerRef.current);
         }
     };
-  }, [analysisInterval, runFullAnalysisCycle]);
+  }, [analysisInterval, runAnalysisOnCurrentVolcano]);
 
 
   return (
@@ -329,3 +337,5 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    

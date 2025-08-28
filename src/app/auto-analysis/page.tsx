@@ -4,7 +4,7 @@
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain, Pause, Play, SkipForward } from "lucide-react";
+import { AlertTriangle, Cloudy, Loader2, Mountain, Thermometer } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
