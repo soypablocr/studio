@@ -14,7 +14,6 @@ import {
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Activity, Thermometer, Wind, Waves, Mountain, Newspaper, Loader2, RefreshCw } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
-import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { getVolcanoNews, GetVolcanoNewsOutput } from "@/ai/flows/get-volcano-news";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -234,24 +233,6 @@ export default function VolcanoDetailPage() {
 
         <NewsSection volcanoName={volcano.name} />
 
-        <Card>
-            <CardHeader>
-                <CardTitle>{t.liveCameras}</CardTitle>
-                <CardDescription>{t.liveCamerasDescription}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-1 lg:grid-cols-2">
-                {volcano.cameras.map(camera => (
-                    <CameraFeed
-                        key={camera.id}
-                        name={camera.name}
-                        status={camera.status}
-                        url={camera.url}
-                        aiHint={`${volcano.name} volcano`}
-                        type={camera.type}
-                    />
-                ))}
-            </CardContent>
-        </Card>
     </div>
   );
 }
