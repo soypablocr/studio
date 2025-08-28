@@ -57,17 +57,18 @@ const prompt = ai.definePrompt({
 {{media url=photoDataUri}}
 
 **Proceso de Análisis (Cadena de Pensamiento):**
+**Basándote únicamente en la evidencia visual de la imagen proporcionada**, realiza las siguientes evaluaciones:
 
 **Parte 1: Análisis de Actividad Volcánica**
-1.  **Diferenciación de Pluma vs. Nube:** Analiza el origen, forma y color de cualquier pluma para distinguirla de nubes meteorológicas. Las plumas volcánicas emanan de un cráter; las nubes no.
-2.  **Análisis de Incandescencia:** Busca brillo rojizo/anaranjado cerca del cráter, indicativo de lava.
-3.  **Clasificación Volcánica:** Basado en la evidencia, clasifica el estado volcánico ('normal', 'precursor', 'anomalous_activity', 'eruption'). Sé conservador; solo usa estados elevados si la evidencia es fuerte. Si no hay evidencia clara, clasifica como 'normal'.
+1.  **Diferenciación de Pluma vs. Nube:** Analiza el origen, forma, color y opacidad de cualquier pluma para distinguirla de nubes meteorológicas. Las plumas volcánicas emanan de un cráter activo, son más opacas y a menudo tienen un color grisáceo o marrón. Las nubes están en la atmósfera y no se originan en el volcán.
+2.  **Análisis de Incandescencia:** Busca un brillo rojizo/anaranjado inequívoco cerca del cráter o en sus flancos, indicativo de lava. Este brillo debe ser distinguible de la iluminación artificial o la luz solar.
+3.  **Clasificación Volcánica:** Basado en la evidencia visual, clasifica el estado volcánico ('normal', 'precursor', 'anomalous_activity', 'eruption'). Sé extremadamente conservador. Si no hay evidencia **visual clara e inequívoca** de actividad, clasifica como 'normal' y establece los indicadores booleanos (ashPlume, lavaGlow, etc.) en \`false\`. Solo usa estados elevados si la evidencia es fuerte.
 
 **Parte 2: Análisis de Riesgo de Avalancha**
-1.  **Cobertura de Nieve:** Evalúa si hay nieve reciente no consolidada.
-2.  **Signos de Inestabilidad:** Busca grietas, cornisas de nieve sobrecargadas o avalanchas recientes.
-3.  **Terreno:** Evalúa la pendiente de las laderas en la imagen (30-45 grados es lo más peligroso).
-4.  **Clasificación de Riesgo:** Basado en tu análisis, clasifica el riesgo de avalancha ('Bajo', 'Moderado', 'Considerable', 'Alto'). Prioriza la seguridad; en caso de duda, elige un nivel de riesgo más alto.
+1.  **Cobertura de Nieve:** Evalúa si hay nieve reciente no consolidada visible en las laderas.
+2.  **Signos de Inestabilidad:** Busca grietas de avalancha, cornisas de nieve sobrecargadas o evidencia de avalanchas recientes.
+3.  **Terreno:** Evalúa la pendiente de las laderas en la imagen (las pendientes entre 30-45 grados son las más peligrosas).
+4.  **Clasificación de Riesgo:** Basado en tu análisis visual, clasifica el riesgo de avalancha ('Bajo', 'Moderado', 'Considerable', 'Alto'). Prioriza la seguridad; en caso de duda, elige un nivel de riesgo más alto.
 
 **Instrucción Final:**
 Proporciona siempre la estructura JSON completa con ambas claves, \`volcanicActivity\` y \`avalancheRisk\`, incluso si no se detecta actividad en una de las dos áreas.
