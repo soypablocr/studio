@@ -33,7 +33,7 @@ export default function SettingsPage() {
   const { language } = useLanguage();
   const t = translations[language].settings;
 
-  const [globalInterval, setGlobalInterval] = useState("240");
+  const [globalInterval, setGlobalInterval] = useState("14400");
   
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);
@@ -236,10 +236,13 @@ export default function SettingsPage() {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="60">{t.analysisIntervals.minutes60}</SelectItem>
-                                        <SelectItem value="90">{t.analysisIntervals.minutes90}</SelectItem>
-                                        <SelectItem value="120">{t.analysisIntervals.minutes120}</SelectItem>
-                                        <SelectItem value="240">{t.analysisIntervals.minutes240}</SelectItem>
+                                        <SelectItem value="60">{t.analysisIntervals.minutes1}</SelectItem>
+                                        <SelectItem value="300">{t.analysisIntervals.minutes5}</SelectItem>
+                                        <SelectItem value="420">{t.analysisIntervals.minutes7}</SelectItem>
+                                        <SelectItem value="600">{t.analysisIntervals.minutes10}</SelectItem>
+                                        <SelectItem value="900">{t.analysisIntervals.minutes15}</SelectItem>
+                                        <SelectItem value="1800">{t.analysisIntervals.minutes30}</SelectItem>
+                                        <SelectItem value="3600">{t.analysisIntervals.hour1}</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -278,3 +281,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+    

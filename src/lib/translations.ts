@@ -203,10 +203,13 @@ export const translations = {
                 title: 'Intervalo de Análisis Automático (Global)',
                 description: 'Define la frecuencia con la que el sistema analiza el conjunto completo de volcanes en un ciclo.',
                 globalIntervalLabel: 'Intervalo del Ciclo de Análisis',
-                minutes60: '60 minutos',
-                minutes90: '90 minutos',
-                minutes120: '120 minutos (2 horas)',
-                minutes240: '240 minutos (4 horas)',
+                minutes1: '1 minuto',
+                minutes5: '5 minutos',
+                minutes7: '7 minutos',
+                minutes10: '10 minutos',
+                minutes15: '15 minutos',
+                minutes30: '30 minutos',
+                hour1: '1 hora',
                 saveButton: 'Guardar Cambios',
                 saveToast: {
                     title: "Configuración Guardada",
@@ -482,10 +485,13 @@ export const translations = {
                 title: 'Automatic Analysis Interval (Global)',
                 description: 'Defines how often the system analyzes the entire set of volcanoes in a cycle.',
                 globalIntervalLabel: 'Analysis Cycle Interval',
-                minutes60: '60 minutes',
-                minutes90: '90 minutes',
-                minutes120: '120 minutes (2 hours)',
-                minutes240: '240 minutes (4 hours)',
+                minutes1: '1 minute',
+                minutes5: '5 minutes',
+                minutes7: '7 minutes',
+                minutes10: '10 minutes',
+                minutes15: '15 minutes',
+                minutes30: '30 minutes',
+                hour1: '1 hour',
                 saveButton: 'Save Changes',
                 saveToast: {
                     title: "Settings Saved",
@@ -559,3 +565,5 @@ export const translations = {
         }
     },
 };
+
+    
