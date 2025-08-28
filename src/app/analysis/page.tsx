@@ -59,26 +59,26 @@ export default function AnalysisPage() {
     setResult(null);
 
     try {
-      let analysisResult;
       let dataUriToAnalyze: string | null = photoDataUri;
 
       if (analysisType === 'url' && imageUrl) {
         dataUriToAnalyze = await getImageDataUri(imageUrl);
       }
       
-      if (dataUriToAnalyze) {
-        analysisResult = await analyzeVolcanoImage({
-            photoDataUri: dataUriToAnalyze,
-            volcanoName: "Desconocido (análisis manual)",
-            historicalContext: "Contexto no proporcionado. El análisis se basará únicamente en la imagen."
-        });
-      } else {
+      if (!dataUriToAnalyze) {
         throw new Error(t.error.noImage);
       }
+      
+      const analysisResult = await analyzeVolcanoImage({
+          photoDataUri: dataUriToAnalyze,
+          volcanoName: "Desconocido (análisis manual)",
+          historicalContext: "Contexto no proporcionado. El análisis se basará únicamente en la imagen."
+      });
 
       setResult(analysisResult);
     } catch (e: any) {
-      setError(e.message || t.error.analysisError);
+      const errorMessage = e.message || t.error.analysisError;
+      setError(errorMessage);
       console.error(e);
     } finally {
       setIsLoading(false);
