@@ -14,12 +14,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("es");
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem("language") as Language | null;
     if (storedLanguage && ["es", "en"].includes(storedLanguage)) {
       setLanguage(storedLanguage);
     }
+    setIsHydrated(true);
   }, []);
 
   const handleSetLanguage = useCallback((lang: Language) => {
@@ -27,6 +29,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("language", lang);
     document.documentElement.lang = lang;
   }, []);
+
+  if (!isHydrated) {
+    return null;
+  }
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage }}>
