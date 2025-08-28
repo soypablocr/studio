@@ -222,7 +222,8 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
                   explanation: result.explanation,
                   mapLink: volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
                   videoLink: volcano.cameras[0]?.url,
-                  emergencyNumbers: volcano.emergencyNumbers
+                  emergencyNumbers: volcano.emergencyNumbers,
+                  isSuspended: isSuspended,
               });
           } catch (error) {
               console.error("Failed to send volcanic activity alert:", error);
@@ -301,7 +302,8 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
                 confidence: result.confidence,
                 mapLink: volcano.googleEarthLink ?? `https://earth.google.com/web/search/${volcano.lat},${volcano.lng}`,
                 videoLink: volcano.cameras[0]?.url,
-                emergencyNumbers: volcano.emergencyNumbers
+                emergencyNumbers: volcano.emergencyNumbers,
+                isSuspended: isSuspended,
             });
         } catch (error) {
             console.error("Failed to send avalanche risk alert:", error);

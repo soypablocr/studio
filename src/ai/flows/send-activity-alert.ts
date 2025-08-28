@@ -20,7 +20,8 @@ const SendActivityAlertInputSchema = z.object({
   videoLink: z.string().url().describe('The URL to the live video feed of the volcano.'),
   confidence: z.number().optional().describe('The confidence level of the analysis (0-1).'),
   explanation: z.string().optional().describe('The AI-generated explanation for the state.'),
-  emergencyNumbers: z.array(z.string()).optional().describe('A list of emergency contact numbers for the region.')
+  emergencyNumbers: z.array(z.string()).optional().describe('A list of emergency contact numbers for the region.'),
+  isSuspended: z.boolean().optional().describe('Whether notifications are currently suspended.')
 });
 export type SendActivityAlertInput = z.infer<typeof SendActivityAlertInputSchema>;
 
@@ -40,6 +41,13 @@ const sendActivityAlertFlow = ai.defineFlow(
     outputSchema: SendActivityAlertOutputSchema,
   },
   async (input) => {
+
+    if (input.isSuspended) {
+        const message = "Las notificaciones están suspendidas. No se envió ninguna alerta.";
+        console.log(message);
+        return { message: message };
+    }
+
     const apiKey = process.env.SENDGRID_API_KEY;
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 

@@ -132,7 +132,7 @@ export default function SettingsPage() {
             });
             return;
         }
-        const result = await sendTestAlert({ emails: emails });
+        const result = await sendTestAlert({ emails: emails, isSuspended: notificationsSuspended });
         toast({
             title: t.notifications.testAlertSentToast.title,
             description: result.message,
@@ -229,7 +229,7 @@ export default function SettingsPage() {
                 </div>
             </CardContent>
             <CardFooter className="mt-auto">
-                <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest || notificationsSuspended}>
+                <Button variant="outline" onClick={handleTestAlert} disabled={isLoadingTest}>
                 {isLoadingTest ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                 {t.notifications.sendTestAlertButton}
                 </Button>

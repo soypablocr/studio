@@ -14,6 +14,7 @@ import sgMail from '@sendgrid/mail';
 
 const SendTestAlertInputSchema = z.object({
   emails: z.array(z.string().email()).describe('The email addresses to send the test alert to.'),
+  isSuspended: z.boolean().optional().describe('Whether notifications are currently suspended.')
 });
 export type SendTestAlertInput = z.infer<typeof SendTestAlertInputSchema>;
 
@@ -33,6 +34,12 @@ const sendTestAlertFlow = ai.defineFlow(
     outputSchema: SendTestAlertOutputSchema,
   },
   async (input) => {
+    if (input.isSuspended) {
+        const message = "Las notificaciones están suspendidas. No se envió ninguna alerta de prueba.";
+        console.log(message);
+        return { message: message };
+    }
+
     const apiKey = process.env.SENDGRID_API_KEY;
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 
