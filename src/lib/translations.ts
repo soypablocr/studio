@@ -138,6 +138,9 @@ export const translations = {
             riskLevelDescription: 'Evaluación del peligro de avalancha.',
             analysisConfidence: 'Confianza del Análisis',
             analysisConfidenceDescription: 'Confianza de la IA en la evaluación',
+            pause: 'Pausar',
+            resume: 'Reanudar',
+            next: 'Siguiente',
         },
         glossary: {
             title: 'Glosario de Términos',
@@ -420,6 +423,9 @@ export const translations = {
             riskLevelDescription: 'Avalanche hazard assessment.',
             analysisConfidence: 'Analysis Confidence',
             analysisConfidenceDescription: 'AI confidence in the assessment',
+            pause: 'Pause',
+            resume: 'Resume',
+            next: 'Next',
         },
         glossary: {
             title: 'Glossary of Terms',
@@ -565,5 +571,3 @@ export const translations = {
         }
     },
 };
-
-    

@@ -5,33 +5,45 @@ import { useState, useEffect } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Loader2, Mountain, Percent } from "lucide-react";
+import { AlertTriangle, Loader2, Mountain, Percent, Pause, Play, SkipForward } from "lucide-react";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 export default function AvalancheWatchPage() {
-    const { volcanoes, avalancheRiskResults, isLoading: isContextLoading } = useVolcanoes();
+    const { volcanoes, avalancheRiskResults, isAnalysisPaused, pauseAnalysis, resumeAnalysis } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].avalancheWatch;
     
-    const [currentVolcanoId, setCurrentVolcanoId] = useState<string | undefined>(undefined);
-    
-    useEffect(() => {
-        if (!currentVolcanoId && volcanoes.length > 0) {
-            setCurrentVolcanoId(volcanoes[0].id);
-        }
-    }, [volcanoes, currentVolcanoId]);
+    const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
+    const [isCarouselPaused, setIsCarouselPaused] = useState(false);
 
-    const currentVolcano = volcanoes.find(v => v.id === currentVolcanoId);
+    useEffect(() => {
+        if (isCarouselPaused) {
+            pauseAnalysis();
+            return;
+        }
+
+        resumeAnalysis();
+
+        const carouselTimer = setInterval(() => {
+            setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
+        }, 15000); // Rotate every 15 seconds
+
+        return () => clearInterval(carouselTimer);
+    }, [volcanoes.length, isCarouselPaused, pauseAnalysis, resumeAnalysis]);
+
+    const handleNext = () => {
+        setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
+    };
+
+    const handleTogglePause = () => {
+        setIsCarouselPaused(prevState => !prevState);
+    };
+
+    const currentVolcano = volcanoes[currentVolcanoIndex];
     const analysisResult = currentVolcano ? avalancheRiskResults[currentVolcano.id] : null;
 
     if (volcanoes.length === 0) {
@@ -55,16 +67,14 @@ export default function AvalancheWatchPage() {
             </div>
         </div>
         <div className="flex items-center gap-2">
-            <Select value={currentVolcanoId} onValueChange={setCurrentVolcanoId}>
-                <SelectTrigger className="w-[280px]">
-                    <SelectValue placeholder="Selecciona un volcán" />
-                </SelectTrigger>
-                <SelectContent>
-                    {volcanoes.map(v => (
-                        <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+            <Button variant="outline" size="icon" onClick={handleTogglePause}>
+                {isCarouselPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                <span className="sr-only">{isCarouselPaused ? t.resume : t.pause}</span>
+            </Button>
+             <Button variant="outline" size="icon" onClick={handleNext} disabled={!isCarouselPaused}>
+                <SkipForward className="h-4 w-4" />
+                <span className="sr-only">{t.next}</span>
+            </Button>
         </div>
       </div>
       
