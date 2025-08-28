@@ -2,7 +2,7 @@
 export const translations = {
     es: {
         sidebar: {
-            dashboard: 'Panel',
+            volcanicAlert: 'Alerta Volcánica',
             volcanoes: 'Volcanes',
             avalanche: 'Alerta de Avalancha',
             manualAnalysis: 'Análisis Manual',
@@ -216,7 +216,7 @@ export const translations = {
             description: 'Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis Auto".',
             liveCameras: 'Cámaras en Vivo',
             viewOnMap: 'Ver en mapa',
-            viewPanel: 'Ver Panel',
+            viewPanel: 'Ver Alerta',
         },
         volcanoDetailPage: {
             redirecting: 'Redirigiendo al panel de análisis...',
@@ -265,7 +265,7 @@ export const translations = {
     },
     en: {
         sidebar: {
-            dashboard: 'Dashboard',
+            volcanicAlert: 'Volcanic Alert',
             volcanoes: 'Volcanoes',
             avalanche: 'Avalanche Watch',
             manualAnalysis: 'Manual Analysis',
@@ -479,7 +479,7 @@ export const translations = {
             description: 'Monitor active volcanoes from around the world. For detailed analysis, go to the "Auto Analysis" section.',
             liveCameras: 'Live Cameras',
             viewOnMap: 'View on map',
-            viewPanel: 'View Panel',
+            viewPanel: 'View Alert',
         },
         volcanoDetailPage: {
             redirecting: 'Redirecting to analysis dashboard...',
