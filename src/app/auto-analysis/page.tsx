@@ -8,9 +8,6 @@ import { AlertTriangle, Cloudy, Loader2, Mountain, Sparkles, Thermometer } from 
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { SummaryCard } from "@/components/dashboard/summary-card";
-import { summarizeDashboard } from "@/ai/flows/summarize-dashboard";
-import { useQuery } from "@/hooks/use-query";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import {
@@ -39,12 +36,6 @@ export default function AutoAnalysisPage() {
 
     const currentVolcano = volcanoes.find(v => v.id === currentVolcanoId);
     const analysisResult = currentVolcano ? volcanicActivityResults[currentVolcano.id] : null;
-
-    const { data: summary, isLoading: isSummaryLoading, error: summaryError } = useQuery(
-      summarizeDashboard,
-      {},
-      { enabled: !!currentVolcano && !!analysisResult?.result }
-    );
     
     const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates || {};
 
@@ -76,8 +67,8 @@ export default function AutoAnalysisPage() {
             </div>
         </div>
          <div className="flex items-center gap-2">
-            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading || !currentVolcanoId}>
-                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') ? (
+            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading && currentVolcanoId === currentVolcano?.id || !currentVolcanoId}>
+                {isAnalysisLoading && currentVolcanoId === currentVolcano?.id ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         {t.analyzing}
@@ -172,7 +163,6 @@ export default function AutoAnalysisPage() {
                         )}
                     </div>
                     <div className="space-y-4">
-                        <SummaryCard summary={summary?.summary ?? null} isLoading={isSummaryLoading || (isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : ''))} />
                         <Card>
                             <CardHeader>
                                 <CardTitle>Resultados del Análisis</CardTitle>

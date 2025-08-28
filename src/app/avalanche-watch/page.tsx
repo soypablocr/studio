@@ -63,8 +63,8 @@ export default function AvalancheWatchPage() {
             </div>
         </div>
         <div className="flex items-center gap-2">
-            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading || !currentVolcanoId}>
-                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') ? (
+            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading && currentVolcanoId === currentVolcano?.id || !currentVolcanoId}>
+                {isAnalysisLoading && currentVolcanoId === currentVolcano?.id ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         {t.analyzing}
