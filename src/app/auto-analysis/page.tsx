@@ -4,7 +4,7 @@
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Cloudy, Loader2, Mountain, Thermometer } from "lucide-react";
+import { AlertTriangle, Cloudy, Loader2, Mountain, Sparkles, Thermometer } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -21,10 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, analysisInterval } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, runAnalysisForVolcano, isLoading: isAnalysisLoading } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].autoAnalysis;
     
@@ -42,10 +43,16 @@ export default function AutoAnalysisPage() {
     const { data: summary, isLoading: isSummaryLoading, error: summaryError } = useQuery(
       summarizeDashboard,
       {},
-      { refetchInterval: 60000, enabled: !!currentVolcano }
+      { enabled: !!currentVolcano && !!analysisResult?.result }
     );
     
     const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates || {};
+
+    const handleRunAnalysis = () => {
+        if(currentVolcanoId) {
+            runAnalysisForVolcano(currentVolcanoId);
+        }
+    }
 
 
     if (volcanoes.length === 0) {
@@ -65,12 +72,25 @@ export default function AutoAnalysisPage() {
                 <h1 className="text-3xl font-bold tracking-tight font-headline">
                 {t.title}
                 </h1>
-                <p className="text-muted-foreground">{t.description.replace('{interval}', (analysisInterval / 1000 / 60).toString())}</p>
+                <p className="text-muted-foreground">{t.description}</p>
             </div>
         </div>
-         <div className="w-full max-w-xs">
+         <div className="flex items-center gap-2">
+            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading || !currentVolcanoId}>
+                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {t.analyzing}
+                    </>
+                ) : (
+                    <>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        {t.analyzeNow}
+                    </>
+                )}
+            </Button>
             <Select value={currentVolcanoId} onValueChange={setCurrentVolcanoId}>
-                <SelectTrigger>
+                <SelectTrigger className="w-[280px]">
                     <SelectValue placeholder="Selecciona un volcán" />
                 </SelectTrigger>
                 <SelectContent>
@@ -88,7 +108,6 @@ export default function AutoAnalysisPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
-                        {(Object.keys(volcanicActivityResults).length === 0) && <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />}
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{currentVolcano.name}</div>
@@ -97,20 +116,20 @@ export default function AutoAnalysisPage() {
                 </Card>
                 <StatCard
                     title={t.alertLevel}
-                    value={analysisResult?.result?.volcanicState ? (volcanicStateTranslations[analysisResult.result.volcanicState] || analysisResult.result.volcanicState) : t.loading}
-                    description={t.alertLevelDescription}
+                    value={analysisResult?.result?.volcanicState ? (volcanicStateTranslations[analysisResult.result.volcanicState] || analysisResult.result.volcanicState) : t.noData}
+                    description={analysisResult?.timestamp ? `${t.lastAnalysis}: ${new Date(analysisResult.timestamp).toLocaleString()}` : t.alertLevelDescription}
                     icon={AlertTriangle}
                 />
                 <StatCard
                     title={t.ashPlume}
-                    value={analysisResult?.result?.ashPlume ? t.ashPlumeDetected : t.ashPlumeNotDetected}
-                    description="Basado en análisis de imagen"
+                    value={analysisResult?.result?.ashPlume ? t.ashPlumeDetected : (analysisResult?.result ? t.ashPlumeNotDetected : t.noData)}
+                    description={t.basedOnImage}
                     icon={Cloudy}
                 />
                 <StatCard
                     title={t.lavaGlow}
-                    value={analysisResult?.result?.lavaGlow ? t.lavaGlowDetected : t.lavaGlowNotDetected}
-                    description="Detectado en el cráter"
+                    value={analysisResult?.result?.lavaGlow ? t.lavaGlowDetected : (analysisResult?.result ? t.lavaGlowNotDetected : t.noData)}
+                    description={t.detectedInCrater}
                     icon={Thermometer}
                     iconColorClass={analysisResult?.result?.lavaGlow ? "text-destructive" : ""}
                 />
@@ -153,23 +172,30 @@ export default function AutoAnalysisPage() {
                         )}
                     </div>
                     <div className="space-y-4">
-                        <SummaryCard summary={summary?.summary ?? null} isLoading={isSummaryLoading} />
+                        <SummaryCard summary={summary?.summary ?? null} isLoading={isSummaryLoading || (isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : ''))} />
                         <Card>
                             <CardHeader>
                                 <CardTitle>Resultados del Análisis</CardTitle>
                                 <CardDescription>Detalles de la última detección de la IA.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {analysisResult && analysisResult.result ? (
+                                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') && (
+                                     <div className="flex items-center justify-center py-8">
+                                         <Loader2 className="w-6 h-6 animate-spin" />
+                                         <p className="ml-2">Analizando...</p>
+                                     </div>
+                                )}
+                                {!isAnalysisLoading && analysisResult && analysisResult.result ? (
                                     <div>
                                         <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
                                         <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center justify-center py-8">
-                                        <Loader2 className="w-6 h-6 animate-spin" />
-                                        <p className="ml-2">Esperando resultados del primer análisis...</p>
-                                    </div>
+                                    !isAnalysisLoading && (
+                                        <div className="flex items-center justify-center py-8 text-center">
+                                            <p>Aún no hay resultados. Haz clic en "Analizar Ahora" para empezar.</p>
+                                        </div>
+                                    )
                                 )}
                             </CardContent>
                         </Card>
@@ -180,5 +206,3 @@ export default function AutoAnalysisPage() {
     </div>
   );
 }
-
-    

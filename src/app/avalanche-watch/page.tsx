@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Gauge, Loader2, Mountain, Percent } from "lucide-react";
+import { AlertTriangle, Loader2, Mountain, Percent, Sparkles } from "lucide-react";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
@@ -17,10 +17,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 
 export default function AvalancheWatchPage() {
-    const { volcanoes, avalancheRiskResults, analysisInterval } = useVolcanoes();
+    const { volcanoes, avalancheRiskResults, runAnalysisForVolcano, isLoading: isAnalysisLoading } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].avalancheWatch;
     
@@ -34,6 +35,12 @@ export default function AvalancheWatchPage() {
 
     const currentVolcano = volcanoes.find(v => v.id === currentVolcanoId);
     const analysisResult = currentVolcano ? avalancheRiskResults[currentVolcano.id] : null;
+
+    const handleRunAnalysis = () => {
+        if(currentVolcanoId) {
+            runAnalysisForVolcano(currentVolcanoId);
+        }
+    }
 
     if (volcanoes.length === 0) {
         return (
@@ -52,12 +59,25 @@ export default function AvalancheWatchPage() {
                 <h1 className="text-3xl font-bold tracking-tight font-headline">
                 {t.title}
                 </h1>
-                <p className="text-muted-foreground">{t.description.replace('{interval}', (analysisInterval / 1000 / 60).toString())}</p>
+                <p className="text-muted-foreground">{t.description}</p>
             </div>
         </div>
-        <div className="w-full max-w-xs">
+        <div className="flex items-center gap-2">
+            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading || !currentVolcanoId}>
+                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {t.analyzing}
+                    </>
+                ) : (
+                    <>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        {t.analyzeNow}
+                    </>
+                )}
+            </Button>
             <Select value={currentVolcanoId} onValueChange={setCurrentVolcanoId}>
-                <SelectTrigger>
+                <SelectTrigger className="w-[280px]">
                     <SelectValue placeholder="Selecciona un volcán" />
                 </SelectTrigger>
                 <SelectContent>
@@ -75,7 +95,6 @@ export default function AvalancheWatchPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
-                        {(Object.keys(avalancheRiskResults).length === 0) && <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />}
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{currentVolcano.name}</div>
@@ -84,13 +103,13 @@ export default function AvalancheWatchPage() {
                 </Card>
                 <StatCard
                     title={t.riskLevel}
-                    value={analysisResult?.result?.riskLevel || t.loading}
-                    description={t.riskLevelDescription}
+                    value={analysisResult?.result?.riskLevel || t.noData}
+                    description={analysisResult?.timestamp ? `${t.lastAnalysis}: ${new Date(analysisResult.timestamp).toLocaleString()}` : t.riskLevelDescription}
                     icon={AlertTriangle}
                 />
                 <StatCard
                     title={t.analysisConfidence}
-                    value={analysisResult?.result ? `${Math.round(analysisResult.result.confidence * 100)}%` : t.loading}
+                    value={analysisResult?.result ? `${Math.round(analysisResult.result.confidence * 100)}%` : t.noData}
                     description={t.analysisConfidenceDescription}
                     icon={Percent}
                 />
@@ -112,16 +131,23 @@ export default function AvalancheWatchPage() {
                                 <CardDescription>Detalles de la última evaluación de riesgo de la IA.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {analysisResult && analysisResult.result ? (
+                                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') && (
+                                     <div className="flex items-center justify-center py-8">
+                                         <Loader2 className="w-6 h-6 animate-spin" />
+                                         <p className="ml-2">Analizando...</p>
+                                     </div>
+                                )}
+                                {!isAnalysisLoading && analysisResult && analysisResult.result ? (
                                     <div>
                                         <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
                                         <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center justify-center py-8">
-                                        <Loader2 className="w-6 h-6 animate-spin" />
-                                        <p className="ml-2">Esperando resultados del primer análisis...</p>
-                                    </div>
+                                     !isAnalysisLoading && (
+                                        <div className="flex items-center justify-center py-8 text-center">
+                                            <p>Aún no hay resultados. Haz clic en "Analizar Ahora" para empezar.</p>
+                                        </div>
+                                    )
                                 )}
                             </CardContent>
                         </Card>
@@ -151,5 +177,3 @@ export default function AvalancheWatchPage() {
     </div>
   );
 }
-
-    

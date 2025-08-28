@@ -34,7 +34,6 @@ export default function SettingsPage() {
   const t = translations[language].settings;
 
 
-  const [analysisInterval, setAnalysisInterval] = useState<number>(3600);
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
@@ -46,14 +45,7 @@ export default function SettingsPage() {
     } else {
       setEmails(["pablo.arce@outlook.com"]);
     }
-
-    const storedInterval = localStorage.getItem("global_analysis_interval");
-    if (storedInterval) {
-        setAnalysisInterval(JSON.parse(storedInterval));
-    } else {
-        setAnalysisInterval(3600); // 60 minutes default
-    }
-
+    
     const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
     if (storedSuspendedStatus) {
         setNotificationsSuspended(JSON.parse(storedSuspendedStatus));
@@ -77,16 +69,6 @@ export default function SettingsPage() {
     }
   }, [notificationsSuspended, isClient]);
 
-
-  const handleSaveInterval = () => {
-    localStorage.setItem("global_analysis_interval", JSON.stringify(analysisInterval));
-    toast({
-        title: t.analysisIntervals.intervalSavedToast.title,
-        description: t.analysisIntervals.intervalSavedToast.description
-    });
-    // This dispatch is necessary to notify other tabs/components of the change.
-    window.dispatchEvent(new Event('storage'));
-  };
 
   const handleAddEmail = () => {
     if (newEmail && !emails.includes(newEmail) && /.+@.+\..+/.test(newEmail)) {
@@ -132,13 +114,6 @@ export default function SettingsPage() {
         setIsLoadingTest(false);
     }
   }
-  
-  const intervalOptions = [
-    { value: 3600, label: `60 ${t.analysisIntervals.minutes}` },
-    { value: 5400, label: `90 ${t.analysisIntervals.minutes}` },
-    { value: 7200, label: `120 ${t.analysisIntervals.minutes}` },
-    { value: 14400, label: `240 ${t.analysisIntervals.minutes}` },
-  ];
 
   return (
     <div className="container p-4 mx-auto space-y-8 md:p-8">
@@ -231,34 +206,6 @@ export default function SettingsPage() {
             <div className="space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle>{t.analysisIntervals.title}</CardTitle>
-                        <CardDescription>{t.analysisIntervals.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="volcanic-interval">{t.analysisIntervals.globalIntervalLabel}</Label>
-                            <Select 
-                                value={String(analysisInterval)} 
-                                onValueChange={(value) => setAnalysisInterval(Number(value))}
-                            >
-                                <SelectTrigger id="volcanic-interval">
-                                    <SelectValue placeholder={t.analysisIntervals.selectPlaceholder} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {intervalOptions.map(option => (
-                                        <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </CardContent>
-                    <CardFooter>
-                        <Button onClick={handleSaveInterval}>{t.analysisIntervals.saveButton}</Button>
-                    </CardFooter>
-                </Card>
-
-                <Card>
-                    <CardHeader>
                         <CardTitle>{t.language.title}</CardTitle>
                         <CardDescription>{t.language.description}</CardDescription>
                     </CardHeader>
@@ -285,5 +232,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
-    
