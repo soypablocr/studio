@@ -146,7 +146,7 @@ const initialVolcanoes: Volcano[] = [
 ];
 
 const DEFAULT_VOLCANIC_INTERVAL = 120;
-const DEFAULT_AVALANCHE_INTERVAL = 90;
+const DEFAULT_AVALANCHE_INTERVAL = 180;
 
 const getYoutubeThumbnailUrl = (url: string) => {
     if (!url) return null;
@@ -384,3 +384,5 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    

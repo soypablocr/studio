@@ -191,13 +191,14 @@ export const translations = {
             analysisIntervals: {
                 title: 'Intervalos de Análisis',
                 description: 'Define la frecuencia con la que el sistema busca nueva actividad.',
-                volcanicIntervalLabel: 'Intervalo de Actividad Volcánica (segundos)',
-                avalancheIntervalLabel: 'Intervalo de Riesgo de Avalancha (segundos)',
-                saveButton: 'Guardar',
+                volcanicIntervalLabel: 'Intervalo de Actividad Volcánica',
+                avalancheIntervalLabel: 'Intervalo de Riesgo de Avalancha',
+                minutes: 'minutos',
+                selectPlaceholder: 'Selecciona un intervalo',
                 intervalSavedToast: {
                     title: "Intervalo Guardado",
-                    volcanicDescription: "El intervalo de actividad volcánica se ha establecido en {interval} segundos.",
-                    avalancheDescription: "El intervalo de riesgo de avalancha se ha establecido en {interval} segundos."
+                    volcanicDescription: "El intervalo de actividad volcánica se ha establecido en {interval} minutos.",
+                    avalancheDescription: "El intervalo de riesgo de avalancha se ha establecido en {interval} minutos."
                 }
             },
             language: {
@@ -454,13 +455,14 @@ export const translations = {
             analysisIntervals: {
                 title: 'Analysis Intervals',
                 description: 'Define how often the system checks for new activity.',
-                volcanicIntervalLabel: 'Volcanic Activity Interval (seconds)',
-                avalancheIntervalLabel: 'Avalanche Risk Interval (seconds)',
-                saveButton: 'Save',
+                volcanicIntervalLabel: 'Volcanic Activity Interval',
+                avalancheIntervalLabel: 'Avalanche Risk Interval',
+                minutes: 'minutes',
+                selectPlaceholder: 'Select an interval',
                 intervalSavedToast: {
                     title: "Interval Saved",
-                    volcanicDescription: "Volcanic activity interval has been set to {interval} seconds.",
-                    avalancheDescription: "Avalanche risk interval has been set to {interval} seconds."
+                    volcanicDescription: "Volcanic activity interval has been set to {interval} minutes.",
+                    avalancheDescription: "Avalanche risk interval has been set to {interval} minutes."
                 }
             },
             language: {
@@ -527,5 +529,7 @@ export const translations = {
         }
     },
 };
+
+    
 
     
