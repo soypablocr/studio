@@ -5,15 +5,16 @@ import { useMemo } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Gauge, Loader2, Mountain, Percent } from "lucide-react";
+import { AlertTriangle, Gauge, Loader2, Mountain, Pause, Percent, Play } from "lucide-react";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
+import { Button } from "@/components/ui/button";
 
 export default function AvalancheWatchPage() {
-    const { volcanoes, avalancheRiskResults, currentAvalancheVolcanoIndex, avalancheInterval } = useVolcanoes();
+    const { volcanoes, avalancheRiskResults, currentAvalancheVolcanoIndex, avalancheInterval, isPaused, setIsPaused } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].avalancheWatch;
     
@@ -21,10 +22,10 @@ export default function AvalancheWatchPage() {
     const analysisResult = avalancheRiskResults[currentVolcano?.id];
 
      const progress = useMemo(() => {
-        if (!analysisResult) return 0;
+        if (!analysisResult || isPaused) return 100;
         const timeSinceLastUpdate = Date.now() - analysisResult.timestamp;
         return Math.min(100, (timeSinceLastUpdate / avalancheInterval) * 100);
-    }, [analysisResult, avalancheInterval]);
+    }, [analysisResult, avalancheInterval, isPaused]);
 
 
     if (!currentVolcano) {
@@ -47,6 +48,14 @@ export default function AvalancheWatchPage() {
                 <p className="text-muted-foreground">{t.description.replace('{interval}', (avalancheInterval / 1000).toString())}</p>
             </div>
         </div>
+         <Button
+            variant={isPaused ? "destructive" : "outline"}
+            size="icon"
+            onClick={() => setIsPaused(!isPaused)}
+            aria-label={isPaused ? "Reanudar análisis" : "Pausar análisis"}
+        >
+            {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+        </Button>
       </div>
       <Progress value={progress} />
       
@@ -54,7 +63,7 @@ export default function AvalancheWatchPage() {
           <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
-                  <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />
+                  {!isPaused && <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />}
               </CardHeader>
               <CardContent>
                   <div className="text-2xl font-bold">{currentVolcano.name}</div>

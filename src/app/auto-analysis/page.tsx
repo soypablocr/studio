@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain } from "lucide-react";
+import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain, Pause, Play } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -16,9 +16,10 @@ import { summarizeDashboard } from "@/ai/flows/summarize-dashboard";
 import { useQuery } from "@/hooks/use-query";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
+import { Button } from "@/components/ui/button";
 
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval, isPaused, setIsPaused } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].autoAnalysis;
 
@@ -32,10 +33,10 @@ export default function AutoAnalysisPage() {
     );
 
     const progress = useMemo(() => {
-        if (!analysisResult) return 0;
+        if (!analysisResult || isPaused) return 100;
         const timeSinceLastUpdate = Date.now() - analysisResult.timestamp;
         return Math.min(100, (timeSinceLastUpdate / volcanicInterval) * 100);
-    }, [analysisResult, volcanicInterval]);
+    }, [analysisResult, volcanicInterval, isPaused]);
     
     const volcanicStateTranslations: { [key: string]: string } = t.volcanicStates || {};
 
@@ -60,6 +61,14 @@ export default function AutoAnalysisPage() {
                 <p className="text-muted-foreground">{t.description.replace('{interval}', (volcanicInterval / 1000).toString())}</p>
             </div>
         </div>
+        <Button
+            variant={isPaused ? "destructive" : "outline"}
+            size="icon"
+            onClick={() => setIsPaused(!isPaused)}
+            aria-label={isPaused ? "Reanudar análisis" : "Pausar análisis"}
+        >
+            {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+        </Button>
       </div>
       <Progress value={progress} />
       
@@ -67,7 +76,7 @@ export default function AutoAnalysisPage() {
           <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
-                  <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />
+                  {!isPaused && <Loader2 className="h-4 w-4 text-muted-foreground animate-spin" />}
               </CardHeader>
               <CardContent>
                   <div className="text-2xl font-bold">{currentVolcano.name}</div>
