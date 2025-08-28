@@ -48,6 +48,8 @@ type VolcanoesContextType = {
   avalancheInterval: number;
   isPaused: boolean;
   setIsPaused: React.Dispatch<React.SetStateAction<boolean>>;
+  goToNextVolcano: () => void;
+  goToNextAvalancheVolcano: () => void;
 };
 
 const VolcanoesContext = createContext<VolcanoesContextType | undefined>(undefined);
@@ -261,6 +263,13 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }
   }, [volcanoes, handleVolcanicActivityAlert]);
 
+  const goToNextVolcano = useCallback(() => {
+    if (volcanicActivityTimerRef.current) {
+        clearTimeout(volcanicActivityTimerRef.current);
+    }
+    setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+  }, [volcanoes.length]);
+
   useEffect(() => {
     const runAnalysisCycle = async () => {
         if (isPaused) return;
@@ -342,6 +351,12 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }
   }, [volcanoes, handleAvalancheRiskAlert]);
 
+  const goToNextAvalancheVolcano = useCallback(() => {
+    if (avalancheRiskTimerRef.current) {
+        clearTimeout(avalancheRiskTimerRef.current);
+    }
+    setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
+  }, [volcanoes.length]);
 
   useEffect(() => {
     const runAnalysisCycle = async () => {
@@ -371,7 +386,20 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <VolcanoesContext.Provider value={{ volcanoes, setVolcanoes, volcanicActivityResults, avalancheRiskResults, currentVolcanoActivityIndex, currentAvalancheVolcanoIndex, volcanicInterval, avalancheInterval, isPaused, setIsPaused }}>
+    <VolcanoesContext.Provider value={{ 
+        volcanoes, 
+        setVolcanoes, 
+        volcanicActivityResults, 
+        avalancheRiskResults, 
+        currentVolcanoActivityIndex, 
+        currentAvalancheVolcanoIndex, 
+        volcanicInterval, 
+        avalancheInterval, 
+        isPaused, 
+        setIsPaused,
+        goToNextVolcano,
+        goToNextAvalancheVolcano
+    }}>
       {children}
     </VolcanoesContext.Provider>
   );

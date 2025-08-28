@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain, Pause, Play } from "lucide-react";
+import { AlertTriangle, Cloudy, Gauge, Loader2, Thermometer, Wind, Waves, Mountain, Pause, Play, SkipForward } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,7 +19,7 @@ import { translations } from "@/lib/translations";
 import { Button } from "@/components/ui/button";
 
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval, isPaused, setIsPaused } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, currentVolcanoActivityIndex, volcanicInterval, isPaused, setIsPaused, goToNextVolcano } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].autoAnalysis;
 
@@ -61,14 +61,25 @@ export default function AutoAnalysisPage() {
                 <p className="text-muted-foreground">{t.description.replace('{interval}', (volcanicInterval / 1000).toString())}</p>
             </div>
         </div>
-        <Button
-            variant={isPaused ? "destructive" : "outline"}
-            size="icon"
-            onClick={() => setIsPaused(!isPaused)}
-            aria-label={isPaused ? "Reanudar análisis" : "Pausar análisis"}
-        >
-            {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button
+                variant="outline"
+                size="icon"
+                onClick={goToNextVolcano}
+                aria-label="Siguiente volcán"
+                disabled={isPaused}
+            >
+                <SkipForward className="h-4 w-4" />
+            </Button>
+            <Button
+                variant={isPaused ? "destructive" : "outline"}
+                size="icon"
+                onClick={() => setIsPaused(!isPaused)}
+                aria-label={isPaused ? "Reanudar análisis" : "Pausar análisis"}
+            >
+                {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </Button>
+        </div>
       </div>
       <Progress value={progress} />
       
