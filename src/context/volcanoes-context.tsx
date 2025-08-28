@@ -171,7 +171,6 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalysisPaused, setIsAnalysisPaused] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const currentVolcanoIndexRef = useRef(0);
 
   const pauseAnalysis = () => setIsAnalysisPaused(true);
   const resumeAnalysis = () => setIsAnalysisPaused(false);
@@ -234,14 +233,16 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     const volcano = volcanoes.find(v => v.id === volcanoId);
     if (!volcano || volcano.cameras.length === 0) return;
 
-    setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { ...prev[volcano.id], isLoading: true, timestamp: Date.now() } }));
-    setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { ...prev[volcano.id], isLoading: true, timestamp: Date.now() } }));
+    setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { ...prev[volcano.id], isLoading: true, error: undefined, timestamp: Date.now() } }));
+    setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { ...prev[volcano.id], isLoading: true, error: undefined, timestamp: Date.now() } }));
 
     const camera = volcano.cameras[0];
     const imageUrl = camera.type === 'video' ? getYoutubeThumbnailUrl(camera.url) : camera.url;
+    
     if (!imageUrl) {
-        setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { error: "Invalid camera URL", isLoading: false, timestamp: Date.now() } }));
-        setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { error: "Invalid camera URL", isLoading: false, timestamp: Date.now() } }));
+        const errorMsg = "Invalid camera URL";
+        setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { error: errorMsg, isLoading: false, timestamp: Date.now() } }));
+        setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { error: errorMsg, isLoading: false, timestamp: Date.now() } }));
         return;
     };
 
@@ -287,9 +288,9 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         const getInterval = () => {
             if (typeof window !== "undefined") {
                 const storedInterval = localStorage.getItem('analysis_interval');
-                return storedInterval ? parseInt(storedInterval, 10) * 1000 : 5 * 60 * 1000;
+                return storedInterval ? parseInt(storedInterval, 10) * 1000 : 7 * 60 * 1000;
             }
-            return 5 * 60 * 1000; // 5 minutes default
+            return 7 * 60 * 1000; // 7 minutes default
         };
 
         const analysisLoop = () => {

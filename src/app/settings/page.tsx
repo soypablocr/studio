@@ -33,7 +33,7 @@ export default function SettingsPage() {
   const { language } = useLanguage();
   const t = translations[language].settings;
 
-  const [globalInterval, setGlobalInterval] = useState("300");
+  const [globalInterval, setGlobalInterval] = useState("420");
   
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);
@@ -55,6 +55,8 @@ export default function SettingsPage() {
     const storedInterval = localStorage.getItem("analysis_interval");
     if (storedInterval) {
         setGlobalInterval(storedInterval);
+    } else {
+        setGlobalInterval("420"); // Default to 7 minutes
     }
 
   }, []);
@@ -281,5 +283,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
-    

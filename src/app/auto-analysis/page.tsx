@@ -5,7 +5,6 @@ import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { AlertTriangle, Cloudy, Loader2, Mountain, Pause, Play, SkipForward, Thermometer } from "lucide-react";
-import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
@@ -15,7 +14,7 @@ import { useState, useEffect } from "react";
 
 
 export default function AutoAnalysisPage() {
-    const { volcanoes, volcanicActivityResults, runAnalysisForVolcano, isLoading: isContextLoading, isAnalysisPaused, pauseAnalysis, resumeAnalysis } = useVolcanoes();
+    const { volcanoes, volcanicActivityResults, isLoading: isContextLoading, isAnalysisPaused, pauseAnalysis, resumeAnalysis } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].autoAnalysis;
     
