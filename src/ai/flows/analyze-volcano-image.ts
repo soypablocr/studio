@@ -69,7 +69,8 @@ const prompt = ai.definePrompt({
 3.  **Terreno:** Evalúa la pendiente de las laderas en la imagen (30-45 grados es lo más peligroso).
 4.  **Clasificación de Riesgo:** Basado en tu análisis, clasifica el riesgo de avalancha ('Bajo', 'Moderado', 'Considerable', 'Alto'). Prioriza la seguridad; en caso de duda, elige un nivel de riesgo más alto.
 
-Proporciona tu respuesta completa en el formato JSON especificado, incluyendo ambas secciones de análisis.
+**Instrucción Final:**
+Proporciona siempre la estructura JSON completa con ambas claves, \`volcanicActivity\` y \`avalancheRisk\`, incluso si no se detecta actividad en una de las dos áreas.
 `,
 });
 
