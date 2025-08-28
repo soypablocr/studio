@@ -92,9 +92,6 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
                                         <span>{t.source}: {article.source}</span>
                                         <span>{new Date(article.date).toLocaleDateString()}</span>
-                                        <Button variant="link" size="sm" asChild className="p-0 h-auto">
-                                            <a href={article.url} target="_blank" rel="noopener noreferrer">{t.readMore}</a>
-                                        </Button>
                                     </div>
                                 </div>
                             ))
@@ -236,5 +233,3 @@ export default function VolcanoDetailPage() {
     </div>
   );
 }
-
-    
