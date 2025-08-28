@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Printer, FileText } from "lucide-react";
@@ -25,6 +25,18 @@ import {
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { AvalancheRiskChart } from "@/components/dashboard/avalanche-risk-chart";
 
+const generateActivityData = () => {
+    const data = [];
+    const times = ["12 AM", "3 AM", "6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
+    for (const time of times) {
+        data.push({
+            time: time,
+            tremors: Math.floor(Math.random() * 40) + 5,
+            so2: Math.floor(Math.random() * 1200) + 100,
+        });
+    }
+    return data;
+};
 
 export default function ReportsPage() {
     const { language } = useLanguage();
@@ -35,6 +47,8 @@ export default function ReportsPage() {
     const [reportInput, setReportInput] = useState<GenerateReportInput | null>(null);
     const [selectedVolcanoId, setSelectedVolcanoId] = useState<string>("all");
     const { toast } = useToast();
+    
+    const activityChartData = useMemo(() => generateActivityData(), []);
 
     const handleGenerateReport = async () => {
         setIsLoading(true);
@@ -198,7 +212,7 @@ export default function ReportsPage() {
                         <CardTitle>{t.preview.volcanicActivityTitle}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <ActivityChart />
+                        <ActivityChart chartData={activityChartData} />
                     </CardContent>
                 </Card>
                 <Card className="printable-card">

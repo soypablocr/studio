@@ -13,19 +13,17 @@ import {
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 
-const chartData = [
-  { time: "12 AM", tremors: 5, so2: 300 },
-  { time: "3 AM", tremors: 8, so2: 450 },
-  { time: "6 AM", tremors: 15, so2: 600 },
-  { time: "9 AM", tremors: 12, so2: 800 },
-  { time: "12 PM", tremors: 25, so2: 1100 },
-  { time: "3 PM", tremors: 30, so2: 1250 },
-  { time: "6 PM", tremors: 22, so2: 900 },
-  { time: "9 PM", tremors: 18, so2: 750 },
-];
+type ChartData = {
+  time: string;
+  tremors: number;
+  so2: number;
+};
 
+interface ActivityChartProps {
+    chartData: ChartData[];
+}
 
-export function ActivityChart() {
+export function ActivityChart({ chartData }: ActivityChartProps) {
   const { language } = useLanguage();
   const t = translations[language].components.activityChart;
   

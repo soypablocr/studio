@@ -10,8 +10,21 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
+
+const generateActivityData = () => {
+    const data = [];
+    const times = ["12 AM", "3 AM", "6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
+    for (const time of times) {
+        data.push({
+            time: time,
+            tremors: Math.floor(Math.random() * 40) + 5,
+            so2: Math.floor(Math.random() * 1200) + 100,
+        });
+    }
+    return data;
+};
 
 
 export default function AutoAnalysisPage() {
@@ -21,6 +34,8 @@ export default function AutoAnalysisPage() {
     
     const [currentVolcanoIndex, setCurrentVolcanoIndex] = useState(0);
     const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+    
+    const activityData = useMemo(() => generateActivityData(), [currentVolcanoIndex]);
 
     useEffect(() => {
         if (isCarouselPaused) {
@@ -141,7 +156,7 @@ export default function AutoAnalysisPage() {
                             <CardDescription>{t.last24hours}</CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <ActivityChart />
+                                <ActivityChart chartData={activityData} />
                             </CardContent>
                         </Card>
                         

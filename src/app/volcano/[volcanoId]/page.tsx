@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
 import { useParams, notFound } from "next/navigation";
 import {
@@ -114,6 +114,19 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
     )
 }
 
+const generateActivityData = () => {
+    const data = [];
+    const times = ["12 AM", "3 AM", "6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
+    for (const time of times) {
+        data.push({
+            time: time,
+            tremors: Math.floor(Math.random() * 40) + 5, // Random tremors between 5 and 45
+            so2: Math.floor(Math.random() * 1200) + 100, // Random SO2 between 100 and 1300
+        });
+    }
+    return data;
+};
+
 
 export default function VolcanoDetailPage() {
   const { volcanoes } = useVolcanoes();
@@ -123,6 +136,8 @@ export default function VolcanoDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const { language } = useLanguage();
   const t = translations[language].volcanoDetailPage;
+  
+  const activityData = useMemo(() => generateActivityData(), [volcanoId]);
 
 
   useEffect(() => {
@@ -146,6 +161,9 @@ export default function VolcanoDetailPage() {
   if (!volcano) {
     notFound();
   }
+  
+  const latestActivity = activityData[activityData.length - 1];
+  const seismicLevelValue = latestActivity.tremors < 15 ? t.seismicLevels.low : latestActivity.tremors < 30 ? t.seismicLevels.moderate : t.seismicLevels.high;
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -164,13 +182,13 @@ export default function VolcanoDetailPage() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <StatCard
                 title={t.seismicLevel}
-                value={t.seismicLevelValue}
+                value={seismicLevelValue}
                 description={t.seismicLevelDescription}
                 icon={Waves}
             />
             <StatCard
                 title={t.so2Emission}
-                value={t.so2EmissionValue}
+                value={`${latestActivity.so2} t/día`}
                 description={t.so2EmissionDescription}
                 icon={Wind}
             />
@@ -197,7 +215,7 @@ export default function VolcanoDetailPage() {
                     <CardDescription>{t.last24hours}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <ActivityChart />
+                        <ActivityChart chartData={activityData} />
                     </CardContent>
                 </Card>
             </div>
