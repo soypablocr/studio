@@ -95,7 +95,7 @@ export const translations = {
             title: 'Panel de Análisis Automático',
             analysisOf: 'Análisis de',
             loading: 'Cargando...',
-            description: 'Análisis automático ciclando a través de los volcanes cada {interval} segundos.',
+            description: 'Análisis automático de todos los volcanes cada {interval} minutos.',
             errorTitle: 'Error de Análisis',
             alertLevel: 'Nivel de Alerta',
             alertLevelDescription: 'Basado en el análisis de IA',
@@ -121,7 +121,7 @@ export const translations = {
             title: 'Alerta Temprana de Avalanchas',
             analysisOf: 'Análisis de',
             loading: 'Cargando...',
-            description: 'Análisis automático de riesgo de avalancha cada {interval} segundos.',
+            description: 'Análisis automático de riesgo de avalancha cada {interval} minutos.',
             errorTitle: 'Error de Análisis',
             riskLevel: 'Nivel de Riesgo',
             riskLevelDescription: 'Evaluación del peligro de avalancha.',
@@ -191,14 +191,13 @@ export const translations = {
             analysisIntervals: {
                 title: 'Intervalos de Análisis',
                 description: 'Define la frecuencia con la que el sistema busca nueva actividad.',
-                volcanicIntervalLabel: 'Intervalo de Actividad Volcánica',
-                avalancheIntervalLabel: 'Intervalo de Riesgo de Avalancha',
+                globalIntervalLabel: 'Intervalo de Análisis Global',
                 minutes: 'minutos',
                 selectPlaceholder: 'Selecciona un intervalo',
                 saveButton: "Guardar Cambios",
                 intervalSavedToast: {
-                    title: "Intervalos Guardados",
-                    description: "Los intervalos de análisis se han actualizado.",
+                    title: "Intervalo Guardado",
+                    description: "El intervalo de análisis se ha actualizado.",
                 }
             },
             language: {
@@ -359,7 +358,7 @@ export const translations = {
             title: 'Automatic Analysis Dashboard',
             analysisOf: 'Analysis of',
             loading: 'Loading...',
-            description: 'Automatic analysis cycling through volcanoes every {interval} seconds.',
+            description: 'Automatic analysis of all volcanoes every {interval} minutes.',
             errorTitle: 'Analysis Error',
             alertLevel: 'Alert Level',
             alertLevelDescription: 'Based on AI analysis',
@@ -385,7 +384,7 @@ export const translations = {
             title: 'Early Avalanche Warning',
             analysisOf: 'Analysis of',
             loading: 'Loading...',
-            description: 'Automatic avalanche risk analysis every {interval} seconds.',
+            description: 'Automatic avalanche risk analysis every {interval} minutes.',
             errorTitle: 'Analysis Error',
             riskLevel: 'Risk Level',
             riskLevelDescription: 'Avalanche hazard assessment.',
@@ -455,13 +454,12 @@ export const translations = {
             analysisIntervals: {
                 title: 'Analysis Intervals',
                 description: 'Define how often the system checks for new activity.',
-                volcanicIntervalLabel: 'Volcanic Activity Interval',
-                avalancheIntervalLabel: 'Avalanche Risk Interval',
+                globalIntervalLabel: 'Global Analysis Interval',
                 minutes: 'minutes',
                 selectPlaceholder: 'Select an interval',
                 saveButton: "Save Changes",
                 intervalSavedToast: {
-                    title: "Intervals Saved",
+                    title: "Interval Saved",
                     description: "Analysis intervals have been updated.",
                 }
             },
@@ -529,7 +527,5 @@ export const translations = {
         }
     },
 };
-
-    
 
     

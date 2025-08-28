@@ -42,14 +42,7 @@ type VolcanoesContextType = {
   setVolcanoes: React.Dispatch<React.SetStateAction<Volcano[]>>;
   volcanicActivityResults: Record<string, VolcanicActivityResult>;
   avalancheRiskResults: Record<string, AvalancheRiskResult>;
-  currentVolcanoActivityIndex: number;
-  currentAvalancheVolcanoIndex: number;
-  volcanicInterval: number;
-  avalancheInterval: number;
-  isPaused: boolean;
-  setIsPaused: React.Dispatch<React.SetStateAction<boolean>>;
-  goToNextVolcano: () => void;
-  goToNextAvalancheVolcano: () => void;
+  analysisInterval: number;
 };
 
 const VolcanoesContext = createContext<VolcanoesContextType | undefined>(undefined);
@@ -147,8 +140,7 @@ const initialVolcanoes: Volcano[] = [
     }
 ];
 
-const DEFAULT_VOLCANIC_INTERVAL = 120;
-const DEFAULT_AVALANCHE_INTERVAL = 120;
+const DEFAULT_ANALYSIS_INTERVAL = 1800 * 1000; // 30 minutes
 
 const getYoutubeThumbnailUrl = (url: string) => {
     if (!url) return null;
@@ -170,28 +162,16 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [volcanoes, setVolcanoes] = useState<Volcano[]>(initialVolcanoes);
   const [volcanicActivityResults, setVolcanicActivityResults] = useState<Record<string, VolcanicActivityResult>>({});
   const [avalancheRiskResults, setAvalancheRiskResults] = useState<Record<string, AvalancheRiskResult>>({});
-  const [currentVolcanoActivityIndex, setCurrentVolcanoActivityIndex] = useState(0);
-  const [currentAvalancheVolcanoIndex, setCurrentAvalancheVolcanoIndex] = useState(0);
-
-  const [volcanicInterval, setVolcanicInterval] = useState(DEFAULT_VOLCANIC_INTERVAL * 1000);
-  const [avalancheInterval, setAvalancheInterval] = useState(DEFAULT_AVALANCHE_INTERVAL * 1000);
-  const [isPaused, setIsPaused] = useState(false);
+  const [analysisInterval, setAnalysisInterval] = useState(DEFAULT_ANALYSIS_INTERVAL);
   
-  const volcanicActivityTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const avalancheRiskTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const analysisTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const loadSettings = useCallback(() => {
-    const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
-    if (storedVolcanicInterval) {
-      setVolcanicInterval(Math.max(10, JSON.parse(storedVolcanicInterval)) * 1000);
+    const storedInterval = localStorage.getItem("global_analysis_interval");
+    if (storedInterval) {
+      setAnalysisInterval(Math.max(10, JSON.parse(storedInterval)) * 1000);
     } else {
-      setVolcanicInterval(DEFAULT_VOLCANIC_INTERVAL * 1000);
-    }
-    const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
-    if (storedAvalancheInterval) {
-      setAvalancheInterval(Math.max(10, JSON.parse(storedAvalancheInterval)) * 1000);
-    } else {
-        setAvalancheInterval(DEFAULT_AVALANCHE_INTERVAL * 1000);
+      setAnalysisInterval(DEFAULT_ANALYSIS_INTERVAL);
     }
   }, []);
 
@@ -199,7 +179,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     loadSettings();
     
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval") {
+      if (event.key === "global_analysis_interval") {
         loadSettings();
       }
     };
@@ -237,8 +217,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
       }
   }, []);
 
-  const performVolcanicActivityAnalysis = useCallback(async (index: number) => {
-      const volcano = volcanoes[index];
+  const performVolcanicActivityAnalysis = useCallback(async (volcano: Volcano) => {
       if (!volcano || volcano.cameras.length === 0) {
           return;
       }
@@ -261,41 +240,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
           console.error(`Error analyzing volcanic activity for ${volcano.name}:`, error);
           setVolcanicActivityResults(prev => ({ ...prev, [volcano.id]: { error: error.message, timestamp: Date.now() } }));
       }
-  }, [volcanoes, handleVolcanicActivityAlert]);
-
-  const goToNextVolcano = useCallback(() => {
-    if (volcanicActivityTimerRef.current) {
-        clearTimeout(volcanicActivityTimerRef.current);
-    }
-    setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-  }, [volcanoes.length]);
-
-  useEffect(() => {
-    const runAnalysisCycle = async () => {
-        if (isPaused) return;
-
-        await performVolcanicActivityAnalysis(currentVolcanoActivityIndex);
-        
-        if (volcanicActivityTimerRef.current) {
-            clearTimeout(volcanicActivityTimerRef.current);
-        }
-
-        volcanicActivityTimerRef.current = setTimeout(() => {
-            setCurrentVolcanoActivityIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-        }, volcanicInterval);
-    };
-
-    if (volcanoes.length > 0) {
-        runAnalysisCycle();
-    }
-      
-    return () => {
-        if (volcanicActivityTimerRef.current) {
-            clearTimeout(volcanicActivityTimerRef.current);
-        }
-    };
-  }, [currentVolcanoActivityIndex, volcanoes, volcanicInterval, performVolcanicActivityAnalysis, isPaused]);
-
+  }, [handleVolcanicActivityAlert]);
 
   const handleAvalancheRiskAlert = useCallback(async (volcano: Volcano, result: DetectAvalancheRiskOutput) => {
     const isSuspended = JSON.parse(localStorage.getItem("notifications_suspended") || "false");
@@ -324,8 +269,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const performAvalancheRiskAnalysis = useCallback(async (index: number) => {
-      const volcano = volcanoes[index];
+  const performAvalancheRiskAnalysis = useCallback(async (volcano: Volcano) => {
       if (!volcano || volcano.cameras.length === 0) {
           return;
       }
@@ -349,40 +293,41 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
           console.error(`Error analyzing avalanche risk for ${volcano.name}:`, error);
           setAvalancheRiskResults(prev => ({ ...prev, [volcano.id]: { error: error.message, timestamp: Date.now() } }));
       }
-  }, [volcanoes, handleAvalancheRiskAlert]);
+  }, [handleAvalancheRiskAlert]);
 
-  const goToNextAvalancheVolcano = useCallback(() => {
-    if (avalancheRiskTimerRef.current) {
-        clearTimeout(avalancheRiskTimerRef.current);
-    }
-    setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-  }, [volcanoes.length]);
+  const runFullAnalysisCycle = useCallback(async () => {
+    console.log("Running full analysis cycle...", new Date());
+    const analysisPromises = volcanoes.map(volcano => {
+        return Promise.all([
+            performVolcanicActivityAnalysis(volcano),
+            performAvalancheRiskAnalysis(volcano)
+        ]);
+    });
+    await Promise.all(analysisPromises);
+    console.log("Full analysis cycle completed.", new Date());
+  }, [volcanoes, performVolcanicActivityAnalysis, performAvalancheRiskAnalysis]);
 
   useEffect(() => {
-    const runAnalysisCycle = async () => {
-        if (isPaused) return;
-
-        await performAvalancheRiskAnalysis(currentAvalancheVolcanoIndex);
-
-        if (avalancheRiskTimerRef.current) {
-            clearTimeout(avalancheRiskTimerRef.current);
+    const startTimer = () => {
+        if (analysisTimerRef.current) {
+            clearTimeout(analysisTimerRef.current);
         }
-
-        avalancheRiskTimerRef.current = setTimeout(() => {
-            setCurrentAvalancheVolcanoIndex(prevIndex => (prevIndex + 1) % volcanoes.length);
-        }, avalancheInterval);
+        
+        analysisTimerRef.current = setTimeout(async () => {
+            await runFullAnalysisCycle();
+            startTimer(); // Reschedule after completion
+        }, analysisInterval);
     };
 
-    if (volcanoes.length > 0) {
-        runAnalysisCycle();
-    }
+    runFullAnalysisCycle(); // Run on initial load
+    startTimer();
       
     return () => {
-        if (avalancheRiskTimerRef.current) {
-            clearTimeout(avalancheRiskTimerRef.current);
+        if (analysisTimerRef.current) {
+            clearTimeout(analysisTimerRef.current);
         }
     };
-  }, [currentAvalancheVolcanoIndex, volcanoes, avalancheInterval, performAvalancheRiskAnalysis, isPaused]);
+  }, [analysisInterval, runFullAnalysisCycle]);
 
 
   return (
@@ -391,14 +336,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         setVolcanoes, 
         volcanicActivityResults, 
         avalancheRiskResults, 
-        currentVolcanoActivityIndex, 
-        currentAvalancheVolcanoIndex, 
-        volcanicInterval, 
-        avalancheInterval, 
-        isPaused, 
-        setIsPaused,
-        goToNextVolcano,
-        goToNextAvalancheVolcano
+        analysisInterval
     }}>
       {children}
     </VolcanoesContext.Provider>
