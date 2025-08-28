@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useVolcanoes, Volcano } from "@/context/volcanoes-context";
 import { useParams, notFound } from "next/navigation";
 import {
@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { Activity, Thermometer, Wind, Waves, Mountain, Newspaper, Loader2 } from "lucide-react";
+import { Activity, Thermometer, Wind, Waves, Mountain, Newspaper, Loader2, RefreshCw } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { getVolcanoNews, GetVolcanoNewsOutput } from "@/ai/flows/get-volcano-news";
@@ -20,45 +20,47 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertTriangle } from "lucide-react";
 
 function NewsSection({ volcanoName }: { volcanoName: string }) {
     const [news, setNews] = useState<GetVolcanoNewsOutput | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { language } = useLanguage();
     const t = translations[language].volcanoDetailPage;
 
-
-    useEffect(() => {
-        async function fetchNews() {
-            setIsLoading(true);
-            setError(null);
-            try {
-                const newsData = await getVolcanoNews({ volcanoName });
-                setNews(newsData);
-            } catch (err: any) {
-                setError(t.newsFetchError);
-                console.error("Error fetching news:", err);
-            } finally {
-                setIsLoading(false);
-            }
-        }
-        
-        if (volcanoName) {
-            fetchNews();
-            const intervalId = setInterval(fetchNews, 24 * 60 * 60 * 1000); // 24 hours
-            return () => clearInterval(intervalId);
+    const fetchNews = useCallback(async () => {
+        if (!volcanoName) return;
+        setIsLoading(true);
+        setError(null);
+        try {
+            const newsData = await getVolcanoNews({ volcanoName });
+            setNews(newsData);
+        } catch (err: any) {
+            setError(t.newsFetchError);
+            console.error("Error fetching news:", err);
+        } finally {
+            setIsLoading(false);
         }
     }, [volcanoName, t.newsFetchError]);
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Newspaper className="w-6 h-6" />
-                    {t.recentNews}
-                </CardTitle>
-                <CardDescription>{t.recentNewsDescription.replace('{volcanoName}', volcanoName)}</CardDescription>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <Newspaper className="w-6 h-6" />
+                            {t.recentNews}
+                        </CardTitle>
+                        <CardDescription>{t.recentNewsDescription.replace('{volcanoName}', volcanoName)}</CardDescription>
+                    </div>
+                     <Button onClick={fetchNews} disabled={isLoading} size="sm" variant="outline">
+                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                        {t.searchNews}
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent>
                 {isLoading && (
@@ -72,7 +74,15 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                         ))}
                     </div>
                 )}
-                {error && <p className="text-sm text-destructive">{error}</p>}
+
+                {error && (
+                    <Alert variant="destructive">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle>{t.newsErrorTitle || 'Error'}</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+
                 {!isLoading && !error && news && (
                     <div className="space-y-6">
                         {news.articles.length > 0 ? (
@@ -90,8 +100,13 @@ function NewsSection({ volcanoName }: { volcanoName: string }) {
                                 </div>
                             ))
                         ) : (
-                            <p className="text-sm text-muted-foreground">{t.noRecentNews}</p>
+                            <p className="text-sm text-center text-muted-foreground py-8">{t.noRecentNews}</p>
                         )}
+                    </div>
+                )}
+                 {!isLoading && !error && !news && (
+                    <div className="text-center text-muted-foreground py-8">
+                        <p>{t.clickToSearch}</p>
                     </div>
                 )}
             </CardContent>
@@ -222,3 +237,5 @@ export default function VolcanoDetailPage() {
     </div>
   );
 }
+
+    

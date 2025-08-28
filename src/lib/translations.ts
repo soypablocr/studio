@@ -235,8 +235,11 @@ export const translations = {
             historicalContextDescription: 'Información relevante sobre el comportamiento.',
             recentNews: 'Noticias Recientes',
             recentNewsDescription: 'Últimas noticias y actualizaciones sobre el {volcanoName}.',
+            searchNews: 'Buscar Noticias',
             newsFetchError: 'No se pudieron cargar las noticias. Inténtalo de nuevo más tarde.',
+            newsErrorTitle: 'Error al Cargar Noticias',
             noRecentNews: 'No se encontraron noticias recientes.',
+            clickToSearch: 'Haz clic en "Buscar Noticias" para ver las últimas actualizaciones.',
             readMore: 'Leer más',
             source: 'Fuente',
             liveCameras: 'Cámaras en Vivo',
@@ -495,8 +498,11 @@ export const translations = {
             historicalContextDescription: 'Relevant information about behavior.',
             recentNews: 'Recent News',
             recentNewsDescription: 'Latest news and updates about {volcanoName}.',
+            searchNews: 'Search News',
             newsFetchError: 'Could not load news. Please try again later.',
+            newsErrorTitle: 'Error Loading News',
             noRecentNews: 'No recent news found.',
+            clickToSearch: 'Click "Search News" to see the latest updates.',
             readMore: 'Read more',
             source: 'Source',
             liveCameras: 'Live Cameras',
@@ -521,3 +527,5 @@ export const translations = {
         }
     },
 };
+
+    
