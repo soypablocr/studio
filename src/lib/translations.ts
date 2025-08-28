@@ -32,6 +32,8 @@ export const translations = {
                 summaryTitle: "1. Resumen Ejecutivo",
                 recommendationsTitle: "2. Recomendaciones",
                 dataTitle: "3. Datos Detallados de Actividad",
+                volcanicActivityTitle: "4. Gráfico de Actividad Volcánica (Últimas 24h)",
+                avalancheRiskTitle: "5. Gráfico de Riesgo de Avalancha (Última Semana)",
                 state: "Estado Detectado",
                 timestamp: "Fecha y Hora",
                 explanation: "Explicación",
@@ -151,7 +153,7 @@ export const translations = {
                 seismic: { title: 'Nivel Sísmico', description: 'Se refiere a la frecuencia y magnitud de los terremotos y tremores volcánicos. Un aumento en la sismicidad puede indicar que el magma se está moviendo debajo de la superficie, lo cual es a menudo un precursor de una erupción.'},
                 so2: { title: 'Emisión de SO₂', description: 'El dióxido de azufre (SO₂) es un gas volcánico importante. Cambios en la cantidad de SO₂ emitida pueden señalar una mayor probabilidad de una erupción, ya que indica que el magma está más cerca de la superficie.'},
                 deformation: { title: 'Deformación del Terreno', description: 'Mide cómo la superficie del volcán se hincha o se deshincha. La acumulación de magma bajo tierra puede hacer que el suelo se infle. Estos cambios se miden con precisión utilizando GPS y otros instrumentos.'},
-                thermal: { title: 'Anomalía Térmica', description: 'Se refiere a un aumento de la temperatura en la superficie del volcán, detectado a través de imágenes infrarrojas. Las anomalías térmicas pueden indicar la presencia de magma cerca de la superficie o la actividad de fumarolas calientes.'}
+                thermal: { title: 'Anomalía Térmica', description: 'Se refiere a un aumento de la temperatura en la superficie del volcán, detectado a través de imágenes infrarrojas. Las anomalías térmicas pueden indicar la presencia de magma cerca de la superficie o la actividad de hot fumaroles.'}
             }
         },
         settings: {
@@ -255,6 +257,9 @@ export const translations = {
             activityChart: {
                 tremors: 'Temblores Sísmicos',
                 so2: 'SO₂ (t/día)',
+            },
+            avalancheRiskChart: {
+                riskLevel: 'Nivel de Riesgo',
             }
         }
     },
@@ -290,6 +295,8 @@ export const translations = {
                 summaryTitle: "1. Executive Summary",
                 recommendationsTitle: "2. Recommendations",
                 dataTitle: "3. Detailed Activity Data",
+                volcanicActivityTitle: "4. Volcanic Activity Chart (Last 24h)",
+                avalancheRiskTitle: "5. Avalanche Risk Chart (Last Week)",
                 state: "Detected State",
                 timestamp: "Timestamp",
                 explanation: "Explanation",
@@ -513,6 +520,9 @@ export const translations = {
             activityChart: {
                 tremors: 'Seismic Tremors',
                 so2: 'SO₂ (t/day)',
+            },
+            avalancheRiskChart: {
+                riskLevel: 'Risk Level',
             }
         }
     },

@@ -22,6 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ActivityChart } from "@/components/dashboard/activity-chart";
+import { AvalancheRiskChart } from "@/components/dashboard/avalanche-risk-chart";
 
 
 export default function ReportsPage() {
@@ -165,10 +167,10 @@ export default function ReportsPage() {
       </Card>
       
       {reportContent && reportInput && (
-        <div id="report-preview" className="printable-content space-y-8">
+        <div id="report-preview" className="space-y-8">
             <div className="text-center">
                 <h1 className="text-3xl font-bold">{t.preview.title}</h1>
-                <p className="text-sm text-gray-600">{t.preview.generatedOn}: {new Date().toLocaleString(language)}</p>
+                <p className="text-sm text-muted-foreground">{new Date().toLocaleString(language)}</p>
                 {reportInput.volcanoName && <p className="text-lg font-semibold">{t.preview.focus}: {reportInput.volcanoName}</p>}
             </div>
             
@@ -190,6 +192,25 @@ export default function ReportsPage() {
               </CardContent>
             </Card>
 
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+                 <Card className="printable-card">
+                    <CardHeader>
+                        <CardTitle>{t.preview.volcanicActivityTitle}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ActivityChart />
+                    </CardContent>
+                </Card>
+                <Card className="printable-card">
+                    <CardHeader>
+                        <CardTitle>{t.preview.avalancheRiskTitle}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <AvalancheRiskChart />
+                    </CardContent>
+                </Card>
+            </div>
+
             <Card className="printable-card">
               <CardHeader>
                 <CardTitle>{t.preview.dataTitle}</CardTitle>
@@ -201,7 +222,7 @@ export default function ReportsPage() {
                       <h4 className="font-bold">{item.volcanoName}</h4>
                       <p><strong>{t.preview.state}:</strong> {item.state}</p>
                       <p><strong>{t.preview.timestamp}:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
-                       <p className="mt-2 text-sm text-gray-700"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
+                       <p className="mt-2 text-sm text-muted-foreground"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
                        {index < reportInput.activityData.length -1 && <Separator className="my-4"/>}
                     </div>
                   ))}
@@ -209,7 +230,7 @@ export default function ReportsPage() {
               </CardContent>
             </Card>
             
-            <div className="text-center text-xs text-gray-500 pt-8">
+            <div className="text-center text-xs text-muted-foreground pt-8 print-only">
                 <p>{t.preview.footer}</p>
             </div>
         </div>
