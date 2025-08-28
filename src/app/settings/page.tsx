@@ -34,7 +34,7 @@ export default function SettingsPage() {
   const t = translations[language].settings;
 
 
-  const [analysisInterval, setAnalysisInterval] = useState<number>(1800);
+  const [analysisInterval, setAnalysisInterval] = useState<number>(3600);
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
@@ -51,7 +51,7 @@ export default function SettingsPage() {
     if (storedInterval) {
         setAnalysisInterval(JSON.parse(storedInterval));
     } else {
-        setAnalysisInterval(1800); // 30 minutes default
+        setAnalysisInterval(3600); // 60 minutes default
     }
 
     const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
@@ -84,7 +84,8 @@ export default function SettingsPage() {
         title: t.analysisIntervals.intervalSavedToast.title,
         description: t.analysisIntervals.intervalSavedToast.description
     });
-    // window.dispatchEvent(new Event('storage'));
+    // This dispatch is necessary to notify other tabs/components of the change.
+    window.dispatchEvent(new Event('storage'));
   };
 
   const handleAddEmail = () => {
@@ -133,10 +134,10 @@ export default function SettingsPage() {
   }
   
   const intervalOptions = [
-    { value: 900, label: `15 ${t.analysisIntervals.minutes}` },
-    { value: 1800, label: `30 ${t.analysisIntervals.minutes}` },
-    { value: 2700, label: `45 ${t.analysisIntervals.minutes}` },
     { value: 3600, label: `60 ${t.analysisIntervals.minutes}` },
+    { value: 5400, label: `90 ${t.analysisIntervals.minutes}` },
+    { value: 7200, label: `120 ${t.analysisIntervals.minutes}` },
+    { value: 14400, label: `240 ${t.analysisIntervals.minutes}` },
   ];
 
   return (
