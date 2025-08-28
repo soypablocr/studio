@@ -190,7 +190,7 @@ export const translations = {
             },
             analysisIntervals: {
                 title: 'Intervalos de Análisis',
-                description: 'Define la frecuencia con la que el sistema busca nueva actividad.',
+                description: 'Define la frecuencia con la que el sistema analiza cada volcán en su ciclo rotativo.',
                 globalIntervalLabel: 'Intervalo entre análisis de cada volcán',
                 minutes: 'minutos',
                 selectPlaceholder: 'Selecciona un intervalo',
