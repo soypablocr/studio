@@ -178,22 +178,26 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const volcanicActivityTimerRef = useRef<NodeJS.Timeout | null>(null);
   const avalancheRiskTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    const loadSettings = () => {
-      const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
-      if (storedVolcanicInterval) {
-        setVolcanicInterval(Math.max(10, JSON.parse(storedVolcanicInterval)) * 1000);
-      }
-      const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
-      if (storedAvalancheInterval) {
-        setAvalancheInterval(Math.max(10, JSON.parse(storedAvalancheInterval)) * 1000);
-      }
-    };
+  const loadSettings = useCallback(() => {
+    const storedVolcanicInterval = localStorage.getItem("volcanic_activity_interval");
+    if (storedVolcanicInterval) {
+      setVolcanicInterval(Math.max(10, JSON.parse(storedVolcanicInterval)) * 1000);
+    } else {
+      setVolcanicInterval(DEFAULT_VOLCANIC_INTERVAL * 1000);
+    }
+    const storedAvalancheInterval = localStorage.getItem("avalanche_risk_interval");
+    if (storedAvalancheInterval) {
+      setAvalancheInterval(Math.max(10, JSON.parse(storedAvalancheInterval)) * 1000);
+    } else {
+        setAvalancheInterval(DEFAULT_AVALANCHE_INTERVAL * 1000);
+    }
+  }, []);
 
+  useEffect(() => {
     loadSettings();
     
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval" || event.key === "notifications_suspended") {
+      if (event.key === "volcanic_activity_interval" || event.key === "avalanche_risk_interval") {
         loadSettings();
       }
     };
@@ -203,7 +207,7 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, []);
+  }, [loadSettings]);
 
   const handleVolcanicActivityAlert = useCallback(async (volcano: Volcano, result: DetectVolcanicActivityOutput) => {
       const isSuspended = JSON.parse(localStorage.getItem("notifications_suspended") || "false");
