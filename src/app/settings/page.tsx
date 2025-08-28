@@ -33,7 +33,7 @@ export default function SettingsPage() {
   const { language } = useLanguage();
   const t = translations[language].settings;
 
-  const [globalInterval, setGlobalInterval] = useState("14400");
+  const [globalInterval, setGlobalInterval] = useState("300");
   
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);

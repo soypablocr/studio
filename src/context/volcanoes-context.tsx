@@ -287,9 +287,9 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         const getInterval = () => {
             if (typeof window !== "undefined") {
                 const storedInterval = localStorage.getItem('analysis_interval');
-                return storedInterval ? parseInt(storedInterval, 10) * 60 * 1000 : 240 * 60 * 1000;
+                return storedInterval ? parseInt(storedInterval, 10) * 1000 : 5 * 60 * 1000;
             }
-            return 240 * 60 * 1000; // 4 hours default
+            return 5 * 60 * 1000; // 5 minutes default
         };
 
         const analysisLoop = () => {
