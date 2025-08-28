@@ -172,8 +172,8 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
   const [isAnalysisPaused, setIsAnalysisPaused] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const pauseAnalysis = () => setIsAnalysisPaused(true);
-  const resumeAnalysis = () => setIsAnalysisPaused(false);
+  const pauseAnalysis = useCallback(() => setIsAnalysisPaused(true), []);
+  const resumeAnalysis = useCallback(() => setIsAnalysisPaused(false), []);
 
 
   const handleVolcanicActivityAlert = useCallback(async (volcano: Volcano, result: AnalyzeVolcanoImageOutput['volcanicActivity']) => {

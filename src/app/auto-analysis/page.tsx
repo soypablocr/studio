@@ -23,27 +23,26 @@ export default function AutoAnalysisPage() {
     const [isCarouselPaused, setIsCarouselPaused] = useState(false);
 
     useEffect(() => {
-        if (isCarouselPaused) return;
+        if (isCarouselPaused) {
+            pauseAnalysis();
+            return;
+        };
+        
+        resumeAnalysis();
 
         const carouselTimer = setInterval(() => {
             setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
         }, 15000); // Rotate every 15 seconds
 
         return () => clearInterval(carouselTimer);
-    }, [volcanoes.length, isCarouselPaused]);
+    }, [volcanoes.length, isCarouselPaused, pauseAnalysis, resumeAnalysis]);
 
     const handleNext = () => {
         setCurrentVolcanoIndex((prevIndex) => (prevIndex + 1) % (volcanoes.length || 1));
     };
 
     const handleTogglePause = () => {
-        const newPausedState = !isCarouselPaused;
-        setIsCarouselPaused(newPausedState);
-        if (newPausedState) {
-            pauseAnalysis();
-        } else {
-            resumeAnalysis();
-        }
+        setIsCarouselPaused(prevState => !prevState);
     };
     
     const currentVolcano = volcanoes[currentVolcanoIndex];
@@ -77,7 +76,7 @@ export default function AutoAnalysisPage() {
                 {isCarouselPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                 <span className="sr-only">{isCarouselPaused ? t.resume : t.pause}</span>
             </Button>
-             <Button variant="outline" size="icon" onClick={handleNext}>
+             <Button variant="outline" size="icon" onClick={handleNext} disabled={!isCarouselPaused}>
                 <SkipForward className="h-4 w-4" />
                 <span className="sr-only">{t.next}</span>
             </Button>
