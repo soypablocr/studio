@@ -33,7 +33,8 @@ export default function SettingsPage() {
   const { language } = useLanguage();
   const t = translations[language].settings;
 
-
+  const [globalInterval, setGlobalInterval] = useState("240");
+  
   const [notificationsSuspended, setNotificationsSuspended] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
@@ -49,6 +50,11 @@ export default function SettingsPage() {
     const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
     if (storedSuspendedStatus) {
         setNotificationsSuspended(JSON.parse(storedSuspendedStatus));
+    }
+
+    const storedInterval = localStorage.getItem("analysis_interval");
+    if (storedInterval) {
+        setGlobalInterval(storedInterval);
     }
 
   }, []);
@@ -68,6 +74,18 @@ export default function SettingsPage() {
       localStorage.setItem("notifications_suspended", JSON.stringify(notificationsSuspended));
     }
   }, [notificationsSuspended, isClient]);
+  
+  const handleSaveIntervals = () => {
+    if (isClient) {
+        localStorage.setItem("analysis_interval", globalInterval);
+        toast({
+            title: t.analysisIntervals.saveToast.title,
+            description: t.analysisIntervals.saveToast.description,
+        });
+        // Forzar un refresco para que el contexto tome el nuevo valor
+        window.dispatchEvent(new Event('storage'));
+    }
+  };
 
 
   const handleAddEmail = () => {
@@ -204,6 +222,34 @@ export default function SettingsPage() {
             </Card>
 
             <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t.analysisIntervals.title}</CardTitle>
+                        <CardDescription>{t.analysisIntervals.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="global-interval">{t.analysisIntervals.globalIntervalLabel}</Label>
+                                <Select value={globalInterval} onValueChange={setGlobalInterval}>
+                                    <SelectTrigger id="global-interval">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="60">{t.analysisIntervals.minutes60}</SelectItem>
+                                        <SelectItem value="90">{t.analysisIntervals.minutes90}</SelectItem>
+                                        <SelectItem value="120">{t.analysisIntervals.minutes120}</SelectItem>
+                                        <SelectItem value="240">{t.analysisIntervals.minutes240}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Button onClick={handleSaveIntervals}>{t.analysisIntervals.saveButton}</Button>
+                    </CardFooter>
+                </Card>
+
                 <Card>
                     <CardHeader>
                         <CardTitle>{t.language.title}</CardTitle>

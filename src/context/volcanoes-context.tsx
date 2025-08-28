@@ -43,7 +43,7 @@ type VolcanoesContextType = {
   setVolcanoes: React.Dispatch<React.SetStateAction<Volcano[]>>;
   volcanicActivityResults: Record<string, VolcanicActivityResult>;
   avalancheRiskResults: Record<string, AvalancheRiskResult>;
-  runAnalysisForVolcano: (volcanoId: string) => void;
+  runAnalysisForVolcano: (volcanoId: string) => Promise<void>;
   isLoading: boolean;
 };
 
@@ -254,6 +254,45 @@ export function VolcanoesProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
     }
   }, [volcanoes, handleVolcanicActivityAlert, handleAvalancheRiskAlert]);
+
+  const runFullAnalysisCycle = useCallback(async () => {
+    console.log("Iniciando ciclo de análisis completo...");
+    for (const volcano of volcanoes) {
+        // Evita sobrecargar la API, espera un poco entre cada análisis
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        await runAnalysisForVolcano(volcano.id);
+    }
+    console.log("Ciclo de análisis completo finalizado.");
+}, [volcanoes, runAnalysisForVolcano]);
+
+useEffect(() => {
+    const getInterval = () => {
+        const storedInterval = localStorage.getItem('analysis_interval');
+        // Por defecto 240 minutos (4 horas) si no hay nada guardado
+        return storedInterval ? parseInt(storedInterval, 10) * 60 * 1000 : 240 * 60 * 1000;
+    };
+
+    const interval = getInterval();
+    
+    // Ejecuta el ciclo al montar el componente
+    runFullAnalysisCycle();
+
+    const timer = setInterval(runFullAnalysisCycle, interval);
+
+    // Listener para actualizar el intervalo si cambia en otra pestaña
+    const handleStorageChange = () => {
+        if (timer) clearInterval(timer);
+        const newInterval = getInterval();
+        setInterval(runFullAnalysisCycle, newInterval);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        clearInterval(timer);
+        window.removeEventListener('storage', handleStorageChange);
+    };
+}, [runFullAnalysisCycle]);
 
   return (
     <VolcanoesContext.Provider value={{ 

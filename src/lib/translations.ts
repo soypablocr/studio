@@ -97,13 +97,13 @@ export const translations = {
         },
         autoAnalysis: {
             title: 'Panel de Alerta Volcánica',
-            description: 'Análisis manual de cada volcán para obtener los últimos datos de la IA.',
+            description: 'Monitorización automática y global de todos los volcanes. Los datos se actualizan periódicamente.',
             analysisOf: 'Análisis de',
             noData: 'Sin datos',
             lastAnalysis: 'Último análisis',
             errorTitle: 'Error de Análisis',
             alertLevel: 'Nivel de Alerta',
-            alertLevelDescription: 'Haz clic en "Analizar" para obtener datos',
+            alertLevelDescription: 'Los datos automáticos aparecerán aquí.',
             ashPlume: 'Pluma de Ceniza',
             ashPlumeDetected: 'Detectada',
             ashPlumeNotDetected: 'No Detectada',
@@ -114,8 +114,6 @@ export const translations = {
             detectedInCrater: 'Detectado en el cráter',
             volcanicActivityTrend: 'Tendencia de Actividad Volcánica',
             last24hours: 'Últimas 24 horas',
-            analyzeNow: 'Analizar Ahora',
-            analyzing: 'Analizando...',
             volcanicStates: {
                 normal: 'Normal',
                 precursor: 'Precursor',
@@ -125,7 +123,7 @@ export const translations = {
         },
         avalancheWatch: {
             title: 'Alerta Temprana de Avalanchas',
-            description: 'Análisis manual de cada volcán para evaluar el riesgo de avalancha.',
+            description: 'Monitorización automática y global para evaluar el riesgo de avalancha en todos los volcanes.',
             analysisOf: 'Análisis de',
             noData: 'Sin datos',
             lastAnalysis: 'Último análisis',
@@ -134,8 +132,6 @@ export const translations = {
             riskLevelDescription: 'Evaluación del peligro de avalancha.',
             analysisConfidence: 'Confianza del Análisis',
             analysisConfidenceDescription: 'Confianza de la IA en la evaluación',
-            analyzeNow: 'Analizar Ahora',
-            analyzing: 'Analizando...',
         },
         glossary: {
             title: 'Glosario de Términos',
@@ -197,6 +193,20 @@ export const translations = {
                     description: "No se pudo enviar el correo de prueba.",
                 }
             },
+            analysisIntervals: {
+                title: 'Intervalo de Análisis Automático (Global)',
+                description: 'Define la frecuencia con la que el sistema analiza el conjunto completo de volcanes.',
+                globalIntervalLabel: 'Intervalo del Ciclo de Análisis',
+                minutes60: '60 minutos',
+                minutes90: '90 minutos',
+                minutes120: '120 minutos (2 horas)',
+                minutes240: '240 minutos (4 horas)',
+                saveButton: 'Guardar Cambios',
+                saveToast: {
+                    title: "Configuración Guardada",
+                    description: "El nuevo intervalo de análisis ha sido guardado.",
+                }
+            },
             language: {
                 title: 'Idioma',
                 description: 'Selecciona el idioma de la aplicación.',
@@ -250,9 +260,9 @@ export const translations = {
                 notAvailable: 'Contenido no disponible.',
             },
             summaryCard: {
-                title: 'Resumen de IA',
-                description: 'Resumen generado del estado volcánico actual.',
-                noSummary: 'El resumen del análisis de la IA aparecerá aquí.',
+                title: 'AI Summary',
+                description: 'Generated summary of the current volcanic state.',
+                noSummary: 'The AI analysis summary will appear here.',
             },
             activityChart: {
                 tremors: 'Temblores Sísmicos',
@@ -360,13 +370,13 @@ export const translations = {
         },
         autoAnalysis: {
             title: 'Volcanic Alert Dashboard',
-            description: 'Manual analysis of each volcano to get the latest AI data.',
+            description: 'Global, automatic monitoring of all volcanoes. Data is updated periodically.',
             analysisOf: 'Analysis of',
             noData: 'No data',
             lastAnalysis: 'Last analysis',
             errorTitle: 'Analysis Error',
             alertLevel: 'Alert Level',
-            alertLevelDescription: 'Click "Analyze" to fetch data',
+            alertLevelDescription: 'Automatic data will appear here.',
             ashPlume: 'Ash Plume',
             ashPlumeDetected: 'Detected',
             ashPlumeNotDetected: 'Not Detected',
@@ -377,8 +387,6 @@ export const translations = {
             detectedInCrater: 'Detected in crater',
             volcanicActivityTrend: 'Volcanic Activity Trend',
             last24hours: 'Last 24 hours',
-            analyzeNow: 'Analyze Now',
-            analyzing: 'Analyzing...',
             volcanicStates: {
                 normal: 'Normal',
                 precursor: 'Precursor',
@@ -388,7 +396,7 @@ export const translations = {
         },
         avalancheWatch: {
             title: 'Early Avalanche Warning',
-            description: 'Manual analysis of each volcano to assess avalanche risk.',
+            description: 'Global, automatic monitoring to assess avalanche risk across all volcanoes.',
             analysisOf: 'Analysis of',
             noData: 'No data',
             lastAnalysis: 'Last analysis',
@@ -397,8 +405,6 @@ export const translations = {
             riskLevelDescription: 'Avalanche hazard assessment.',
             analysisConfidence: 'Analysis Confidence',
             analysisConfidenceDescription: 'AI confidence in the assessment',
-            analyzeNow: 'Analyze Now',
-            analyzing: 'Analyzing...',
         },
         glossary: {
             title: 'Glossary of Terms',
@@ -458,6 +464,20 @@ export const translations = {
                 testAlertErrorToast: {
                     title: "Error",
                     description: "Could not send test email.",
+                }
+            },
+            analysisIntervals: {
+                title: 'Automatic Analysis Interval (Global)',
+                description: 'Defines how often the system analyzes the entire set of volcanoes.',
+                globalIntervalLabel: 'Analysis Cycle Interval',
+                minutes60: '60 minutes',
+                minutes90: '90 minutes',
+                minutes120: '120 minutes (2 hours)',
+                minutes240: '240 minutes (4 hours)',
+                saveButton: 'Save Changes',
+                saveToast: {
+                    title: "Settings Saved",
+                    description: "The new analysis interval has been saved.",
                 }
             },
             language: {
@@ -527,5 +547,3 @@ export const translations = {
         }
     },
 };
-
-    

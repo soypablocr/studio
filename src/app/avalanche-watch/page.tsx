@@ -21,11 +21,12 @@ import { Button } from "@/components/ui/button";
 
 
 export default function AvalancheWatchPage() {
-    const { volcanoes, avalancheRiskResults, runAnalysisForVolcano, isLoading: isAnalysisLoading } = useVolcanoes();
+    const { volcanoes, avalancheRiskResults, isLoading: isAnalysisLoading } = useVolcanoes();
     const { language } = useLanguage();
     const t = translations[language].avalancheWatch;
     
     const [currentVolcanoId, setCurrentVolcanoId] = useState<string | undefined>(volcanoes[0]?.id);
+    const [lastUpdatedVolcanoId, setLastUpdatedVolcanoId] = useState<string | undefined>();
 
      useEffect(() => {
         if (!currentVolcanoId && volcanoes.length > 0) {
@@ -33,14 +34,18 @@ export default function AvalancheWatchPage() {
         }
     }, [volcanoes, currentVolcanoId]);
 
+    // Track which volcano is currently being updated by the global loading state
+    useEffect(() => {
+        if (isAnalysisLoading) {
+            const loadingVolcano = volcanoes.find(v => !avalancheRiskResults[v.id] || (Date.now() - avalancheRiskResults[v.id].timestamp > 10000));
+            if(loadingVolcano) setLastUpdatedVolcanoId(loadingVolcano.id);
+        } else {
+            setLastUpdatedVolcanoId(undefined);
+        }
+    }, [isAnalysisLoading, volcanoes, avalancheRiskResults]);
+
     const currentVolcano = volcanoes.find(v => v.id === currentVolcanoId);
     const analysisResult = currentVolcano ? avalancheRiskResults[currentVolcano.id] : null;
-
-    const handleRunAnalysis = () => {
-        if(currentVolcanoId) {
-            runAnalysisForVolcano(currentVolcanoId);
-        }
-    }
 
     if (volcanoes.length === 0) {
         return (
@@ -63,19 +68,6 @@ export default function AvalancheWatchPage() {
             </div>
         </div>
         <div className="flex items-center gap-2">
-            <Button onClick={handleRunAnalysis} disabled={isAnalysisLoading && currentVolcanoId === currentVolcano?.id || !currentVolcanoId}>
-                {isAnalysisLoading && currentVolcanoId === currentVolcano?.id ? (
-                    <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t.analyzing}
-                    </>
-                ) : (
-                    <>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {t.analyzeNow}
-                    </>
-                )}
-            </Button>
             <Select value={currentVolcanoId} onValueChange={setCurrentVolcanoId}>
                 <SelectTrigger className="w-[280px]">
                     <SelectValue placeholder="Selecciona un volcán" />
@@ -95,6 +87,7 @@ export default function AvalancheWatchPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{t.analysisOf}</CardTitle>
+                        {isAnalysisLoading && currentVolcanoId === lastUpdatedVolcanoId && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{currentVolcano.name}</div>
@@ -131,13 +124,13 @@ export default function AvalancheWatchPage() {
                                 <CardDescription>Detalles de la última evaluación de riesgo de la IA.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {isAnalysisLoading && currentVolcanoId === (analysisResult ? currentVolcano?.id : '') && (
+                                {isAnalysisLoading && currentVolcanoId === lastUpdatedVolcanoId && (
                                      <div className="flex items-center justify-center py-8">
                                          <Loader2 className="w-6 h-6 animate-spin" />
-                                         <p className="ml-2">Analizando...</p>
+                                         <p className="ml-2">Analizando {currentVolcano.name}...</p>
                                      </div>
                                 )}
-                                {!isAnalysisLoading && analysisResult && analysisResult.result ? (
+                                {analysisResult && analysisResult.result ? (
                                     <div>
                                         <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
                                         <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
@@ -145,7 +138,7 @@ export default function AvalancheWatchPage() {
                                 ) : (
                                      !isAnalysisLoading && (
                                         <div className="flex items-center justify-center py-8 text-center">
-                                            <p>Aún no hay resultados. Haz clic en "Analizar Ahora" para empezar.</p>
+                                            <p>Los datos del análisis automático aparecerán aquí.</p>
                                         </div>
                                     )
                                 )}
