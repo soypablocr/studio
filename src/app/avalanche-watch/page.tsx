@@ -6,7 +6,6 @@ import { useVolcanoes } from "@/context/volcanoes-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { AlertTriangle, Loader2, Mountain, Percent, Pause, Play, SkipForward } from "lucide-react";
-import { CameraFeed } from "@/components/dashboard/camera-feed";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
@@ -105,63 +104,42 @@ export default function AvalancheWatchPage() {
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-                    <div className="xl:col-span-2 space-y-4">
-                        {analysisResult && analysisResult.error && (
-                            <Alert variant="destructive">
-                                <AlertTriangle className="w-4 h-4" />
-                                <AlertTitle>{t.errorTitle}</AlertTitle>
-                                <AlertDescription>{analysisResult.error}</AlertDescription>
-                            </Alert>
+             <div className="space-y-4">
+                {analysisResult && analysisResult.error && (
+                    <Alert variant="destructive">
+                        <AlertTriangle className="w-4 h-4" />
+                        <AlertTitle>{t.errorTitle}</AlertTitle>
+                        <AlertDescription>{analysisResult.error}</AlertDescription>
+                    </Alert>
+                )}
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Resultados del Análisis</CardTitle>
+                        <CardDescription>Detalles de la última evaluación de riesgo de la IA.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {analysisResult?.isLoading && (
+                                <div className="flex items-center justify-center py-8">
+                                    <Loader2 className="w-6 h-6 animate-spin" />
+                                    <p className="ml-2">Analizando {currentVolcano.name}...</p>
+                                </div>
                         )}
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Resultados del Análisis</CardTitle>
-                                <CardDescription>Detalles de la última evaluación de riesgo de la IA.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                {analysisResult?.isLoading && (
-                                     <div className="flex items-center justify-center py-8">
-                                         <Loader2 className="w-6 h-6 animate-spin" />
-                                         <p className="ml-2">Analizando {currentVolcano.name}...</p>
-                                     </div>
-                                )}
-                                {analysisResult && analysisResult.result ? (
-                                    <div>
-                                        <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
-                                        <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
-                                    </div>
-                                ) : (
-                                     !analysisResult?.isLoading && !analysisResult?.error && (
-                                        <div className="flex items-center justify-center py-8 text-center">
-                                            <p>Los datos del análisis automático aparecerán aquí.</p>
-                                        </div>
-                                    )
-                                )}
-                            </CardContent>
-                        </Card>
-
-                    </div>
-                    <div className="space-y-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Cámara en Vivo</CardTitle>
-                                <CardDescription>Imagen utilizada para el análisis.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                            <CameraFeed
-                                    key={currentVolcano.cameras[0].id}
-                                    name={currentVolcano.cameras[0].name}
-                                    status={currentVolcano.cameras[0].status}
-                                    url={currentVolcano.cameras[0].url}
-                                    aiHint={`${currentVolcano.name} volcano snow`}
-                                    type={currentVolcano.cameras[0].type}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
+                        {analysisResult && analysisResult.result ? (
+                            <div>
+                                <h3 className="mb-2 font-semibold">Explicación de la IA</h3>
+                                <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{analysisResult.result.explanation}</p>
+                            </div>
+                        ) : (
+                                !analysisResult?.isLoading && !analysisResult?.error && (
+                                <div className="flex items-center justify-center py-8 text-center">
+                                    <p>Los datos del análisis automático aparecerán aquí.</p>
+                                </div>
+                            )
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </>
       )}
     </div>
