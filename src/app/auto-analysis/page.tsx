@@ -11,6 +11,7 @@ import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
+import { ActivityChart } from "@/components/dashboard/activity-chart";
 
 
 export default function AutoAnalysisPage() {
