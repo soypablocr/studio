@@ -1,10 +1,10 @@
 
 "use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 
 const chartData = [
   { day: "Lunes", risk: 1 },
@@ -32,22 +32,6 @@ export function AvalancheRiskChart() {
     Considerable: { color: riskColors[2], label: riskLevels[2]},
     Alto: { color: riskColors[3], label: riskLevels[3]},
   } satisfies ChartConfig;
-
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      const riskIndex = payload[0].value - 1;
-      return (
-        <div className="p-2 border rounded-lg shadow-lg bg-background">
-          <p className="font-bold">{label}</p>
-          <p style={{ color: riskColors[riskIndex] }}>
-            {t?.riskLevel || "Risk Level"}: {riskLevels[riskIndex]}
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <ChartContainer config={chartConfig} className="h-[350px] w-full">
@@ -79,12 +63,7 @@ export function AvalancheRiskChart() {
             )}
           />}
         />
-        <Bar dataKey="risk" radius={4}>
-          {chartData.map((entry, index) => (
-            <rect key={`cell-${index}`} x={0} y={0} width={0} height={0} fill={riskColors[entry.risk - 1]} />
-          ))}
-        </Bar>
-         <Bar dataKey="risk" fill="var(--color-risk)" radius={4}>
+        <Bar dataKey="risk" fill="var(--color-risk)" radius={4}>
             {chartData.map((entry, index) => (
                 <rect key={`cell-${index}`} fill={riskColors[entry.risk - 1]} />
             ))}
