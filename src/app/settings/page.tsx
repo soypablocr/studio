@@ -58,7 +58,7 @@ export default function SettingsPage() {
     if (storedAvalancheInterval) {
         setAvalancheRiskInterval(JSON.parse(storedAvalancheInterval));
     } else {
-        setAvalancheRiskInterval(180);
+        setAvalancheRiskInterval(120);
     }
     const storedSuspendedStatus = localStorage.getItem("notifications_suspended");
     if (storedSuspendedStatus) {
@@ -84,13 +84,12 @@ export default function SettingsPage() {
   }, [notificationsSuspended, isClient]);
 
 
-  const handleIntervalChange = (setter: React.Dispatch<React.SetStateAction<number>>, storageKey: string, toastDescription: string) => (value: string) => {
-    const numericValue = parseInt(value, 10);
-    setter(numericValue);
-    localStorage.setItem(storageKey, JSON.stringify(numericValue));
+  const handleSaveIntervals = () => {
+    localStorage.setItem("volcanic_activity_interval", JSON.stringify(volcanicActivityInterval));
+    localStorage.setItem("avalanche_risk_interval", JSON.stringify(avalancheRiskInterval));
     toast({
         title: t.analysisIntervals.intervalSavedToast.title,
-        description: toastDescription.replace('{interval}', (numericValue / 60).toString()),
+        description: t.analysisIntervals.intervalSavedToast.description
     });
   };
 
@@ -245,7 +244,7 @@ export default function SettingsPage() {
                             <Label htmlFor="volcanic-interval">{t.analysisIntervals.volcanicIntervalLabel}</Label>
                             <Select 
                                 value={String(volcanicActivityInterval)} 
-                                onValueChange={handleIntervalChange(setVolcanicActivityInterval, "volcanic_activity_interval", t.analysisIntervals.intervalSavedToast.volcanicDescription)}
+                                onValueChange={(value) => setVolcanicActivityInterval(Number(value))}
                             >
                                 <SelectTrigger id="volcanic-interval">
                                     <SelectValue placeholder={t.analysisIntervals.selectPlaceholder} />
@@ -261,7 +260,7 @@ export default function SettingsPage() {
                             <Label htmlFor="avalanche-interval">{t.analysisIntervals.avalancheIntervalLabel}</Label>
                             <Select 
                                 value={String(avalancheRiskInterval)} 
-                                onValueChange={handleIntervalChange(setAvalancheRiskInterval, "avalanche_risk_interval", t.analysisIntervals.intervalSavedToast.avalancheDescription)}
+                                onValueChange={(value) => setAvalancheRiskInterval(Number(value))}
                             >
                                 <SelectTrigger id="avalanche-interval">
                                     <SelectValue placeholder={t.analysisIntervals.selectPlaceholder} />
@@ -274,6 +273,9 @@ export default function SettingsPage() {
                             </Select>
                         </div>
                     </CardContent>
+                    <CardFooter>
+                        <Button onClick={handleSaveIntervals}>{t.analysisIntervals.saveButton}</Button>
+                    </CardFooter>
                 </Card>
 
                 <Card>

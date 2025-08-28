@@ -195,10 +195,10 @@ export const translations = {
                 avalancheIntervalLabel: 'Intervalo de Riesgo de Avalancha',
                 minutes: 'minutos',
                 selectPlaceholder: 'Selecciona un intervalo',
+                saveButton: "Guardar Cambios",
                 intervalSavedToast: {
-                    title: "Intervalo Guardado",
-                    volcanicDescription: "El intervalo de actividad volcánica se ha establecido en {interval} minutos.",
-                    avalancheDescription: "El intervalo de riesgo de avalancha se ha establecido en {interval} minutos."
+                    title: "Intervalos Guardados",
+                    description: "Los intervalos de análisis se han actualizado.",
                 }
             },
             language: {
@@ -459,10 +459,10 @@ export const translations = {
                 avalancheIntervalLabel: 'Avalanche Risk Interval',
                 minutes: 'minutes',
                 selectPlaceholder: 'Select an interval',
+                saveButton: "Save Changes",
                 intervalSavedToast: {
-                    title: "Interval Saved",
-                    volcanicDescription: "Volcanic activity interval has been set to {interval} minutes.",
-                    avalancheDescription: "Avalanche risk interval has been set to {interval} minutes."
+                    title: "Intervals Saved",
+                    description: "Analysis intervals have been updated.",
                 }
             },
             language: {
