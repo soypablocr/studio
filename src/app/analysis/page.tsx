@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { detectVolcanicActivity, type DetectVolcanicActivityOutput } from "@/ai/flows/detect-volcanic-activity";
+import { analyzeVolcanoImage, type AnalyzeVolcanoImageOutput } from "@/ai/flows/analyze-volcano-image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
@@ -19,7 +19,7 @@ import { translations } from "@/lib/translations";
 export default function AnalysisPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [result, setResult] = useState<DetectVolcanicActivityOutput | null>(null);
+  const [result, setResult] = useState<AnalyzeVolcanoImageOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
@@ -67,9 +67,10 @@ export default function AnalysisPage() {
       }
       
       if (dataUriToAnalyze) {
-        analysisResult = await detectVolcanicActivity({
+        analysisResult = await analyzeVolcanoImage({
             photoDataUri: dataUriToAnalyze,
-            historicalContext: "La actividad sísmica reciente ha sido baja. El volcán es conocido por erupciones freáticas con poca advertencia."
+            volcanoName: "Desconocido (análisis manual)",
+            historicalContext: "Contexto no proporcionado. El análisis se basará únicamente en la imagen."
         });
       } else {
         throw new Error(t.error.noImage);
@@ -161,28 +162,54 @@ export default function AnalysisPage() {
             )}
             {result && (
               <div className="space-y-6">
-                <div>
-                  <h3 className="mb-2 font-semibold">{t.resultsCard.detectedFeatures}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {result.ashPlume && <Badge variant="destructive">{t.resultsCard.ashPlume}</Badge>}
-                    {result.steamGas && <Badge>{t.resultsCard.steamGas}</Badge>}
-                    {result.lavaGlow && <Badge variant="destructive">{t.resultsCard.lavaGlow}</Badge>}
-                    {result.ballisticFragment && <Badge variant="destructive">{t.resultsCard.ballisticFragment}</Badge>}
-                    {!result.ashPlume && !result.steamGas && !result.lavaGlow && !result.ballisticFragment && (
-                      <Badge variant="secondary">{t.resultsCard.noSignificantFeatures}</Badge>
-                    )}
-                  </div>
+                <div className="p-4 rounded-lg bg-muted">
+                    <h3 className="mb-2 font-semibold">{t.resultsCard.volcanicActivityTitle}</h3>
+                     <div className="space-y-2">
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.detectedFeatures}</h4>
+                            <div className="flex flex-wrap gap-2 mt-1">
+                                {result.volcanicActivity.ashPlume && <Badge variant="destructive">{t.resultsCard.ashPlume}</Badge>}
+                                {result.volcanicActivity.steamGas && <Badge>{t.resultsCard.steamGas}</Badge>}
+                                {result.volcanicActivity.lavaGlow && <Badge variant="destructive">{t.resultsCard.lavaGlow}</Badge>}
+                                {result.volcanicActivity.ballisticFragment && <Badge variant="destructive">{t.resultsCard.ballisticFragment}</Badge>}
+                                {!result.volcanicActivity.ashPlume && !result.volcanicActivity.steamGas && !result.volcanicActivity.lavaGlow && !result.volcanicActivity.ballisticFragment && (
+                                <Badge variant="secondary">{t.resultsCard.noSignificantFeatures}</Badge>
+                                )}
+                            </div>
+                        </div>
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.volcanicState}</h4>
+                            <Badge className="mt-1 text-base capitalize" variant={result.volcanicActivity.volcanicState === 'normal' ? 'secondary' : 'destructive'}>
+                                {volcanicStateTranslations[result.volcanicActivity.volcanicState] || result.volcanicActivity.volcanicState}
+                            </Badge>
+                        </div>
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.aiExplanation}</h4>
+                            <p className="mt-1 text-sm text-muted-foreground">{result.volcanicActivity.explanation}</p>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                  <h3 className="mb-2 font-semibold">{t.resultsCard.volcanicState}</h3>
-                  <Badge className="text-base capitalize" variant={result.volcanicState === 'normal' ? 'secondary' : 'destructive'}>
-                    {volcanicStateTranslations[result.volcanicState] || result.volcanicState}
-                  </Badge>
+
+                <div className="p-4 rounded-lg bg-muted">
+                     <h3 className="mb-2 font-semibold">{t.resultsCard.avalancheRiskTitle}</h3>
+                     <div className="space-y-2">
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.riskLevel}</h4>
+                            <Badge className="mt-1 text-base capitalize" variant={result.avalancheRisk.riskLevel === 'Bajo' || result.avalancheRisk.riskLevel === 'Moderado' ? 'secondary' : 'destructive'}>
+                                {result.avalancheRisk.riskLevel}
+                            </Badge>
+                        </div>
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.confidence}</h4>
+                             <p className="text-sm font-bold text-muted-foreground">{(result.avalancheRisk.confidence * 100).toFixed(0)}%</p>
+                        </div>
+                        <div>
+                            <h4 className="font-medium">{t.resultsCard.aiExplanation}</h4>
+                            <p className="mt-1 text-sm text-muted-foreground">{result.avalancheRisk.explanation}</p>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                  <h3 className="mb-2 font-semibold">{t.resultsCard.aiExplanation}</h3>
-                  <p className="p-3 text-sm rounded-md bg-muted text-muted-foreground">{result.explanation}</p>
-                </div>
+                
               </div>
             )}
           </CardContent>

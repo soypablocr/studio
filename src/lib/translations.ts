@@ -54,7 +54,7 @@ export const translations = {
         },
         analysis: {
             title: 'Análisis Manual',
-            description: 'Sube una imagen o proporciona una URL para detectar actividad volcánica.',
+            description: 'Sube una imagen o proporciona una URL para un análisis completo de actividad volcánica y riesgo de avalancha.',
             imageSourceCard: {
                 title: 'Fuente de la Imagen',
                 description: 'Sube una imagen o introduce la URL de una imagen pública.',
@@ -71,6 +71,8 @@ export const translations = {
                 description: 'Detección y clasificación impulsada por IA.',
                 errorTitle: 'Error',
                 noResults: 'Los resultados se mostrarán aquí después del análisis.',
+                volcanicActivityTitle: 'Análisis de Actividad Volcánica',
+                avalancheRiskTitle: 'Análisis de Riesgo de Avalancha',
                 detectedFeatures: 'Características Detectadas',
                 ashPlume: 'Pluma de Ceniza',
                 steamGas: 'Vapor/Gas',
@@ -78,6 +80,8 @@ export const translations = {
                 ballisticFragment: 'Fragmento Balístico',
                 noSignificantFeatures: 'Sin características significativas',
                 volcanicState: 'Estado Volcánico',
+                riskLevel: 'Nivel de Riesgo',
+                confidence: 'Confianza del Análisis',
                 aiExplanation: 'Explicación de la IA',
             },
             volcanicStates: {
@@ -191,18 +195,6 @@ export const translations = {
                 testAlertErrorToast: {
                     title: "Error",
                     description: "No se pudo enviar el correo de prueba.",
-                }
-            },
-            analysisIntervals: {
-                title: 'Intervalos de Análisis',
-                description: 'Define la frecuencia con la que el sistema analiza cada volcán en su ciclo rotativo.',
-                globalIntervalLabel: 'Intervalo entre análisis de cada volcán',
-                minutes: 'minutos',
-                selectPlaceholder: 'Selecciona un intervalo',
-                saveButton: "Guardar Cambios",
-                intervalSavedToast: {
-                    title: "Intervalo Guardado",
-                    description: "El intervalo de análisis se ha actualizado.",
                 }
             },
             language: {
@@ -322,7 +314,7 @@ export const translations = {
         },
         analysis: {
             title: 'Manual Analysis',
-            description: 'Upload an image or provide a URL to detect volcanic activity.',
+            description: 'Upload an image or provide a URL for a complete analysis of volcanic activity and avalanche risk.',
             imageSourceCard: {
                 title: 'Image Source',
                 description: 'Upload an image or enter the URL of a public image.',
@@ -339,6 +331,8 @@ export const translations = {
                 description: 'AI-powered detection and classification.',
                 errorTitle: 'Error',
                 noResults: 'The results will be displayed here after analysis.',
+                volcanicActivityTitle: 'Volcanic Activity Analysis',
+                avalancheRiskTitle: 'Avalanche Risk Analysis',
                 detectedFeatures: 'Detected Features',
                 ashPlume: 'Ash Plume',
                 steamGas: 'Steam/Gas',
@@ -346,6 +340,8 @@ export const translations = {
                 ballisticFragment: 'Ballistic Fragment',
                 noSignificantFeatures: 'No significant features',
                 volcanicState: 'Volcanic State',
+                riskLevel: 'Risk Level',
+                confidence: 'Analysis Confidence',
                 aiExplanation: 'AI Explanation',
             },
             volcanicStates: {
@@ -459,18 +455,6 @@ export const translations = {
                 testAlertErrorToast: {
                     title: "Error",
                     description: "Could not send test email.",
-                }
-            },
-            analysisIntervals: {
-                title: 'Analysis Intervals',
-                description: 'Define how often the system checks for new activity.',
-                globalIntervalLabel: 'Interval between each volcano analysis',
-                minutes: 'minutes',
-                selectPlaceholder: 'Select an interval',
-                saveButton: "Save Changes",
-                intervalSavedToast: {
-                    title: "Interval Saved",
-                    description: "Analysis intervals have been updated.",
                 }
             },
             language: {
