@@ -1,26 +1,17 @@
+
 'use server';
 /**
  * @fileOverview A conversational AI flow for a volcano chatbot.
  *
  * - chatWithVolcanoBot - A function to handle conversational interactions.
- * - ChatWithVolcanoBotInput - The input type for the function.
- * - ChatWithVolcanoBotOutput - The return type for the function.
  */
 
 import {ai} from '@/ai/genkit';
-import {generate} from 'genkit/generate';
-import {z} from 'zod';
-
-export const ChatWithVolcanoBotInputSchema = z.object({
-  history: z.array(z.any()).describe('The chat history.'),
-  prompt: z.string().describe('The user\'s prompt.'),
-  volcanoesData: z.string().describe('A JSON string of all available volcano data.'),
-  language: z.enum(['es', 'en']).describe('The language of the conversation.'),
-});
-export type ChatWithVolcanoBotInput = z.infer<typeof ChatWithVolcanoBotInputSchema>;
-
-export const ChatWithVolcanoBotOutputSchema = z.string().describe('The chatbot\'s response.');
-export type ChatWithVolcanoBotOutput = z.infer<typeof ChatWithVolcanoBotOutputSchema>;
+import {
+  ChatWithVolcanoBotInput,
+  ChatWithVolcanoBotInputSchema,
+  type ChatWithVolcanoBotOutput,
+} from '@/types/chatbot';
 
 
 const prompt = ai.definePrompt(
