@@ -89,10 +89,15 @@
         background: white !important;
         color: black !important;
     }
-    .no-print, [data-sidebar="sidebar"] {
+    .no-print, .no-print * {
         display: none !important;
     }
 
+    #report-preview, #report-preview * {
+        display: block !important;
+        visibility: visible !important;
+    }
+    
     main {
         margin: 0 !important;
         padding: 1rem !important; /* Add some padding for the printed page */
@@ -102,10 +107,6 @@
     }
     
     #report-container {
-        display: block !important;
-    }
-
-    #report-preview {
         display: block !important;
         padding: 0 !important;
         margin: 0 !important;

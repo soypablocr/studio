@@ -181,7 +181,7 @@ export default function ReportsPage() {
       </Card>
       
       {reportContent && reportInput && (
-        <div id="report-preview" className="space-y-8 print:block" style={{display: reportContent ? 'block' : 'none'}}>
+        <div id="report-preview" className="space-y-8">
             <div className="text-center">
                 <h1 className="text-3xl font-bold">{t.preview.title}</h1>
                 <p className="text-sm text-muted-foreground">{new Date().toLocaleString(language)}</p>
