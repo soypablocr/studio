@@ -188,7 +188,7 @@ export default function ReportsPage() {
                 {reportInput.volcanoName && <p className="text-lg font-semibold">{t.preview.focus}: {reportInput.volcanoName}</p>}
             </div>
             
-            <Card className="printable-card">
+            <Card>
               <CardHeader>
                 <CardTitle>{t.preview.summaryTitle}</CardTitle>
               </CardHeader>
@@ -197,7 +197,7 @@ export default function ReportsPage() {
               </CardContent>
             </Card>
 
-            <Card className="printable-card">
+            <Card>
               <CardHeader>
                 <CardTitle>{t.preview.recommendationsTitle}</CardTitle>
               </CardHeader>
@@ -206,8 +206,8 @@ export default function ReportsPage() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
-                 <Card className="printable-card">
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2" style={{pageBreakInside: 'avoid'}}>
+                 <Card>
                     <CardHeader>
                         <CardTitle>{t.preview.volcanicActivityTitle}</CardTitle>
                     </CardHeader>
@@ -215,7 +215,7 @@ export default function ReportsPage() {
                         <ActivityChart chartData={activityChartData} />
                     </CardContent>
                 </Card>
-                <Card className="printable-card">
+                <Card>
                     <CardHeader>
                         <CardTitle>{t.preview.avalancheRiskTitle}</CardTitle>
                     </CardHeader>
@@ -225,19 +225,19 @@ export default function ReportsPage() {
                 </Card>
             </div>
 
-            <Card className="printable-card">
+            <Card>
               <CardHeader>
                 <CardTitle>{t.preview.dataTitle}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {reportInput.activityData.map((item, index) => (
-                    <div key={index}>
+                    <div key={index} style={{pageBreakInside: 'avoid'}}>
                       <h4 className="font-bold">{item.volcanoName}</h4>
                       <p><strong>{t.preview.state}:</strong> {item.state}</p>
                       <p><strong>{t.preview.timestamp}:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
                        <p className="mt-2 text-sm text-muted-foreground"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
-                       {index < reportInput.activityData.length -1 && <Separator className="my-4"/>}
+                       {index < reportInput.activityData.length - 1 && <Separator className="my-4"/>}
                     </div>
                   ))}
                 </div>

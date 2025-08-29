@@ -85,42 +85,40 @@
 }
 
 @media print {
-    body {
+    body, html {
         background: white !important;
         color: black !important;
     }
+
+    body * {
+        visibility: hidden;
+    }
+
     .no-print, .no-print * {
         display: none !important;
     }
 
     #report-preview, #report-preview * {
-        display: block !important;
-        visibility: visible !important;
-    }
-    
-    main {
-        margin: 0 !important;
-        padding: 1rem !important; /* Add some padding for the printed page */
-        box-shadow: none !important;
-        border: none !important;
-        min-height: auto !important;
-    }
-    
-    #report-container {
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        visibility: visible;
     }
 
-    .printable-card {
+    #report-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 2rem;
+        margin: 0;
+    }
+    
+    #report-preview .printable-card {
         box-shadow: none !important;
         border: 1px solid #e5e7eb !important;
         page-break-inside: avoid;
         background-color: white !important;
-        color: black !important;
     }
 
-     .printable-card * {
+    #report-preview .printable-card, #report-preview .printable-card * {
         color: black !important;
     }
     
@@ -130,5 +128,31 @@
 
     .print-only {
         display: block !important;
+    }
+
+    /* Ensure shadcn card components print correctly */
+    .dark #report-preview .card, .dark #report-preview .card-foreground {
+        background-color: white !important;
+        color: black !important;
+    }
+
+    #report-preview .card,
+    #report-preview .card-header,
+    #report-preview .card-content,
+    #report-preview .card-title,
+    #report-preview .card-description,
+    #report-preview p,
+    #report-preview h1, #report-preview h2, #report-preview h3, #report-preview h4,
+    #report-preview strong, #report-preview div, #report-preview span {
+        color: black !important;
+        background-color: transparent !important;
+    }
+
+    #report-preview .text-muted-foreground {
+        color: #333 !important;
+    }
+
+    #report-preview .separator {
+        background-color: #ccc !important;
     }
 }
