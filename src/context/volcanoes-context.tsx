@@ -133,6 +133,71 @@ const initialVolcanoes: Volcano[] = [
       emergencyNumbers: ["Ambulancia: 118/119", "Búsqueda y Rescate: 115"],
     },
     {
+      id: "7",
+      name: "Monte Fuji",
+      location: "Japón",
+      lat: 35.3606,
+      lng: 138.7278,
+      googleEarthLink: "https://earth.google.com/web/search/Mount+Fuji,+Japan/@35.36239,138.73055,3018.6a,13919.7d,35y,0h,0t,0r/data=CjASLhIgN2MxMWEwYTMxZDI1MTFlN2FjMDNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
+      historicalContext: "Estratovolcán icónico y el pico más alto de Japón. Su última erupción registrada fue en 1707. Aunque actualmente está inactivo, se considera un volcán activo con potencial eruptivo.",
+      cameras: [
+        { id: "7-1", name: "Fujigoko TV", url: "https://www.youtube.com/watch?v=n-4l-iKj5bE", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
+    },
+    {
+      id: "8",
+      name: "Krakatoa",
+      location: "Indonesia",
+      lat: -6.1021,
+      lng: 105.4230,
+      googleEarthLink: "https://earth.google.com/web/search/Krakatoa,+Sunda+Strait,+Indonesia/@-6.1021,105.423,1000a,2000d,35y,0h,0t,0r/data=ClcVIgokMHgzZTJkMmEyYzY3Mjc5MmRkOjB4MjM5MGRjY2M2YzVjODQyMRl9QgFQX5hFQCFA4cAK2YlYwCoYS3Jha2F0b2EsIFN1bmRhIFN0cmFpdCwgSW5kb25lc2lhGAIgASgC",
+      historicalContext: "Famoso por su catastrófica erupción de 1883, una de las más mortíferas y destructivas de la historia registrada. La isla actual, Anak Krakatau ('Hijo de Krakatoa'), se formó en 1927 y es un sitio de estudio de vulcanismo.",
+      cameras: [
+        { id: "8-1", name: "CCTV Anak Krakatau", url: "https://www.youtube.com/watch?v=P_0K1-yvT-A", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Ambulancia: 118/119", "Búsqueda y Rescate: 115"],
+    },
+    {
+      id: "9",
+      name: "Monte Santa Helena",
+      location: "Washington, EE. UU.",
+      lat: 46.1912,
+      lng: -122.1944,
+      googleEarthLink: "https://earth.google.com/web/search/Mount+St.+Helens,+Washington,+USA/@46.1912,-122.1944,2500a,5000d,35y,0h,0t,0r/data=CoYBGk4SRAolMHg1NDk2YjBkMzFlZTU4ZmY5OjB4ZjhlOTExYjE4ZWIxOTg4ZBl0L888L8hAQCEf1F_z0s9fwCoaTW91bnQgU3QuIEhlbGVucywgV2FzaGluZ3RvbiwgVVNBGAIgASgC",
+      historicalContext: "Conocido por su devastadora erupción de 1980, que redujo su cumbre y causó la mayor avalancha de escombros en la historia registrada. Permanece como un volcán activo y es monitoreado de cerca.",
+      cameras: [
+        { id: "9-1", name: "USGS Mount St. Helens", url: "https://www.usgs.gov/media/images/mount-st-helens-summit-crater-glacier-webcam-0", status: "En línea", type: 'image' }
+      ],
+      emergencyNumbers: ["Emergencias: 911"],
+    },
+    {
+      id: "10",
+      name: "Monte Pinatubo",
+      location: "Filipinas",
+      lat: 15.1419,
+      lng: 120.3508,
+      googleEarthLink: "https://earth.google.com/web/search/Mount+Pinatubo,+Philippines/@15.1419,120.3508,1500a,4000d,35y,0h,0t,0r/data=CjESLRIgN2E2ZTY2ZjY0MjM5MTFlN2JmYjNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
+      historicalContext: "Su erupción en 1991 fue la segunda más grande del siglo XX, produciendo flujos piroclásticos masivos y lahares, y tuvo un efecto de enfriamiento global. Ahora tiene un lago de cráter.",
+      cameras: [
+        { id: "10-1", name: "PHIVOLCS Pinatubo", url: "https://www.youtube.com/watch?v=wissL-2a_Sg", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Emergencias Nacionales: 911"],
+    },
+    {
+      id: "11",
+      name: "Cotopaxi",
+      location: "Ecuador",
+      lat: -0.6806,
+      lng: -78.4378,
+      googleEarthLink: "https://earth.google.com/web/search/Cotopaxi,+Ecuador/@-0.6806,-78.4378,5900a,8000d,35y,0h,0t,0r/data=ClcVIgokMHgzYTBhNWU1OTAwMDAwMDAwOjB4N2Q0M2U5N2YxNjM3M2E5ZBlbof22Rcd_wCEtG5g_V8xfwCoQQ290b3BheGksIEVjdWFkb3IYASABKAM",
+      historicalContext: "Uno de los volcanes activos más altos del mundo. Sus erupciones históricas han producido lahares (flujos de lodo y escombros) que han viajado más de 100 km, representando un alto riesgo para la población cercana.",
+      cameras: [
+        { id: "11-1", name: "IGEPN Cotopaxi", url: "https://www.youtube.com/watch?v=N6t5_t_yJ-0", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Sistema Integrado de Seguridad: 911"],
+    },
+    {
         id: '12',
         name: 'Península de Reykjanes',
         location: 'Islandia',
@@ -343,3 +408,5 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    
