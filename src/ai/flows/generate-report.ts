@@ -16,16 +16,12 @@ export async function generateReport(input: GenerateReportInput): Promise<Genera
 }
 
 
-const prompt = ai.definePrompt({
-    name: 'generateReportPrompt',
+const summaryPrompt = ai.definePrompt({
+    name: 'generateReportSummaryPrompt',
     input: {schema: z.object({ activityDataJson: z.string(), language: z.enum(['es', 'en']), volcanoName: z.string().optional() })},
-    output: {schema: GenerateReportOutputSchema},
-    prompt: `You are a senior volcanologist analyst. Your task is to write a brief but comprehensive executive report on volcanic activity from the last 24 hours based on the provided data. The report must be written in {{language}}. The tone should be formal and objective.
+    prompt: `You are a senior volcanologist analyst. Your task is to write a brief but comprehensive executive summary of volcanic activity from the last 24 hours based on the provided data. The report must be written in {{language}}. The tone should be formal and objective.
 
-**Chain of Thought:**
-
-**Step 1: Write the Summary**
-- Synthesize the provided data into a single, cohesive paragraph.
+Synthesize the provided data into a single, cohesive paragraph.
 {{#if volcanoName}}
 - Start by stating the focus on "{{volcanoName}}". Describe its status based on the data.
 {{else}}
@@ -33,16 +29,20 @@ const prompt = ai.definePrompt({
 {{/if}}
 - Highlight any significant changes or anomalies. Interpret the data, do not just list it.
 
-**Step 2: Write the Recommendations**
-- Based on the summary, provide a short paragraph with general safety recommendations (e.g., stay informed, respect exclusion zones).
-
-**Final Instruction:**
-Provide your response as a single, valid JSON object containing the "summary" and "recommendations" keys.
-
 **Data:**
 \`\`\`json
 {{{activityDataJson}}}
 \`\`\`
+`,
+});
+
+const recommendationsPrompt = ai.definePrompt({
+    name: 'generateReportRecommendationsPrompt',
+    input: {schema: z.object({ summary: z.string(), language: z.enum(['es', 'en']) })},
+    prompt: `Based on the following summary of volcanic activity, provide a short paragraph with general safety recommendations (e.g., stay informed, respect exclusion zones). The recommendations must be written in {{language}}.
+
+**Summary:**
+{{{summary}}}
 `,
 });
 
@@ -54,11 +54,26 @@ const generateReportFlow = ai.defineFlow(
     outputSchema: GenerateReportOutputSchema,
   },
   async input => {
-    const {output} = await prompt({
-        activityDataJson: JSON.stringify(input.activityData, null, 2),
+    const activityDataJson = JSON.stringify(input.activityData, null, 2);
+
+    const summaryResponse = await summaryPrompt({
+        activityDataJson,
         language: input.language,
         volcanoName: input.volcanoName,
     });
-    return output!;
+    
+    const summary = summaryResponse.text;
+
+    const recommendationsResponse = await recommendationsPrompt({
+        summary,
+        language: input.language,
+    });
+    
+    const recommendations = recommendationsResponse.text;
+
+    return {
+        summary,
+        recommendations,
+    };
   }
 );
