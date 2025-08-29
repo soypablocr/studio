@@ -4,7 +4,7 @@
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Printer, FileText } from "lucide-react";
+import { Loader2, Download, FileText } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { translations } from "@/lib/translations";
 import { useVolcanoes } from "@/context/volcanoes-context";
@@ -24,6 +24,9 @@ import {
 } from "@/components/ui/select";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { AvalancheRiskChart } from "@/components/dashboard/avalanche-risk-chart";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 
 const generateActivityData = () => {
     const data = [];
@@ -116,17 +119,62 @@ export default function ReportsPage() {
         }
     };
     
-    const handlePrint = () => {
-        window.print();
-    }
+    const handleDownloadPdf = () => {
+        const input = document.getElementById('report-preview');
+        if (input) {
+            setIsLoading(true);
+            html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                logging: false, 
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                const ratio = canvasWidth / pdfWidth;
+                const imgHeight = canvasHeight / ratio;
+
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+
+                while (heightLeft > 0) {
+                    position = -heightLeft;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                    heightLeft -= pdfHeight;
+                }
+                
+                const volcanoName = reportInput?.volcanoName?.replace(/\s+/g, '_') || "general";
+                const date = new Date().toISOString().split('T')[0];
+                pdf.save(`reporte-volcanico-${volcanoName}-${date}.pdf`);
+
+            }).catch(err => {
+                console.error("Error generating PDF", err);
+                 toast({
+                    title: "Error al generar PDF",
+                    description: "No se pudo crear el archivo PDF. Revisa la consola para más detalles.",
+                    variant: "destructive"
+                });
+            }).finally(() => {
+                setIsLoading(false);
+            });
+        }
+    };
 
 
   return (
-    <div id="report-container" className="container p-4 mx-auto space-y-8 md:p-8">
+    <div className="container p-4 mx-auto space-y-8 md:p-8">
       <div className="no-print">
         <h1 className="text-3xl font-bold tracking-tight font-headline">{t.title}</h1>
         <p className="text-muted-foreground">{t.description}</p>
       </div>
+      
       <Card className="no-print">
         <CardHeader>
             <CardTitle>{t.generate.title}</CardTitle>
@@ -171,8 +219,8 @@ export default function ReportsPage() {
                   )}
                 </Button>
                 {reportContent && (
-                    <Button variant="outline" onClick={handlePrint}>
-                        <Printer className="w-4 h-4 mr-2" />
+                    <Button variant="outline" onClick={handleDownloadPdf} disabled={isLoading}>
+                        {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
                         {t.generate.printButton}
                     </Button>
                 )}
@@ -181,72 +229,74 @@ export default function ReportsPage() {
       </Card>
       
       {reportContent && reportInput && (
-        <div id="report-preview" className="space-y-8">
-            <div className="text-center">
-                <h1 className="text-3xl font-bold">{t.preview.title}</h1>
-                <p className="text-sm text-muted-foreground">{new Date().toLocaleString(language)}</p>
-                {reportInput.volcanoName && <p className="text-lg font-semibold">{t.preview.focus}: {reportInput.volcanoName}</p>}
-            </div>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.preview.summaryTitle}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p>{reportContent.summary}</p>
-              </CardContent>
-            </Card>
+        <div id="report-preview-wrapper" className="bg-background">
+          <div id="report-preview" className="space-y-8 p-8">
+              <div className="text-center">
+                  <h1 className="text-3xl font-bold">{t.preview.title}</h1>
+                  <p className="text-sm text-muted-foreground">{new Date().toLocaleString(language)}</p>
+                  {reportInput.volcanoName && <p className="text-lg font-semibold">{t.preview.focus}: {reportInput.volcanoName}</p>}
+              </div>
+              
+              <Card className="printable-card">
+                <CardHeader>
+                  <CardTitle>{t.preview.summaryTitle}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>{reportContent.summary}</p>
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.preview.recommendationsTitle}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p>{reportContent.recommendations}</p>
-              </CardContent>
-            </Card>
+              <Card className="printable-card">
+                <CardHeader>
+                  <CardTitle>{t.preview.recommendationsTitle}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>{reportContent.recommendations}</p>
+                </CardContent>
+              </Card>
 
-            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2" style={{pageBreakInside: 'avoid'}}>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>{t.preview.volcanicActivityTitle}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ActivityChart chartData={activityChartData} />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{t.preview.avalancheRiskTitle}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <AvalancheRiskChart />
-                    </CardContent>
-                </Card>
-            </div>
+              <div className="grid grid-cols-1 gap-8 xl:grid-cols-2" style={{pageBreakInside: 'avoid'}}>
+                  <Card className="printable-card">
+                      <CardHeader>
+                          <CardTitle>{t.preview.volcanicActivityTitle}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <ActivityChart chartData={activityChartData} />
+                      </CardContent>
+                  </Card>
+                  <Card className="printable-card">
+                      <CardHeader>
+                          <CardTitle>{t.preview.avalancheRiskTitle}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <AvalancheRiskChart />
+                      </CardContent>
+                  </Card>
+              </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>{t.preview.dataTitle}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {reportInput.activityData.map((item, index) => (
-                    <div key={index} style={{pageBreakInside: 'avoid'}}>
-                      <h4 className="font-bold">{item.volcanoName}</h4>
-                      <p><strong>{t.preview.state}:</strong> {item.state}</p>
-                      <p><strong>{t.preview.timestamp}:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
-                       <p className="mt-2 text-sm text-muted-foreground"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
-                       {index < reportInput.activityData.length - 1 && <Separator className="my-4"/>}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-            
-            <div className="hidden text-xs text-center text-muted-foreground pt-8 print-only">
-                <p>{t.preview.footer}</p>
-            </div>
+              <Card className="printable-card">
+                <CardHeader>
+                  <CardTitle>{t.preview.dataTitle}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {reportInput.activityData.map((item, index) => (
+                      <div key={index} style={{pageBreakInside: 'avoid'}}>
+                        <h4 className="font-bold">{item.volcanoName}</h4>
+                        <p><strong>{t.preview.state}:</strong> {item.state}</p>
+                        <p><strong>{t.preview.timestamp}:</strong> {new Date(item.timestamp).toLocaleString(language)}</p>
+                        <p className="mt-2 text-sm text-muted-foreground"><strong>{t.preview.explanation}:</strong> {item.explanation}</p>
+                        {index < reportInput.activityData.length - 1 && <Separator className="my-4"/>}
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <div className="hidden text-xs text-center text-muted-foreground pt-8 print-only">
+                  <p>{t.preview.footer}</p>
+              </div>
+          </div>
         </div>
       )}
     </div>

@@ -98,16 +98,20 @@
         display: none !important;
     }
 
-    #report-preview, #report-preview * {
+    #report-preview-wrapper, #report-preview, #report-preview * {
         visibility: visible;
     }
 
-    #report-preview {
+    #report-preview-wrapper {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
-        padding: 2rem;
+        margin: 0;
+        padding: 0;
+    }
+
+    #report-preview {
         margin: 0;
     }
     
@@ -120,6 +124,7 @@
 
     #report-preview .printable-card, #report-preview .printable-card * {
         color: black !important;
+        background-color: transparent !important;
     }
     
     h1, h2, h3, h4, h5, h6 {
