@@ -37,7 +37,7 @@ You must respond in the same language as the user's prompt ({{language}}).
 
 **Chat History:**
 {{#each history}}
-  **{{#if (eq role 'user')}}User{{else}}AI{{/if}}:** {{#each content}}{{#if text}}{{text}}{{/if}}{{/each}}
+  **{{#if this.isUser}}User{{else}}AI{{/if}}:** {{#each this.content}}{{#if this.text}}{{this.text}}{{/if}}{{/each}}
 {{/each}}
 
 **User's new prompt:**

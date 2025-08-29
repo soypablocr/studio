@@ -59,7 +59,8 @@ export function ChatInterface({ volcanoesData, language, translations }: ChatInt
             // Prepare history for the AI, excluding the initial welcome message
             const historyForAI = newMessages.slice(1, -1).map(msg => ({
                 role: msg.role,
-                content: msg.content.map(part => ({ text: part.text }))
+                content: msg.content.map(part => ({ text: part.text })),
+                isUser: msg.role === 'user'
             }));
 
             const response = await chatWithVolcanoBot({
