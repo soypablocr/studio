@@ -9,6 +9,15 @@ export const translations = {
             reports: 'Reportes',
             glossary: 'Glosario',
             settings: 'Configuración',
+            chatbot: 'Asistente IA',
+        },
+        chatbot: {
+            title: "Asistente IA",
+            description: "Chatea con un vulcanólogo experto para obtener información.",
+            chat: {
+                placeholder: "Pregúntame sobre la actividad volcánica...",
+                initialMessage: "¡Hola! Soy Volcanic AI, tu asistente vulcanólogo. Puedo darte información sobre los volcanes que estamos monitoreando. ¿En qué puedo ayudarte?"
+            }
         },
         reports: {
             title: "Generador de Reportes",
@@ -22,7 +31,7 @@ export const translations = {
                 alertTitle: "Nota sobre los Datos",
                 alertDescription: "El reporte se generará utilizando los datos de actividad volcánica almacenados en tu navegador de las últimas 24 horas. Asegúrate de que el sistema de monitoreo automático haya estado funcionando para recopilar datos.",
                 button: "Generar Reporte",
-                printButton: "Descargar PDF",
+                downloadButton: "Descargar PDF",
                 loadingButton: "Generando...",
             },
             preview: {
@@ -235,7 +244,7 @@ export const translations = {
             description: 'Monitorea volcanes activos de todo el mundo. Para un análisis detallado, ve a la sección de "Análisis Auto".',
             liveCameras: 'Cámaras en Vivo',
             viewOnMap: 'Ver en mapa',
-            viewPanel: 'Historical Information',
+            viewPanel: 'Información Histórica',
         },
         volcanoDetailPage: {
             redirecting: 'Redirecting to analysis dashboard...',
@@ -258,12 +267,12 @@ export const translations = {
             last24hours: 'Last 24 hours',
             historicalContext: 'Historical Context',
             historicalContextDescription: 'Relevant information about behavior.',
-            recentNews: 'Relevant News',
+            recentNews: 'Noticias Relevantes',
             recentNewsDescription: 'Latest news and updates about {volcanoName}.',
             searchNews: 'Search News',
             newsFetchError: 'Could not load news. Please try again later.',
             newsErrorTitle: 'Error Loading News',
-            noRecentNews: 'No relevant news found.',
+            noRecentNews: 'No se encontraron noticias relevantes.',
             clickToSearch: 'Click "Search News" to see the latest updates.',
             source: 'Source',
         },
@@ -294,6 +303,15 @@ export const translations = {
             reports: 'Reports',
             glossary: 'Glossary',
             settings: 'Settings',
+            chatbot: 'AI Assistant',
+        },
+        chatbot: {
+            title: "AI Assistant",
+            description: "Chat with an expert volcanologist to get information.",
+            chat: {
+                placeholder: "Ask me about volcanic activity...",
+                initialMessage: "Hello! I'm Volcanic AI, your volcanologist assistant. I can provide you with information about the volcanoes we are monitoring. How can I help you?"
+            }
         },
         reports: {
             title: "Report Generator",
@@ -307,7 +325,7 @@ export const translations = {
                 alertTitle: "Note on Data",
                 alertDescription: "The report will be generated using the volcanic activity data stored in your browser from the last 24 hours. Make sure the automatic monitoring system has been running to collect data.",
                 button: "Generate Report",
-                printButton: "Download PDF",
+                downloadButton: "Download PDF",
                 loadingButton: "Generating...",
             },
             preview: {

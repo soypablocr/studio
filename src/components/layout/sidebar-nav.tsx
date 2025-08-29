@@ -36,6 +36,7 @@ export function SidebarNav() {
     { href: "/volcanoes", label: t.sidebar.volcanoes, icon: Mountain },
     { href: "/analysis", label: t.sidebar.manualAnalysis, icon: FlaskConical },
     { href: "/reports", label: t.sidebar.reports, icon: FileText },
+    { href: "/chatbot", label: t.sidebar.chatbot, icon: Bot },
     { href: "/glossary", label: t.sidebar.glossary, icon: BookText },
     { href: "/settings", label: t.sidebar.settings, icon: Settings },
   ];
