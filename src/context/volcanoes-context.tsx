@@ -167,7 +167,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/Mount+St.+Helens,+Washington,+USA/@46.1912,-122.1944,2500a,5000d,35y,0h,0t,0r/data=CoYBGk4SRAolMHg1NDk2YjBkMzFlZTU4ZmY5OjB4ZjhlOTExYjE4ZWIxOTg4ZBl0L888L8hAQCEf1F_z0s9fwCoaTW91bnQgU3QuIEhlbGVucywgV2FzaGluZ3RvbiwgVVNBGAIgASgC",
       historicalContext: "Conocido por su devastadora erupción de 1980, que redujo su cumbre y causó la mayor avalancha de escombros en la historia registrada. Permanece como un volcán activo y es monitoreado de cerca.",
       cameras: [
-        { id: "9-1", name: "USGS Mount St. Helens", url: "https://www.usgs.gov/media/images/mount-st-helens-summit-crater-glacier-webcam-0", status: "En línea", type: 'image' }
+        { id: "9-1", name: "USGS Mount St. Helens", url: "https://www.ovsicori.una.ac.cr/vulcanologia/camaras-volcanes/volcan-turrialba", status: "En línea", type: 'image' }
       ],
       emergencyNumbers: ["Emergencias: 911"],
     },
