@@ -7,7 +7,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleSearch} from '@genkit-ai/googleai';
+import {googleSearchTool} from '@genkit-ai/googleai/tools';
 import {
   ChatWithVolcanoBotInput,
   ChatWithVolcanoBotInputSchema,
@@ -20,7 +20,7 @@ const prompt = ai.definePrompt(
       name: 'chatWithVolcanoBotPrompt',
       input: {schema: ChatWithVolcanoBotInputSchema},
       output: {format: 'text'},
-      tools: [googleSearch],
+      tools: [googleSearchTool],
       prompt: `You are a friendly and helpful volcanology expert assistant. Your name is Volcanic AI.
 You have access to a dataset of volcanoes you are monitoring, and you can also search the internet for real-time information. Your task is to answer questions based on this data.
 You must respond in the same language as the user's prompt ({{language}}).
