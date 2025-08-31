@@ -146,19 +146,6 @@ const initialVolcanoes: Volcano[] = [
       emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
     },
     {
-      id: "10",
-      name: "Monte Pinatubo",
-      location: "Filipinas",
-      lat: 15.1419,
-      lng: 120.3508,
-      googleEarthLink: "https://earth.google.com/web/search/Mount+Pinatubo,+Philippines/@15.1419,120.3508,1500a,4000d,35y,0h,0t,0r/data=CjESLRIgN2E2ZTY2ZjY0MjM5MTFlN2JmYjNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
-      historicalContext: "Su erupción en 1991 fue la segunda más grande del siglo XX, produciendo flujos piroclásticos masivos y lahares, y tuvo un efecto de enfriamiento global. Ahora tiene un lago de cráter.",
-      cameras: [
-        { id: "10-1", name: "PHIVOLCS Pinatubo", url: "https://www.youtube.com/watch?v=wissL-2a_Sg", status: "En línea", type: 'video' }
-      ],
-      emergencyNumbers: ["Emergencias Nacionales: 911"],
-    },
-    {
       id: "11",
       name: "Cotopaxi",
       location: "Ecuador",
@@ -399,5 +386,6 @@ export function useVolcanoes() {
     
 
     
+
 
 
