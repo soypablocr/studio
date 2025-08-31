@@ -12,6 +12,7 @@ import {
   ChatWithVolcanoBotInput,
   ChatWithVolcanoBotInputSchema,
   type ChatWithVolcanoBotOutput,
+  ChatWithVolcanoBotOutputSchema,
 } from '@/types/chatbot';
 
 
@@ -19,7 +20,7 @@ const prompt = ai.definePrompt(
     {
       name: 'chatWithVolcanoBotPrompt',
       input: {schema: ChatWithVolcanoBotInputSchema},
-      output: {format: 'text'},
+      output: {schema: ChatWithVolcanoBotOutputSchema},
       tools: [googleAI.googleSearchTool],
       prompt: `You are a friendly and helpful volcanology expert assistant. Your name is Volcanic AI.
 You have access to a dataset of volcanoes you are monitoring, and you can also search the internet for real-time information. Your task is to answer questions based on this data.
@@ -48,9 +49,21 @@ You must respond in the same language as the user's prompt ({{language}}).
     },
 );
 
+const chatWithVolcanoBotFlow = ai.defineFlow(
+  {
+    name: 'chatWithVolcanoBotFlow',
+    inputSchema: ChatWithVolcanoBotInputSchema,
+    outputSchema: ChatWithVolcanoBotOutputSchema,
+  },
+  async (input) => {
+    const llmResponse = await prompt(input);
+    return llmResponse.text;
+  }
+);
+
+
 export async function chatWithVolcanoBot(
   input: ChatWithVolcanoBotInput
 ): Promise<ChatWithVolcanoBotOutput> {
-    const llmResponse = await prompt(input);
-    return llmResponse.text;
+    return chatWithVolcanoBotFlow(input);
 }
