@@ -146,19 +146,6 @@ const initialVolcanoes: Volcano[] = [
       emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
     },
     {
-      id: "11",
-      name: "Cotopaxi",
-      location: "Ecuador",
-      lat: -0.6806,
-      lng: -78.4378,
-      googleEarthLink: "https://earth.google.com/web/search/Cotopaxi,+Ecuador/@-0.6806,-78.4378,5900a,8000d,35y,0h,0t,0r/data=ClcVIgokMHgzYTBhNWU1OTAwMDAwMDAwOjB4N2Q0M2U5N2YxNjM3M2E5ZBlbof22Rcd_wCEtG5g_V8xfwCoQQ290b3BheGksIEVjdWFkb3IYASABKAM",
-      historicalContext: "Uno de los volcanes activos más altos del mundo. Sus erupciones históricas han producido lahares (flujos de lodo y escombros) que han viajado más de 100 km, representando un alto riesgo para la población cercana.",
-      cameras: [
-        { id: "11-1", name: "IGEPN Cotopaxi", url: "https://www.youtube.com/watch?v=N6t5_t_yJ-0", status: "En línea", type: 'video' }
-      ],
-      emergencyNumbers: ["Sistema Integrado de Seguridad: 911"],
-    },
-    {
         id: '12',
         name: 'Península de Reykjanes',
         location: 'Islandia',
@@ -386,6 +373,7 @@ export function useVolcanoes() {
     
 
     
+
 
 
 
