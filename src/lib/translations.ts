@@ -9,15 +9,6 @@ export const translations = {
             reports: 'Reportes',
             glossary: 'Glosario',
             settings: 'Configuración',
-            chatbot: 'Asistente IA',
-        },
-        chatbot: {
-            title: "Asistente IA",
-            description: "Chatea con un vulcanólogo experto para obtener información.",
-            chat: {
-                placeholder: "Pregúntame sobre la actividad volcánica...",
-                initialMessage: "¡Hola! Soy Volcanic AI, tu asistente vulcanólogo. Puedo darte información sobre los volcanes que estamos monitoreando. ¿En qué puedo ayudarte?"
-            }
         },
         reports: {
             title: "Generador de Reportes",
@@ -303,15 +294,6 @@ export const translations = {
             reports: 'Reports',
             glossary: 'Glossary',
             settings: 'Settings',
-            chatbot: 'AI Assistant',
-        },
-        chatbot: {
-            title: "AI Assistant",
-            description: "Chat with an expert volcanologist to get information.",
-            chat: {
-                placeholder: "Ask me about volcanic activity...",
-                initialMessage: "Hello! I'm Volcanic AI, your volcanologist assistant. I can provide you with information about the volcanoes we are monitoring. How can I help you?"
-            }
         },
         reports: {
             title: "Report Generator",
