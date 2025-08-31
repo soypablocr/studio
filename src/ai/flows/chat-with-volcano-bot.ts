@@ -7,7 +7,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {googleSearchTool} from '@genkit-ai/googleai/tools';
+import {googleSearchTool} from '@genkit-ai/googleai';
 import {
   ChatWithVolcanoBotInput,
   ChatWithVolcanoBotInputSchema,
