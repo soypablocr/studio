@@ -141,7 +141,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/Mount+Fuji,+Japan/@35.36239,138.73055,3018.6a,13919.7d,35y,0h,0t,0r/data=CjASLhIgN2MxMWEwYTMxZDI1MTFlN2FjMDNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
       historicalContext: "Estratovolcán icónico y el pico más alto de Japón. Su última erupción registrada fue en 1707. Aunque actualmente está inactivo, se considera un volcán activo con potencial eruptivo.",
       cameras: [
-        { id: "7-1", name: "Fujigoko TV", url: "https://www.youtube.com/watch?v=sVackknAqB4", status: "En línea", type: 'video' }
+        { id: "7-1", name: "Fujigoko TV", url: "https://www.youtube.com/watch?v=Sv9hcJ3k5h4", status: "En línea", type: 'video' }
       ],
       emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
     },
