@@ -56,8 +56,11 @@ const chatWithVolcanoBotFlow = ai.defineFlow(
     outputSchema: ChatWithVolcanoBotOutputSchema,
   },
   async (input) => {
-    const llmResponse = await prompt(input);
-    return llmResponse.text;
+    const {output} = await ai.generate({
+        prompt: prompt,
+        input: input,
+    });
+    return output!;
   }
 );
 
