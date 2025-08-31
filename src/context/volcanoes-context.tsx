@@ -170,6 +170,19 @@ const initialVolcanoes: Volcano[] = [
         { id: "13-1", name: "OVSICORI-UNA", url: "https://www.youtube.com/watch?v=3grJEsUGZoE", status: "En línea", type: 'video' }
       ],
       emergencyNumbers: ["Emergencias: 911"],
+    },
+    {
+      id: "14",
+      name: "Volcán Merapi",
+      location: "Java Central, Indonesia",
+      lat: -7.542,
+      lng: 110.442,
+      googleEarthLink: "https://earth.google.com/web/search/Mount+Merapi,+Central+Java,+Indonesia/@-7.5408,110.4459,2800a,10000d,35y,0h,0t,0r",
+      historicalContext: "Uno de los volcanes más activos y peligrosos de Indonesia. Conocido por sus frecuentes erupciones y la generación de flujos piroclásticos devastadores.",
+      cameras: [
+        { id: "14-1", name: "Live Stream", url: "https://www.youtube.com/watch?v=6cy9n9JRsXU", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Ambulancia: 118/119", "Búsqueda y Rescate: 115"],
     }
 ];
 
@@ -373,6 +386,7 @@ export function useVolcanoes() {
     
 
     
+
 
 
 
