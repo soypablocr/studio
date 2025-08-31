@@ -102,7 +102,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/K%c4%ablauea,+Hawaii,+USA/@19.40689255,-155.2833786,1036.12655329a,4248.823705d,35y,0h,0t,0r/data=CoQBGlYSUAolMHg3OTUzZGEwYWJhMzE3ZTBkOjB4MjA1YTJkZjk4NzMwMWI5Yhl_eRIiKmgzQCFcbP9vEWljwCoVS8SrbGF1ZWEsIEhhd2FpaSwgVVNBGAIgASImCiQJ65vv5toALUARn9ecThDiLEAZYEVCXjm0VsAhi9D_UIy8VsBCAggBOgMKATBCAggASg0I____________ARAA",
       historicalContext: "Conocido por sus erupciones de lava basáltica, creando flujos de lava que a menudo llegan al océano.",
       cameras: [
-        { id: "4-1", name: "USGS", url: "https://www.youtube.com/watch?v=BqmpkUdMtyA", status: "En línea", type: 'video' },
+        { id: "4-1", name: "USGS", url: "https://www.youtube.com/watch?v=e_XyK_s-b-U", status: "En línea", type: 'video' },
       ],
       emergencyNumbers: ["Emergencias: 911"],
     },
@@ -141,7 +141,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/Mount+Fuji,+Japan/@35.36239,138.73055,3018.6a,13919.7d,35y,0h,0t,0r/data=CjASLhIgN2MxMWEwYTMxZDI1MTFlN2FjMDNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
       historicalContext: "Estratovolcán icónico y el pico más alto de Japón. Su última erupción registrada fue en 1707. Aunque actualmente está inactivo, se considera un volcán activo con potencial eruptivo.",
       cameras: [
-        { id: "7-1", name: "Fujigoko TV", url: "https://www.youtube.com/watch?v=n-4l-iKj5bE", status: "En línea", type: 'video' }
+        { id: "7-1", name: "Fujigoko TV", url: "https://www.youtube.com/watch?v=sVackknAqB4", status: "En línea", type: 'video' }
       ],
       emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
     },
@@ -154,7 +154,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/Krakatoa,+Sunda+Strait,+Indonesia/@-6.1021,105.423,1000a,2000d,35y,0h,0t,0r/data=ClcVIgokMHgzZTJkMmEyYzY3Mjc5MmRkOjB4MjM5MGRjY2M2YzVjODQyMRl9QgFQX5hFQCFA4cAK2YlYwCoYS3Jha2F0b2EsIFN1bmRhIFN0cmFpdCwgSW5kb25lc2lhGAIgASgC",
       historicalContext: "Famoso por su catastrófica erupción de 1883, una de las más mortíferas y destructivas de la historia registrada. La isla actual, Anak Krakatau ('Hijo de Krakatoa'), se formó en 1927 y es un sitio de estudio de vulcanismo.",
       cameras: [
-        { id: "8-1", name: "CCTV Anak Krakatau", url: "https://www.youtube.com/watch?v=wissL-2a_Sg", status: "En línea", type: 'video' }
+        { id: "8-1", name: "CCTV Anak Krakatau", url: "https://www.youtube.com/watch?v=P_0K1-yvT-A", status: "En línea", type: 'video' }
       ],
       emergencyNumbers: ["Ambulancia: 118/119", "Búsqueda y Rescate: 115"],
     },
@@ -408,5 +408,7 @@ export function useVolcanoes() {
   }
   return context;
 }
+
+    
 
     
