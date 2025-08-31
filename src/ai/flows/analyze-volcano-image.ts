@@ -60,9 +60,12 @@ const prompt = ai.definePrompt({
 **Basándote únicamente en la evidencia visual de la imagen proporcionada**, realiza las siguientes evaluaciones:
 
 **Parte 1: Análisis de Actividad Volcánica**
-1.  **Diferenciación de Pluma vs. Nube:** Analiza el origen, forma, color y opacidad de cualquier pluma para distinguirla de nubes meteorológicas. Las plumas volcánicas emanan de un cráter activo, son más opacas y a menudo tienen un color grisáceo o marrón. Las nubes están en la atmósfera y no se originan en el volcán.
+1.  **Diferenciación de Pluma vs. Nube:** Tu tarea más crítica es distinguir inequívocamente una pluma volcánica de una nube meteorológica. No debes confundirlas.
+    *   **Origen:** Una pluma volcánica emana directamente de un cráter o fisura activa en el volcán. Su punto de origen debe ser claramente visible en la estructura volcánica. Las nubes meteorológicas, por otro lado, existen en la atmósfera y no tienen un punto de origen en el volcán.
+    *   **Forma y Comportamiento:** Las plumas volcánicas a menudo tienen una forma columnar o ascendente cerca de la fuente y luego se dispersan horizontalmente con el viento. Las nubes suelen tener formas más difusas, estratificadas o irregulares (como cúmulos) y no muestran una conexión directa y continua con el cráter.
+    *   **Color y Opacidad:** Las plumas de ceniza son típicamente de color gris, marrón o negro y son opacas, bloqueando la luz. El vapor de agua (gas) puede ser blanco, pero a menudo parece más denso y concentrado en su origen que una nube normal. Las nubes meteorológicas son generalmente blancas o gris claro y más translúcidas.
 2.  **Análisis de Incandescencia:** Busca un brillo rojizo/anaranjado inequívoco cerca del cráter o en sus flancos, indicativo de lava. Este brillo debe ser distinguible de la iluminación artificial o la luz solar.
-3.  **Clasificación Volcánica:** Basado en la evidencia visual, clasifica el estado volcánico ('normal', 'precursor', 'anomalous_activity', 'eruption'). Sé extremadamente conservador. Si no hay evidencia **visual clara e inequívoca** de actividad, clasifica como 'normal' y establece los indicadores booleanos (ashPlume, lavaGlow, etc.) en \`false\`. Solo usa estados elevados si la evidencia es fuerte.
+3.  **Clasificación Volcánica:** Basado en la evidencia visual, clasifica el estado volcánico ('normal', 'precursor', 'anomalous_activity', 'eruption'). Sé extremadamente conservador. Si no hay evidencia **visual clara e inequívoca** de actividad (especialmente después de descartar nubes), clasifica como 'normal' y establece los indicadores booleanos (ashPlume, lavaGlow, etc.) en \`false\`. Solo usa estados elevados si la evidencia es fuerte.
 
 **Parte 2: Análisis de Riesgo de Avalancha**
 1.  **Cobertura de Nieve:** Evalúa si hay nieve reciente no consolidada visible en las laderas.
