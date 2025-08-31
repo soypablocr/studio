@@ -146,19 +146,6 @@ const initialVolcanoes: Volcano[] = [
       emergencyNumbers: ["Policía: 110", "Bomberos/Ambulancia: 119"],
     },
     {
-      id: "8",
-      name: "Krakatoa",
-      location: "Indonesia",
-      lat: -6.1021,
-      lng: 105.4230,
-      googleEarthLink: "https://earth.google.com/web/search/Krakatoa,+Sunda+Strait,+Indonesia/@-6.1021,105.423,1000a,2000d,35y,0h,0t,0r/data=ClcVIgokMHgzZTJkMmEyYzY3Mjc5MmRkOjB4MjM5MGRjY2M2YzVjODQyMRl9QgFQX5hFQCFA4cAK2YlYwCoYS3Jha2F0b2EsIFN1bmRhIFN0cmFpdCwgSW5kb25lc2lhGAIgASgC",
-      historicalContext: "Famoso por su catastrófica erupción de 1883, una de las más mortíferas y destructivas de la historia registrada. La isla actual, Anak Krakatau ('Hijo de Krakatoa'), se formó en 1927 y es un sitio de estudio de vulcanismo.",
-      cameras: [
-        { id: "8-1", name: "CCTV Anak Krakatau", url: "https://www.youtube.com/watch?v=P_0K1-yvT-A", status: "En línea", type: 'video' }
-      ],
-      emergencyNumbers: ["Ambulancia: 118/119", "Búsqueda y Rescate: 115"],
-    },
-    {
       id: "9",
       name: "Monte Santa Helena",
       location: "Washington, EE. UU.",
@@ -209,6 +196,19 @@ const initialVolcanoes: Volcano[] = [
             { id: '12-1-a', name: 'RÚV', url: 'https://www.youtube.com/watch?v=Pi8wg2QYZbU', status: 'En línea', type: 'video' }
         ],
         emergencyNumbers: ["Emergencias: 112"],
+    },
+    {
+      id: "13",
+      name: "Volcán Poás",
+      location: "Costa Rica",
+      lat: 10.2013,
+      lng: -84.2322,
+      googleEarthLink: "https://earth.google.com/web/search/Volcán+Poás,+Costa+Rica/@10.2013,-84.2322,2700a,5000d,35y,0h,0t,0r/data=CjESLRIgN2E2ZTY2ZjY0MjM5MTFlN2JmYjNkMzk4ZGRjYWU2MTQiCG92ZXJ2aWV3",
+      historicalContext: "Uno de los volcanes más activos de Costa Rica, conocido por su gran cráter ácido que a menudo produce erupciones freáticas tipo géiser. Es un destino turístico popular dentro de un parque nacional.",
+      cameras: [
+        { id: "13-1", name: "OVSICORI-UNA", url: "https://www.youtube.com/watch?v=3grJEsUGZoE", status: "En línea", type: 'video' }
+      ],
+      emergencyNumbers: ["Emergencias: 911"],
     }
 ];
 
@@ -412,3 +412,4 @@ export function useVolcanoes() {
     
 
     
+
