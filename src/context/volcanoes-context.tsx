@@ -64,7 +64,7 @@ const initialVolcanoes: Volcano[] = [
       googleEarthLink: "https://earth.google.com/web/search/Volc%c3%a1n+de+Fuego,+Guatemala/@14.4716093,-90.88103286,3590.31129742a,7009.52461017d,35y,0h,0t,0r/data=CooBGlwSVgolMHg4NTg5MTc4OTEyNjZjMmMzOjB4MzYxZTdjZmY3YTM0MGY2MBmne_iNCvMsQCF3rjlRXLhWwCobVm9sY8OhbiBkZSBGdWVnbywgR3VhdGVtYWxhGAIgASImCiQJCggrU6PiQkARVU8QodTdQkAZm7Oal8IWLkAhtA25MNPjLUBCAggBOgMKATBCAggASg0I____________ARAA",
       historicalContext: "Volcán muy activo conocido por sus frecuentes explosiones de tipo vulcaniano.",
       cameras: [
-        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.youtube.com/watch?v=jH_BCg_dC4w", status: "En línea", type: 'video' },
+        { id: "1-1", name: "Vista INSIVUMEH", url: "https://www.usgs.gov/media/images/fuego-volcano-guatemala-august-2018.jpg", status: "En línea", type: 'image' },
       ],
       emergencyNumbers: ["Bomberos: 122 / 123", "Policía: 110", "CONRED: 119"],
     },
@@ -393,5 +393,7 @@ export function useVolcanoes() {
 
 
 
+
+    
 
     
