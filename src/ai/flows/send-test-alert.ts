@@ -44,7 +44,9 @@ const sendTestAlertFlow = ai.defineFlow(
     const fromEmail = process.env.SENDGRID_FROM_EMAIL;
 
     if (!apiKey || !fromEmail || apiKey === "YOUR_API_KEY_HERE" || fromEmail === "your.verified.email@example.com") {
-        throw new Error('La variable de entorno SENDGRID_API_KEY o SENDGRID_FROM_EMAIL no está configurada correctamente en el archivo .env. Asegúrate de tener una clave válida y un correo verificado.');
+        const warningMessage = "La variable de entorno SENDGRID_API_KEY o SENDGRID_FROM_EMAIL no está configurada correctamente. Se omitirá el envío del correo de prueba.";
+        console.warn(warningMessage);
+        return { message: warningMessage };
     }
 
     if (input.emails.length === 0) {
