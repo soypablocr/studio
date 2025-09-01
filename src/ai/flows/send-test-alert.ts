@@ -70,11 +70,11 @@ const sendTestAlertFlow = ai.defineFlow(
         message: `Se ha enviado una alerta de prueba a ${input.emails.join(', ')}.`,
       };
     } catch (error: any) {
-        console.error('Error al enviar correo con SendGrid:', error);
+        console.error('Error al enviar correo con SendGrid:', error.toString());
         if (error.response) {
-            console.error(error.response.body)
+            console.error('Detalles del error de SendGrid:', error.response.body);
         }
-        throw new Error('Error al enviar el correo de prueba. Revisa la consola del servidor para más detalles.');
+        throw new Error(`Error al enviar el correo de prueba. ${error.response?.body?.errors[0]?.message || 'Revisa la consola del servidor para más detalles.'}`);
     }
   }
 );
